@@ -1,0 +1,202 @@
+# Testing protocol
+
+This is the rulebook every edge must pass through. It is written **before** any
+edge is tested, so the rules cannot be bent to fit a result. Changing this file
+after testing starts requires a dated changelog entry at the bottom explaining
+why, and the change applies only to hypotheses registered afterwards.
+
+The guiding idea: most published anomalies are weaker than reported, and the
+easiest person to fool is yourself. Every step below exists to remove a specific
+way of fooling ourselves.
+
+---
+
+## 1. The lifecycle of one edge
+
+```
+ idea ──► pre-registration ──► development sample ──► validation sample
+                (frozen, committed)    (allowed to look)     (one look per variant)
+                                                                   │
+           verdict ◄── robustness + costs ◄── sealed holdout ◄─────┘
+                                              (opened exactly once)
+```
+
+1. **Pre-registration.** Copy `hypotheses/TEMPLATE.md` to
+   `hypotheses/H###-short-name.md`, fill it in, and commit it *before* running
+   anything on real data. The git timestamp is the proof of what we predicted.
+2. **Development sample.** Build the signal and look at results. Iteration is
+   allowed here, but every variant run is logged (Section 6).
+3. **Validation sample.** The pre-registered primary specification plus at most
+   the variants declared in the registration are run once.
+4. **Holdout.** Opened once, for the final specification only, and logged.
+5. **Robustness, costs, verdict.** Fixed battery (Sections 4 and 5), then a
+   verdict from the fixed scale in Section 7.
+
+## 2. Sample splits
+
+| Split | Price-only signals | Fundamental signals | Use |
+|---|---|---|---|
+| Development | 1963-01 to 2004-12 | 1981-01 to 2004-12 | Explore, build, debug |
+| Validation | 2005-01 to 2014-12 | 2005-01 to 2014-12 | Confirm the chosen spec |
+| Holdout (sealed) | 2015-01 to latest | 2015-01 to latest | One final look |
+
+Fundamental signals start in 1981 because the fundamentals table starts in 1980
+and signals need a year of history. Exact boundaries are confirmed after the
+EDA and then frozen in `configs/` (to be created); they never move afterwards.
+
+**The holdout is sealed in code.** The data loader refuses dates at or after the
+holdout start unless called with an explicit unseal flag naming a registered
+hypothesis id. Every unseal is appended to `hypotheses/UNSEAL_LOG.md` and
+committed. A second unseal of the same hypothesis is a protocol violation and
+is reported as such in its verdict.
+
+**Second natural out-of-sample: publication date.** For every edge taken from
+the literature we record the sample end and publication year of the original
+paper and report results in-sample (original period), post-sample, and
+post-publication separately, following McLean and Pontiff (2016).
+
+## 3. Data hygiene rules (point-in-time)
+
+Look-ahead and survivorship bias are the two most common reasons a backtest is
+fake. These rules are enforced by code and covered by unit tests.
+
+- **Availability date, not period date.** A fundamental value becomes usable on
+  the first trading day *after* its report date (RDQ). If RDQ is missing we use
+  period end + 90 days (sensitivity check: drop those rows). DATADATE is never
+  used as an availability date.
+- **As-first-reported values only.** The unrestated snapshot is used as is;
+  restated values would leak information.
+- **Survivorship.** The universe at date *t* is built only from securities alive
+  at *t*. Delisted firms stay in, and delisting returns are included. (The EDA
+  must confirm how CRSP v2 daily returns incorporate delisting returns and what
+  happens to missing ones; the policy is then written here.)
+- **Missing returns are never set to zero** without an explicit, documented reason.
+- **Universe definition (default).** US common stocks (CRSP v2 share type
+  ordinary, equity, US-incorporated), listed on NYSE/AMEX/NASDAQ. Two versions
+  of every result: *all stocks*, and *investable* (price ≥ $5 and market cap
+  above the NYSE 20th percentile). Microcaps are reported, never silently mixed in.
+- **Breakpoints** use NYSE stocks only, so small NASDAQ firms do not define deciles.
+- **Signal timing.** A signal formed with information up to close of day *t* is
+  traded at the close of *t+1* at the earliest (one-day implementation lag).
+- **No joins on tickers.** CRSP–Compustat matching uses the dated link table, and
+  a company quarter mapped to several share classes is handled explicitly.
+- **CRSP and Compustat prices are never mixed** in one return series without an
+  explicit overlap rule.
+- **Every run records** the data snapshot date, git commit, config hash and
+  random seed, so any number can be reproduced.
+
+## 4. Statistical tests (the fixed battery)
+
+Every edge, without exception, gets all of the following. No cherry-picking of
+which test to show.
+
+### 4.1 Portfolio sorts
+- Decile (and quintile) sorts on NYSE breakpoints, monthly rebalancing unless
+  the hypothesis says otherwise.
+- Equal-weighted and value-weighted.
+- Long–short (top minus bottom) mean return, t-stat with **Newey–West**
+  standard errors (lags = 12 for monthly, or holding-period overlap if larger).
+- Monotonicity across deciles: Patton–Timmermann (2010) monotonic relation test.
+
+### 4.2 Risk adjustment
+Alphas against CAPM, Fama–French 3, Fama–French 5 + momentum, and the q-factor
+model where feasible. Factors are **built by us from the same data**, then
+validated against published factor returns (correlation target > 0.95). A
+pipeline that cannot reproduce published factors is not trusted for anything else.
+
+### 4.3 Fama–MacBeth regressions
+Monthly cross-sectional regressions of next-month returns on the signal plus
+controls (size, book-to-market, momentum, short-term reversal, profitability,
+investment). Answers: is this edge new, or a known one in disguise?
+
+### 4.4 Hurdles and multiple testing
+- **Primary hurdle: |t| ≥ 3.0** (Harvey, Liu and Zhu 2016), not 1.96.
+- **Family-wise and false-discovery control** across *every* hypothesis ever
+  tested in the project (the registry, Section 6): Holm (FWER) and
+  Benjamini–Hochberg–Yekutieli (FDR at 5%). The adjusted p-values are re-computed
+  for all edges whenever a new one is added, so earlier verdicts can weaken.
+- **Choosing among variants** (lookback, holding period, weighting): Romano–Wolf
+  stepdown or Hansen's SPA test, so the best variant is judged against the
+  luck of picking the best.
+- **Deflated Sharpe Ratio** (Bailey and López de Prado 2014) using the true
+  number of trials from the registry.
+- **Probability of Backtest Overfitting** via combinatorially symmetric
+  cross-validation (Bailey et al. 2017) for any edge with tuned parameters.
+
+### 4.5 Uncertainty
+- Stationary block bootstrap (Politis–Romano) confidence intervals for mean
+  return and Sharpe ratio.
+- Report confidence intervals, not just point estimates and stars.
+
+### 4.6 Power, stated before testing
+With annualised Sharpe ratio SR and T years, t ≈ SR·√T. To clear t = 3:
+SR 0.3 needs ~100 years, SR 0.5 needs ~36 years, SR 1.0 needs ~9 years.
+Each registration states the effect size it can and cannot detect with the
+available sample, so "not significant" is never confused with "no effect".
+
+## 5. Falsification and robustness battery
+
+### 5.1 Pipeline tests that run before any real edge
+- **Synthetic planted edge.** Simulate a market with a known signal of known
+  strength; the full pipeline must recover it with the right sign and roughly
+  the right magnitude.
+- **Synthetic null.** Simulate a market with no edge; across many seeds the
+  false-positive rate at 5% must be about 5%.
+- **Known-answer replication.** Size, value, momentum, short-term reversal must
+  reproduce published magnitudes (e.g. against Chen and Zimmermann's open-source
+  replications) before novel edges are touched.
+
+### 5.2 Placebo and leakage checks on every edge
+- **Permutation placebo.** Shuffle the signal across stocks within each date
+  (1,000+ times); the real result must sit in the tail of that null distribution.
+- **Look-ahead canary.** Re-run with the signal shifted one extra period later.
+  A strong edge should weaken gradually; a collapse signals that the original
+  timing was leaking information.
+- **Future-data canary.** Deliberately run with the signal shifted *earlier*
+  (cheating). If the "honest" result is close to the cheating one, investigate.
+
+### 5.3 Robustness (all reported, none optional)
+- Subperiods (by decade, and expansions vs NBER recessions).
+- Size groups (micro / small / large) and investable vs all stocks.
+- Equal vs value weighting; excluding January; excluding financials and utilities.
+- Holding-period decay curve (1, 3, 6, 12 months).
+- Alternative reasonable signal definitions declared in the registration.
+
+### 5.4 Economic significance
+- Turnover and transaction costs: effective spread from CRSP bid/ask where
+  available, Corwin–Schultz high–low estimator otherwise.
+- Net-of-cost returns and **break-even cost** (the cost level that kills the edge).
+- Short-leg contribution (is the edge only in hard-to-short stocks?).
+- Capacity indication: share of returns coming from the smallest stocks.
+
+## 6. The registry (counting every trial)
+
+`hypotheses/REGISTRY.md` lists every hypothesis and every variant ever run on
+real data, including failures, with date and git commit. Nothing is deleted.
+This is what makes multiple-testing corrections and the deflated Sharpe ratio
+honest: the number of trials is known, not guessed.
+
+## 7. Verdict scale
+
+| Verdict | Meaning |
+|---|---|
+| **Real and tradable** | Passes t ≥ 3, multiple-testing adjustment, validation and holdout, robustness, and survives realistic costs in investable stocks. |
+| **Real, not tradable** | Statistically robust but dies after costs, or lives only in microcaps / the short leg. |
+| **Decayed** | Strong in the original sample, gone post-publication or in the holdout. |
+| **Subsumed** | Disappears once known factors are controlled for (Fama–MacBeth / alphas). |
+| **Fragile** | Depends on specific parameter choices, subperiods or weighting. |
+| **False** | Fails the primary test, or is indistinguishable from the placebo null. |
+
+## 8. Software quality rules
+
+- Every transformation of data has a unit test; every statistical function is
+  tested against a known closed-form or textbook answer.
+- Property-based tests (Hypothesis library) for invariants such as "portfolio
+  weights sum to one", "no future date is ever joined", "universe at t contains
+  no security listed after t".
+- Continuous integration runs the full test suite on synthetic data on every push.
+- Real-data runs happen only on the cluster, in batch jobs, after passing on a
+  small sample.
+
+## Changelog
+- 2026-12-20: first version.

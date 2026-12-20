@@ -1,0 +1,37 @@
+# ---- Data: never commit (WRDS / CRSP / Compustat licence) ----
+data/
+*.parquet
+*.duckdb
+*.duckdb.wal
+*.csv
+*.feather
+*.pkl
+*.h5
+
+# ---- Private work: EDA, firm-level output, notes ----
+private/
+eda/
+results/raw/
+*.ipynb_checkpoints/
+
+# ---- Cluster / job artefacts ----
+*.log
+slurm-*.out
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.hypothesis/
+.coverage
+htmlcov/
+
+# ---- Editors / OS ----
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
