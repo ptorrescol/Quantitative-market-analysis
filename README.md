@@ -14,7 +14,7 @@ and reports every result, including the failures.
 - [Hypotheses](hypotheses/): pre-registrations, the registry of every test, and the holdout log.
 
 ## Status
-Phase 0: planning and setup.
+Phase 0: planning and setup. Sample window: January 1990 to latest.
 
 ## Data
 The data (CRSP and Compustat via WRDS) are licensed and are **not** included in

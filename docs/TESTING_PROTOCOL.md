@@ -34,15 +34,28 @@ way of fooling ourselves.
 
 ## 2. Sample splits
 
-| Split | Price-only signals | Fundamental signals | Use |
-|---|---|---|---|
-| Development | 1963-01 to 2004-12 | 1981-01 to 2004-12 | Explore, build, debug |
-| Validation | 2005-01 to 2014-12 | 2005-01 to 2014-12 | Confirm the chosen spec |
-| Holdout (sealed) | 2015-01 to latest | 2015-01 to latest | One final look |
+All signals, price-based and fundamental, use the same window, starting in
+**January 1990**. Earlier data is excluded on purpose: market structure
+(trading costs, NASDAQ coverage, institutional ownership, electronic trading)
+and data quality differ enough that pre-1990 results say little about today's
+market. Fundamental data from 1989 may be used only as history to *form*
+signals for 1990 (e.g. one-year asset growth), never to measure returns.
 
-Fundamental signals start in 1981 because the fundamentals table starts in 1980
-and signals need a year of history. Exact boundaries are confirmed after the
-EDA and then frozen in `configs/` (to be created); they never move afterwards.
+| Split | Period | Length | Use |
+|---|---|---|---|
+| Development | 1990-01 to 2009-12 | 20 years | Explore, build, debug (includes dot-com and 2008) |
+| Validation | 2010-01 to 2016-12 | 7 years | Confirm the chosen spec |
+| Holdout (sealed) | 2017-01 to latest | ~9 years | One final look (includes COVID and 2022) |
+
+Exact boundaries are confirmed after the EDA (e.g. that the latest complete
+month is known) and then frozen in `configs/` (to be created); they never move
+afterwards.
+
+**Judging the shorter samples.** Seven or nine years cannot reach t ≥ 3 on
+their own for typical edges (Section 4.6). So the t ≥ 3 hurdle applies to the
+development sample and to the full 1990–latest sample. Validation and holdout
+are judged on: the same sign, a point estimate at least half the development
+estimate, and a one-sided p-value below 0.05 for the holdout.
 
 **The holdout is sealed in code.** The data loader refuses dates at or after the
 holdout start unless called with an explicit unseal flag naming a registered
@@ -131,6 +144,8 @@ investment). Answers: is this edge new, or a known one in disguise?
 ### 4.6 Power, stated before testing
 With annualised Sharpe ratio SR and T years, t ≈ SR·√T. To clear t = 3:
 SR 0.3 needs ~100 years, SR 0.5 needs ~36 years, SR 1.0 needs ~9 years.
+With the 1990–latest window (~36 years) the full sample can detect an edge
+with SR ≈ 0.5; the 20-year development sample needs SR ≈ 0.67.
 Each registration states the effect size it can and cannot detect with the
 available sample, so "not significant" is never confused with "no effect".
 
@@ -200,3 +215,4 @@ honest: the number of trials is known, not guessed.
 
 ## Changelog
 - 2026-12-20: first version.
+- 2026-12-20 (before any test): sample window moved to start in 1990 for all signals; splits 1990–2009 / 2010–2016 / 2017–latest; added rule for judging the shorter validation and holdout samples.
