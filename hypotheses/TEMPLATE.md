@@ -8,8 +8,14 @@
 **Status:** registered | development | validation | holdout opened | verdict
 
 ## 1. Hypothesis
-One or two sentences: what predicts what, in which direction, and why
-(risk-based or behavioural explanation).
+One or two sentences: what predicts what, and in which direction.
+
+## 1b. Mechanism and its predictions
+Why should this edge exist (risk premium, behavioural mispricing, limits to
+arbitrage, microstructure)? List at least two testable predictions that follow
+from that reason and that differ from the main hypothesis (protocol 5.5 f).
+1.
+2.
 
 ## 2. Source
 Original paper(s), their sample period, publication year, and the effect size
@@ -44,9 +50,11 @@ the resulting expected t-statistic. State the smallest effect detectable.
 ## 8. What would falsify it
 Concrete outcomes that lead to a "False", "Subsumed" or "Decayed" verdict.
 
-## 9. Known risks
-Specific ways this edge could be an artefact (microcaps, bid–ask bounce,
-look-ahead in a field, survivorship, etc.) and how the protocol addresses them.
+## 9. Red team list
+Every way this edge could be fake (microcaps, bid–ask bounce, look-ahead in a
+field, survivorship, a few extreme days, one industry, a bigger known effect,
+etc.). After testing, answer each item with the test that rules it out, or
+mark it open (protocol 5.5 g).
 
 ## Amendments
 - (none)

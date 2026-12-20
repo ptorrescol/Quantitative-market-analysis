@@ -184,6 +184,71 @@ available sample, so "not significant" is never confused with "no effect".
 - Short-leg contribution (is the edge only in hard-to-short stocks?).
 - Capacity indication: share of returns coming from the smallest stocks.
 
+### 5.5 Stress tests: try to break it
+An edge that survived Sections 4 and 5.1–5.4 has passed the standard tests.
+This stage actively tries to kill it. Each test has a fixed pass rule, so
+"it still looks fine" is not a judgement call.
+
+**a. Outlier dependence** (is it a few lucky days?)
+- Remove the 10 best days and the 10 best months of the long–short return,
+  and (as a symmetric check) the 10 worst. Report mean, t-stat and Sharpe for each.
+- Share of total cumulative return earned on the top 1% of days.
+- Leave-one-year-out jackknife: re-estimate with each calendar year dropped.
+- Median and 5%-trimmed mean of monthly returns next to the plain mean.
+- *Fails if* dropping the 10 best months removes more than half the mean, or
+  any single year's removal pushes the full-sample t below 2.
+
+**b. Concentration** (is it a few stocks or one industry?)
+- Drop the 1% of firms that contribute most to the long–short profit.
+- Leave-one-industry-out (GICS sector) and the share of profit by sector.
+- *Fails if* the sign flips or t drops below 2 in any of these.
+
+**c. Shuffling and resampling** (is the pattern beyond chance?)
+- Cross-sectional placebo (Section 5.2): shuffle the signal across stocks
+  within each date.
+- Stationary block bootstrap of the long–short series: confidence intervals for
+  mean, Sharpe and maximum drawdown.
+- Shuffling the *order of days* does not change a mean, so it is used for what
+  it can test: whether drawdowns, streaks and any time-series (timing) claim
+  are better than a randomly ordered history would produce.
+- *Fails if* the real result is not in the top 1% of the placebo distribution,
+  or the bootstrap 95% interval for the mean includes zero.
+
+**d. Cutting the data** (does it hold everywhere it should?)
+- Rolling 5-year windows: plot the long–short mean and t-stat through time.
+- Splits by size tercile, exchange, sector, high vs low market volatility,
+  up vs down markets, and NBER recessions vs expansions.
+- *Reported in full.* An edge that lives in one cell only is labelled
+  **Fragile** unless the mechanism (e below) predicted exactly that cell.
+
+**e. Sub-edges and bigger edges** (is it really new?)
+- Long leg vs short leg separately.
+- Double sorts: first sort on a known effect (size, book-to-market, momentum,
+  industry), then on the signal within each group. Within-industry version
+  of the signal.
+- Spanning regressions of the edge on every edge already accepted in the
+  registry, and of those edges on this one.
+- Announcement-window split: return earned in the days around earnings
+  announcements vs the rest.
+- *Fails (verdict Subsumed) if* the alpha after controlling for a bigger known
+  effect is below half its raw value or loses significance.
+
+**f. Mechanism** (why should it exist, and does the "why" hold?)
+- The registration states the economic reason (risk premium, behavioural
+  mispricing, limits to arbitrage, microstructure) **and at least two
+  predictions that follow from that reason**, written before testing.
+  Example: if it is mispricing, it should be stronger in hard-to-arbitrage
+  stocks (small, illiquid, volatile) and should shrink after publication; if
+  it is a risk premium, the strategy should lose money in bad times.
+- These predictions are tested like the main hypothesis. An edge with strong
+  returns but failed mechanism predictions is flagged as **unexplained** in its
+  verdict, which raises the bar for calling it tradable.
+
+**g. Red team list**
+- Before results are seen, the registration lists every way the edge could be
+  fake (Section 9 of the template). After testing, each item is answered with
+  the specific test that rules it out, or marked open.
+
 ## 6. The registry (counting every trial)
 
 `hypotheses/REGISTRY.md` lists every hypothesis and every variant ever run on
@@ -199,7 +264,7 @@ honest: the number of trials is known, not guessed.
 | **Real, not tradable** | Statistically robust but dies after costs, or lives only in microcaps / the short leg. |
 | **Decayed** | Strong in the original sample, gone post-publication or in the holdout. |
 | **Subsumed** | Disappears once known factors are controlled for (Fama–MacBeth / alphas). |
-| **Fragile** | Depends on specific parameter choices, subperiods or weighting. |
+| **Fragile** | Depends on specific parameter choices, subperiods, weighting, a few days, a few stocks, or one industry (Section 5.5). |
 | **False** | Fails the primary test, or is indistinguishable from the placebo null. |
 
 ## 8. Software quality rules
@@ -216,3 +281,4 @@ honest: the number of trials is known, not guessed.
 ## Changelog
 - 2026-12-20: first version.
 - 2026-12-20 (before any test): sample window moved to start in 1990 for all signals; splits 1990–2009 / 2010–2016 / 2017–latest; added rule for judging the shorter validation and holdout samples.
+- 2026-12-20 (before any test): added Section 5.5, stress tests (outliers, concentration, shuffling, data cuts, sub-edges, mechanism predictions, red team list).
