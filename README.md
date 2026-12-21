@@ -14,9 +14,8 @@ and reports every result, including the failures.
 - [Hypotheses](hypotheses/): pre-registrations, the registry of every test, and the holdout log.
 
 ## Status
-Phase 3: calibration. The testing engine is built and passes its tests on
-simulated markets. Next, it must reproduce published factor returns before any
-edge is tested. Sample window: January 1990 to latest, with 2017 onwards sealed.
+Phases 3 and 4. The testing engine passes its tests on simulated markets, and the
+first 16 edges are registered. No edge has been tested on real data yet. Sample window: January 1990 to latest, with 2017 onwards sealed.
 
 ## The engine
 `src/edgetest/` turns daily prices and quarterly accounts into a point-in-time
@@ -29,6 +28,8 @@ monthly panel, builds portfolios, and runs the full protocol on one signal.
 | `portfolios.py`, `costs.py` | NYSE-breakpoint sorts, turnover, costs by year and company size |
 | `stats.py`, `regressions.py` | Newey–West, bootstrap, multiple testing, Fama–MacBeth |
 | `battery.py` | every test and stress test, with limits fixed beforehand |
+| `signals.py` | the 16 registered signals and the controls |
+| `batch.py` | one job: factor check, then every edge whose inputs passed |
 | `factors.py`, `published.py`, `calibrate.py` | our factors against Kenneth French's |
 | `synthetic.py` | simulated markets with known answers and look-ahead traps |
 
@@ -36,8 +37,8 @@ monthly panel, builds portfolios, and runs the full protocol on one signal.
 pip install -e ".[dev]"
 pytest                                             # simulated data only
 export EDGETEST_DATA_ROOT=/path/to/wrds            # licensed data, not included
-python -m edgetest calibrate --out results/raw
-python -m edgetest edge H001 --out results/raw     # needs a registration
+python -m edgetest batch --out results/raw         # factor check, then every registered edge
+python -m edgetest holdout H010 --out results/raw  # final exam, once per edge
 ```
 
 ## Data

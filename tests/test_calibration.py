@@ -52,12 +52,12 @@ def write_published(folder, ours: pd.DataFrame, deciles):
 def test_calibration_passes_matches_and_catches_a_wrong_factor(market, protocol, tmp_path):
     factors, deciles = build_factors(market.panel, market.statements)
     write_published(tmp_path / "pub", factors, deciles)
-    checks = calibrate.run(market.db, protocol, tmp_path / "calibration", tmp_path / "pub", load_data_config(root="x"))
+    checks = calibrate.run(market.db, protocol, tmp_path / "calibration", tmp_path / "pub", load_data_config(root="x")).checks
     ok = checks.set_index("factor")["pass"]
     assert ok.drop("STREV").all() and not ok["STREV"]
     assert (checks["months"] <= 324).all()
-    names = zipfile.ZipFile(tmp_path / "calibration_pack.zip").namelist()
-    assert {"calibration/SUMMARY.md", "calibration/factor_check.csv", "calibration/run.json"} <= set(names)
+    diag = pd.read_csv(tmp_path / "calibration" / "diagnosis_alternative_builds.csv")
+    assert set(diag["build"]) >= {"as used", "no report-date rule"}
     dec = pd.read_csv(tmp_path / "calibration" / "decile_check.csv")
     assert dec.query("sort in ['me', 'bm']")["corr"].min() > .999
 

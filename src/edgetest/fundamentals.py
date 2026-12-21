@@ -12,7 +12,7 @@ import pandas as pd
 from .config import Protocol
 from .db import Database
 
-FLOWS = ["saleq", "cogsq", "xsgaq", "xintq", "ibq", "niq"]
+FLOWS = ["saleq", "cogsq", "xsgaq", "xintq", "ibq", "niq", "dpq", "oancfq"]
 
 
 def load(db: Database) -> pd.DataFrame:
@@ -36,6 +36,7 @@ def clean(raw: pd.DataFrame, protocol: Protocol) -> tuple[pd.DataFrame, pd.DataF
     lag = np.where(f["fqtr"] == 4, p["missing_rdq_lag_days_q4"], p["missing_rdq_lag_days"])
     f["avail"] = np.where(f["no_rdq"], f["datadate"] + pd.to_timedelta(lag, unit="D"),
                           f["rdq"] + pd.Timedelta(days=p["days_after_rdq"]))
+    f["rdq_known"] = (~f["no_rdq"]).astype(float)
     f["avail"] = pd.to_datetime(f["avail"]).astype("datetime64[us]")
     if "reported_after_cutoff" in f:     # the true report date is sealed: never usable before the cutoff
         f = f[~f["reported_after_cutoff"].astype(bool)]
@@ -71,6 +72,18 @@ def add_ratios(f: pd.DataFrame) -> pd.DataFrame:
     denom = f["be"] + f["mibq"].fillna(0)
     f["op"] = (profit / denom).where(has_cost & (f["be"] > 0) & (denom > 0))
     f["inv"] = (f["atq"] / f["at_lag4"] - 1).where((f["at_lag4"] > 0) & (f["atq"] > 0))
+    f["gp"] = ((f["sale_ttm"] - f["cogs_ttm"]) / f["atq"]).where(f["atq"] > 0)
+    f["accruals"] = ((f["ib_ttm"] - f["oancf_ttm"]) / ((f["atq"] + f["at_lag4"]) / 2)).where(
+        (f["at_lag4"] > 0) & (f["atq"] > 0))
+    be_lag = f.groupby("permno", sort=False)["be"].shift(1)
+    f["roe"] = (f["ibq"] / be_lag).where((be_lag > 0) & (f["gvkey"] == g["gvkey"].shift(1)))
+    # Earnings surprise: change on the same quarter last year, in units of its usual size.
+    f["_d"] = (f["ibq"] - g["ibq"].shift(4)).where(span4 & same4)
+    usual = f.groupby("permno", sort=False)["_d"].rolling(8, min_periods=6).std().reset_index(level=0, drop=True)
+    older = pd.concat([g["avail"].shift(k) for k in range(1, 12)], axis=1).max(axis=1)
+    f["sue"] = (f["_d"] / usual).where((usual > 0) & ~(older > f["avail"]) & (f["gvkey"] == g["gvkey"].shift(7)))
+    f = f.drop(columns="_d")
+    g = f.groupby("permno", sort=False)
     f["avail"] = pd.concat([f["avail"]] + [g["avail"].shift(k) for k in range(1, 5)], axis=1).max(axis=1)
     return f
 

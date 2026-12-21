@@ -56,11 +56,11 @@ def build_daily(db: Database, protocol: Protocol) -> pd.DataFrame:
     db.execute("""
         CREATE OR REPLACE TABLE daily AS
         WITH u AS (
-            SELECT c.permno, c.date, coalesce(c.ret, f.fill) AS ret, c.cap, c.prc, c.close, c.high, c.low, c.vol,
+            SELECT c.permno, c.date, coalesce(c.ret, f.fill) AS ret, c.retx, c.cap, c.prc, c.close, c.high, c.low, c.vol,
                    c.bid, c.ask, c.ret IS NULL AND f.handling LIKE '%assumed' AS assumed
             FROM crsp_daily c LEFT JOIN delist_fix f ON f.permno = c.permno AND f.pay_date = c.date AND f.fill IS NOT NULL
             UNION ALL
-            SELECT permno, pay_date, fill, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, handling LIKE '%assumed'
+            SELECT permno, pay_date, fill, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, handling LIKE '%assumed'
             FROM delist_fix WHERE fill IS NOT NULL AND NOT has_row)
         SELECT u.*, k.month, k.hold_month, k.month_end FROM u JOIN calendar k USING (date)""")
     return db.df("""SELECT handling, action, reason, count(*) AS n, avg(delret) AS mean_delret
@@ -94,7 +94,9 @@ def build_panel(db: Database, protocol: Protocol) -> tuple[pd.DataFrame, pd.Data
         FROM s GROUP BY 1, 2 HAVING count(*) >= 10""")
     db.execute(f"""
         CREATE OR REPLACE TABLE month_ret AS
-        SELECT permno, month, {COMPOUND} AS ret, bool_or(assumed) AS assumed FROM daily WHERE ret IS NOT NULL GROUP BY 1, 2""")
+        SELECT permno, month, {COMPOUND} AS ret, bool_or(assumed) AS assumed,
+               exp(sum(ln(greatest(1 + retx, 1e-12)))) - 1 AS retx
+        FROM daily WHERE ret IS NOT NULL GROUP BY 1, 2""")
     db.execute(f"""
         CREATE OR REPLACE TABLE hold_ret AS
         SELECT permno, hold_month AS month, {COMPOUND} AS ret, bool_or(assumed) AS assumed
@@ -110,7 +112,7 @@ def build_panel(db: Database, protocol: Protocol) -> tuple[pd.DataFrame, pd.Data
             SELECT s.*, h.exch, h.siccd, coalesce({common}, FALSE) AND s.date <= coalesce(h."end", s.date) AS common
             FROM snap s ASOF JOIN security_history h ON s.permno = h.permno AND s.date >= h.start)
         SELECT j.permno, x.permco, CAST(j.month AS TIMESTAMP) AS month, j.cap, j.prc, j.exch, j.siccd,
-               r.ret, coalesce(q.quoted, cs.cs) AS spread, q.quoted IS NOT NULL AS spread_is_quoted,
+               r.ret, r.retx, coalesce(q.quoted, cs.cs) AS spread, q.quoted IS NOT NULL AS spread_is_quoted,
                f.ret AS fwd_ret, coalesce(f.assumed, FALSE) AS fwd_assumed,
                g.ret AS fwd_ret_skip, coalesce(g.assumed, FALSE) AS fwd_assumed_skip
         FROM j
@@ -123,7 +125,39 @@ def build_panel(db: Database, protocol: Protocol) -> tuple[pd.DataFrame, pd.Data
         WHERE j.common AND j.exch IN {_in(protocol['universe']['exchanges'])}
         ORDER BY j.month, j.permno""")
     db.seal.check(panel["month"])
+    panel = panel.merge(price_statistics(db, panel), on=["permno", "month"], how="left")
     return finish_panel(panel, protocol), delist
+
+
+def price_statistics(db: Database, panel: pd.DataFrame) -> pd.DataFrame:
+    """Signals that need daily prices: idiosyncratic volatility, largest days, 52-week high."""
+    db.con.register("_p", panel[["permno", "month", "cap"]])
+    db.execute("""
+        CREATE OR REPLACE TABLE market_daily AS
+        SELECT d.date, sum(d.ret * p.cap) / sum(p.cap) AS mkt
+        FROM daily d JOIN _p p ON p.permno = d.permno AND last_day(CAST(p.month AS DATE) + INTERVAL 1 MONTH) = d.month
+        WHERE d.ret IS NOT NULL GROUP BY 1""")
+    out = db.df("""
+        WITH m AS (             -- residual spread around the market line, one month of daily returns
+            SELECT d.permno, d.month,
+                   sqrt(greatest(var_samp(d.ret) - coalesce(covar_samp(d.ret, k.mkt) ^ 2 / nullif(var_samp(k.mkt), 0), 0), 0)
+                        * (count(*) - 1) / (count(*) - 2)) AS ivol,
+                   max(d.ret) AS max1, list_avg(max(d.ret, 5)) AS max5
+            FROM daily d JOIN market_daily k USING (date)
+            WHERE d.ret IS NOT NULL AND d.permno IN (SELECT permno FROM _p)
+            GROUP BY 1, 2 HAVING count(*) >= 15),
+        c AS (                  -- price index without dividends, adjusted for splits
+            SELECT permno, date, month, month_end, sum(ln(greatest(1 + retx, 1e-12))) OVER (PARTITION BY permno ORDER BY date) AS x
+            FROM daily WHERE retx IS NOT NULL AND permno IN (SELECT permno FROM _p)),
+        h AS (
+            SELECT permno, date, month, month_end, exp(x - max(x) OVER w) AS hi52, count(*) OVER w AS n
+            FROM c WINDOW w AS (PARTITION BY permno ORDER BY date ROWS BETWEEN 251 PRECEDING AND CURRENT ROW)),
+        e AS (SELECT permno, month, hi52 FROM h WHERE date = month_end AND n >= 200)
+        SELECT coalesce(m.permno, e.permno) AS permno, CAST(coalesce(m.month, e.month) AS TIMESTAMP) AS month,
+               ivol, max1, max5, hi52
+        FROM m FULL JOIN e ON m.permno = e.permno AND m.month = e.month""")
+    db.con.unregister("_p")
+    return out
 
 
 def finish_panel(panel: pd.DataFrame, protocol: Protocol) -> pd.DataFrame:
@@ -150,5 +184,8 @@ def with_failure_return(panel: pd.DataFrame, protocol: Protocol, value: float) -
     out = panel.copy()
     for ret, flag in (("fwd_ret", "fwd_assumed"), ("fwd_ret_skip", "fwd_assumed_skip")):
         f = out[flag].to_numpy(bool)
-        out.loc[f, ret] = (1 + out.loc[f, ret]) / (1 + base) * (1 + value) - 1
+        new = (1 + out.loc[f, ret]) / (1 + base) * (1 + value) - 1
+        if ret + "_hedged" in out:
+            out.loc[f, ret + "_hedged"] += new - out.loc[f, ret]
+        out.loc[f, ret] = new
     return out

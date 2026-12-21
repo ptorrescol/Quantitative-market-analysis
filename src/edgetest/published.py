@@ -35,7 +35,7 @@ def fetch(folder: Path) -> list[str]:
         if target.exists() and zipfile.is_zipfile(target):
             continue
         try:
-            req = urllib.request.Request(BASE + name, headers={"User-Agent": "Mozilla/5.0"})
+            req = urllib.request.Request(BASE + name, headers={"User-Agent": "edgetest"})
             with urllib.request.urlopen(req, timeout=60) as r:
                 data = r.read()
             zipfile.ZipFile(io.BytesIO(data)).testzip()

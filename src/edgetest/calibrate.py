@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import json
-import zipfile
+from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
@@ -37,7 +37,42 @@ def compare(ours: pd.Series, theirs: pd.Series, protocol: Protocol) -> dict:
             "tracking_error_pct": 100 * (d["o"] - d["p"]).std(), "pass": bool(ok)}
 
 
-def run(db, protocol: Protocol, out: Path, published_dir: Path, data_cfg: dict) -> pd.DataFrame:
+@dataclass
+class Prepared:
+    """Everything later steps need, so nothing is built twice in one job."""
+    checks: pd.DataFrame
+    panel: pd.DataFrame
+    statements: pd.DataFrame
+    factors: pd.DataFrame
+    published: pd.DataFrame | None
+
+
+def diagnose(panel, statements, factors, theirs, protocol) -> dict[str, pd.DataFrame]:
+    """Enough detail to find the cause of a mismatch without another run on the real data."""
+    start = protocol.date("start")
+    op_no_interest = ((statements["sale_ttm"] - statements[["cogs_ttm", "xsga_ttm"]].fillna(0).sum(axis=1))
+                      / statements["be"]).where(statements["op"].notna())
+    be = statements["ceqq"].where(statements["ceqq"] > 0)
+    changed = {
+        "no report-date rule": statements.assign(avail=statements["datadate"]),
+        "book equity = common equity": statements.assign(be=be),
+        "profit before interest": statements.assign(op=op_no_interest),
+        "gross profit over assets": statements.assign(op=statements["gp"]),
+        "only known report dates": statements[statements["rdq_known"] == 1]}
+    rows = [{"build": "as used", "factor": f, **compare(factors[f], theirs[f], protocol)} for f in ("SMB", "HML", "RMW", "CMA")]
+    for name, s in changed.items():
+        alt = build_factors(panel, s)[0]
+        alt = alt[alt.index >= start]
+        rows += [{"build": name, "factor": f, **compare(alt[f], theirs[f], protocol)} for f in ("SMB", "HML", "RMW", "CMA")]
+    both = factors.join(theirs, rsuffix="_pub", how="inner")
+    yearly = pd.DataFrame([{"year": y, "factor": f, "corr": g[f].corr(g[f + "_pub"]),
+                            "ours_pct": 100 * g[f].mean(), "published_pct": 100 * g[f + "_pub"].mean()}
+                           for y, g in both.groupby(both.index.year) for f in factors])
+    n = panel.groupby("month")["permco"].nunique().rename("companies").rename_axis("month").reset_index()
+    return {"diagnosis_alternative_builds": pd.DataFrame(rows), "diagnosis_by_year": yearly, "diagnosis_companies": n}
+
+
+def run(db, protocol: Protocol, out: Path, published_dir: Path, data_cfg: dict) -> Prepared:
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     start = protocol.date("start")
@@ -48,7 +83,8 @@ def run(db, protocol: Protocol, out: Path, published_dir: Path, data_cfg: dict) 
     statements = fnd.add_ratios(statements)
     panel = add_standard(panel, statements, protocol)
     print(f"panel: {len(panel):,} stock-months, {panel['permno'].nunique():,} stocks", flush=True)
-    factors, deciles = build_factors(panel, statements)
+    legs: dict = {}
+    factors, deciles = build_factors(panel, statements, legs)
     # The two monthly sorts go through the general engine, exactly as a new edge would.
     for col in ("mom", "rev"):
         deciles[col] = run_sort(panel, SortSpec(col, ret="fwd_ret")).returns
@@ -65,9 +101,12 @@ def run(db, protocol: Protocol, out: Path, published_dir: Path, data_cfg: dict) 
                                    .agg(stocks=("permno", "size"), investable=("investable", "sum"),
                                         **{f"with_{c}": (c, "count") for c in ("bm", "op", "inv", "mom")})
                                    .groupby("year").mean().round(1).reset_index())}
-    checks = pd.DataFrame()
+    checks, theirs_all = pd.DataFrame(), None
+    for name, p in legs.items():
+        tables[f"legs_{name}"] = p[p.index >= start].rename_axis("month").reset_index()
     if "factors5" in pub:
-        theirs = published.factor_table(pub)
+        theirs = theirs_all = published.factor_table(pub)
+        tables["factors_published"] = theirs[theirs.index >= start].rename_axis("month").reset_index()
         rows = [{"factor": f, **compare(factors[f], theirs[f], protocol)} for f in factors]
         checks = pd.DataFrame(rows)
         tables["factor_check"] = checks
@@ -80,6 +119,7 @@ def run(db, protocol: Protocol, out: Path, published_dir: Path, data_cfg: dict) 
                        "change_pct": 100 * (f2[f] - factors[f]).mean(),
                        "corr_published": compare(f2[f], theirs[f], protocol).get("corr")} for f in factors]
         tables["delisting_sensitivity"] = pd.DataFrame(harsh)
+        tables |= diagnose(panel, statements, factors, theirs, protocol)
     dec_rows = []
     for col, d in deciles.items():
         d = d[d.index >= start]
@@ -92,11 +132,11 @@ def run(db, protocol: Protocol, out: Path, published_dir: Path, data_cfg: dict) 
         tables["decile_check"] = pd.DataFrame(dec_rows)
 
     meta = provenance(protocol, data_cfg, data_snapshot=db.snapshot, last_month=str(panel["month"].max().date()), missing_published=missing)
-    write_pack(out, tables, meta, checks)
-    return checks
+    write_tables(out, tables, meta, checks)
+    return Prepared(checks, panel, statements, factors, theirs_all)
 
 
-def write_pack(out: Path, tables: dict[str, pd.DataFrame], meta: dict, checks: pd.DataFrame) -> None:
+def write_tables(out: Path, tables: dict[str, pd.DataFrame], meta: dict, checks: pd.DataFrame) -> None:
     for name, t in tables.items():
         t.to_csv(out / f"{name}.csv", index=False)
     (out / "run.json").write_text(json.dumps(meta, indent=2, default=str))
@@ -109,7 +149,3 @@ def write_pack(out: Path, tables: dict[str, pd.DataFrame], meta: dict, checks: p
     else:
         text += ["Published returns are missing, so nothing was compared.", ""]
     (out / "SUMMARY.md").write_text("\n".join(text))
-    with zipfile.ZipFile(out.parent / "calibration_pack.zip", "w", zipfile.ZIP_DEFLATED) as z:
-        for f in sorted(out.iterdir()):
-            if f.suffix in (".csv", ".json", ".md") and f.stem in {*tables, "run", "SUMMARY"}:
-                z.write(f, f"calibration/{f.name}")

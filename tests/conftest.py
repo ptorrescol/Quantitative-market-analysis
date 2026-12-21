@@ -24,6 +24,7 @@ class Market:
     """A simulated database run through the whole pipeline."""
 
     def __init__(self, root, protocol, seal=None, **kw):
+        self.root = root
         self.truth = write_market(root, **kw)
         self.db = Database(load_data_config(root=root), seal or closed(protocol), protocol.date("history_start"))
         panel, self.delist = build_panel(self.db, protocol)

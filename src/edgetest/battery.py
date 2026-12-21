@@ -23,7 +23,7 @@ from .report import md_table
 from .signals import CONTROLS
 
 RECESSIONS = [("1990-08", "1991-03"), ("2001-04", "2001-11"), ("2008-01", "2009-06"), ("2020-03", "2020-04")]
-MODELS = {"CAPM": ["MKT"], "FF3": ["MKT", "SMB", "HML"], "FF5+MOM": ["MKT", "SMB", "HML", "RMW", "CMA", "MOM"]}
+MODELS = {"CAPM": ["MKT"], "Q4": ["MKT", "Q_ME", "Q_IA", "Q_ROE"], "FF3": ["MKT", "SMB", "HML"], "FF5+MOM": ["MKT", "SMB", "HML", "RMW", "CMA", "MOM"]}
 
 
 @dataclass
@@ -33,6 +33,7 @@ class Battery:
     numbers: dict = field(default_factory=dict)
     checks: list[dict] = field(default_factory=list)
     verdict: str = ""
+    series: dict[str, pd.DataFrame] = field(default_factory=dict)
 
     def check(self, section: str, name: str, passed, detail: str) -> None:
         self.checks.append({"section": section, "check": name,
@@ -64,8 +65,8 @@ def permutation_placebo(panel: pd.DataFrame, spec: SortSpec, reps: int, rng) -> 
     if spec.universe == "investable":
         d = d[d["investable"]]
     code, months = month_codes(d["month"])
-    k = spec.n_bins
-    bins = to_bins(code, d[spec.signal], nyse_breakpoints(code, d[spec.signal], d["exch"] == "N", np.arange(1, k) / k))
+    k = spec.bins
+    bins = spec.assign(code, d[spec.signal], d["exch"] == "N")
     top, bottom = (k - 1, 0) if spec.direction > 0 else (0, k - 1)
     side = np.where(bins == top, 1, np.where(bins == bottom, -1, 0)).astype(np.int8)
     w = d["cap"].to_numpy(float) if spec.weighting == "vw" else np.ones(len(d))
@@ -92,7 +93,8 @@ def double_sort(panel: pd.DataFrame, spec: SortSpec, control: str, groups: int =
     q = lambda k: np.arange(1, k) / k                                       # noqa: E731
     g = to_bins(code, d[control], nyse_breakpoints(code, d[control], nyse, q(groups)))
     inner = np.where(g >= 0, code * groups + g, 0)
-    b = to_bins(inner, d[spec.signal], nyse_breakpoints(inner, np.where(g >= 0, d[spec.signal], np.nan), nyse, q(bins)))
+    bins = bins if spec.cut is None else 2
+    b = spec.assign(inner, np.where(g >= 0, d[spec.signal], np.nan), nyse, bins)
     b = np.where(g >= 0, b, -1)
     w = d["cap"] if spec.weighting == "vw" else np.ones(len(d))
     n = len(months)
@@ -101,9 +103,12 @@ def double_sort(panel: pd.DataFrame, spec: SortSpec, control: str, groups: int =
     return pd.DataFrame(ls, months + pd.offsets.MonthEnd(1), range(1, groups + 1)).dropna()
 
 
-def alpha_table(ls: pd.Series, factors: pd.DataFrame, lags: int) -> pd.DataFrame:
+def alpha_table(ls: pd.Series, factors: pd.DataFrame, lags: int, own_factor: str | None = None) -> pd.DataFrame:
     rows = []
     for name, cols in MODELS.items():
+        cols = [c for c in cols if c != own_factor]
+        if not cols or not set(cols) <= set(factors):
+            continue
         d = pd.concat([ls.rename("y"), factors[cols]], axis=1, join="inner").dropna()
         f = stats.newey_west_ols(d["y"], d[cols], lags)
         rows.append({"model": name, "alpha_pct": 100 * f.coef[0], "t": f.t[0], "r2": f.r2,
@@ -190,10 +195,24 @@ def announcement_split(db, holdings: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
+def daily_results(db, panel: pd.DataFrame, spec: SortSpec) -> tuple[pd.Series | None, pd.DataFrame]:
+    """The two parts that need daily data. Hedged edges have no matching daily series."""
+    h = run_sort(panel, spec).holdings
+    h = h[h["ret_month"] >= pd.Timestamp("1990-01-01")]
+    return None if spec.ret.endswith("_hedged") else daily_long_short(db, h), announcement_split(db, h)
+
+
 def run_battery(panel: pd.DataFrame, spec: SortSpec, protocol: Protocol, *, factors: pd.DataFrame | None = None,
                 variants: list[SortSpec] = (), n_trials: int = 1, db=None, accepted: pd.DataFrame | None = None,
-                published_sample: tuple[str, str] | None = None, prior_exposure: str | None = None) -> Battery:
-    """Run everything. `panel` must hold the signal and (ideally) the control columns."""
+                published_sample: tuple[str, str] | None = None, prior_exposure: str | None = None,
+                own_factor: str | None = None, timing_specific: bool = False, uses_accounts: bool = False,
+                daily: pd.Series | None = None, earnings_window: pd.DataFrame | None = None) -> Battery:
+    """Run everything. `panel` must hold the signal and (ideally) the control columns.
+
+    own_factor: the known factor built on this same signal, left out of the alpha models.
+    timing_specific: the signal is about one particular month, so a delay is expected to kill it.
+    daily, earnings_window: results of `daily_results`, when the database is no longer open.
+    """
     T, H = protocol["tests"], protocol["tests"]["hurdle_t"]
     lags, splits = T["nw_lags"], protocol.splits()
     if prior_exposure is not None and prior_exposure not in protocol["prior_exposure"]:
@@ -215,7 +234,7 @@ def run_battery(panel: pd.DataFrame, spec: SortSpec, protocol: Protocol, *, fact
     rows = []
     for uni in ("all", "investable"):
         for wt in ("vw", "ew"):
-            for nb in (10, 5):
+            for nb in ((10, 5) if spec.cut is None else (2,)):
                 r = run_sort(panel, spec.with_(universe=uni, weighting=wt, n_bins=nb))
                 for name, win in splits.items():
                     x = _window(r.ls, win)
@@ -243,8 +262,8 @@ def run_battery(panel: pd.DataFrame, spec: SortSpec, protocol: Protocol, *, fact
 
     # 4.2 to 4.4
     if factors is not None:
-        B.tables["alphas"] = alpha_table(ls, factors, lags)
-        a = B.tables["alphas"].iloc[-1]
+        B.tables["alphas"] = alpha_table(ls, factors, lags, own_factor)
+        a = B.tables["alphas"].set_index("model").loc["FF5+MOM"]
         B.check("5.5e", "not explained by known factors", a["alpha_pct"] >= 50 * full["mean"] and a["t"] >= 2,
                 f"alpha {a['alpha_pct']:.2f}% (t = {a['t']:.2f}) vs raw {100 * full['mean']:.2f}%")
         if accepted is not None and len(accepted.columns):
@@ -286,7 +305,7 @@ def run_battery(panel: pd.DataFrame, spec: SortSpec, protocol: Protocol, *, fact
               for k, n in ((0, "one month early (cheating)"), (1, "as traded"), (2, "one month late"))]
     B.tables["timing"] = pd.DataFrame(timing)
     late, cheat = timing[2]["mean_pct"], timing[0]["mean_pct"]
-    B.check("5.2", "survives a one-month delay", late > 0 and late >= 50 * full["mean"],
+    B.check("5.2", "survives a one-month delay", None if timing_specific else full["mean"] > 0 and late >= 50 * full["mean"],
             f"{late:.2f}% delayed vs {100 * full['mean']:.2f}%; cheating would give {cheat:.2f}%")
     B.tables["holding_period"] = pd.DataFrame([_row(hold_returns(panel, spec, k), lags, months_held=k) for k in (1, 3, 6, 12)])
 
@@ -304,12 +323,15 @@ def run_battery(panel: pd.DataFrame, spec: SortSpec, protocol: Protocol, *, fact
             f"{100 * net['mean']:.2f}% a month, t = {net['t']:.2f}")
 
     # 5.5 try to break it
-    daily = daily_long_short(db, res.holdings) if db is not None else None
+    if db is not None:
+        daily, earnings_window = daily_results(db, panel, spec)
     B.tables["outliers"] = o = outliers(ls, daily, lags)
     if daily is not None and len(daily):
         top = daily.nlargest(max(1, len(daily) // 100)).sum()
         B.numbers["share_of_profit_from_best_1pct_days"] = float(top / daily.sum())
-        B.tables["earnings_window"] = announcement_split(db, res.holdings)
+        B.series["daily"] = daily.rename_axis("date").reset_index(name="ls")
+    if earnings_window is not None:
+        B.tables["earnings_window"] = earnings_window
     B.check("5.5a", "not a few lucky months", o["mean_pct"][1] >= o["mean_pct"][0] / 2,
             f"{o['mean_pct'][1]:.2f}% without the 10 best months vs {o['mean_pct'][0]:.2f}%")
     years = pd.DataFrame([_row(ls[ls.index.year != y], lags, without=y) for y in sorted(set(ls.index.year))])
@@ -328,20 +350,28 @@ def run_battery(panel: pd.DataFrame, spec: SortSpec, protocol: Protocol, *, fact
         _row(res.long - res.returns.mean(axis=1), lags, leg="long minus average portfolio"),
         _row(res.returns.mean(axis=1) - res.short, lags, leg="average portfolio minus short")])
     rows = [_row(double_sort(panel, spec, k).mean(axis=1), lags, within=k) for k in controls]
-    x = panel.assign(_i=ff12(panel["siccd"]))
-    x["_w"] = x.groupby(["month", "_i"])[spec.signal].rank(pct=True)
-    rows.append(_row(run_sort(x, spec.with_(signal="_w")).ls, lags, within="industry"))
+    if spec.cut is None:
+        x = panel.assign(_i=ff12(panel["siccd"]))
+        x["_w"] = x.groupby(["month", "_i"])[spec.signal].rank(pct=True)
+        rows.append(_row(run_sort(x, spec.with_(signal="_w")).ls, lags, within="industry"))
     B.tables["double_sorts"] = pd.DataFrame(rows)
     rows = [_row(run_sort(with_failure_return(panel, protocol, v), spec).ls, lags, assumed_return=v)
             for v in (protocol["delisting"]["failure_return"], *protocol["delisting"]["harsher_returns"])]
     B.tables["delisting"] = pd.DataFrame(rows)
     B.check("3", "survives harsher delisting returns", min(r["t"] for r in rows) >= T["break_t"],
             f"lowest t = {min(r['t'] for r in rows):.2f}")
+    if uses_accounts and "rdq_known" in panel:
+        dated = run_sort(panel[panel["rdq_known"] == 1], spec).ls
+        B.tables["report_dates"] = pd.DataFrame([_row(ls, lags, statements="all"),
+                                                 _row(dated, lags, statements="only with a known report date")])
     if published_sample:
         end, pub = (pd.Timestamp(s) + pd.offsets.MonthEnd(0) for s in published_sample)
         parts = {"original sample": ls[ls.index <= end], "after sample, before publication": ls[(ls.index > end) & (ls.index <= pub)],
                  "after publication": ls[ls.index > pub]}
         B.tables["publication"] = pd.DataFrame([_row(v, lags, period=k) for k, v in parts.items() if len(v) >= 12])
+    monthly = pd.concat([ls.rename("ls"), res.net.rename("net"), res.cost.rename("cost"), res.turnover.rename("traded"),
+                         inv.ls.rename("ls_investable"), inv.net.rename("net_investable")], axis=1)
+    B.series["monthly"] = monthly.join(res.returns.add_prefix("p")).rename_axis("month").reset_index()
     B.verdict = suggest_verdict(B, hold["n"] >= 12, prior_exposure)
     return B
 
@@ -375,5 +405,7 @@ def write_battery(B: Battery, out: Path, meta: dict, title: str) -> None:
         t.to_csv(out / f"{name}.csv", index=False)
         if name not in ("checks", "rolling_5y", "leave_one_year_out"):
             text += [f"## {name.replace('_', ' ').capitalize()}", "", md_table(t), ""]
+    for name, t in B.series.items():
+        t.to_csv(out / f"series_{name}.csv", index=False)
     (out / "SUMMARY.md").write_text("\n".join(text))
     (out / "numbers.json").write_text(json.dumps({"verdict": B.verdict, **B.numbers, "run": meta}, indent=2, default=str))

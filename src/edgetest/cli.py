@@ -1,24 +1,23 @@
-"""Command line: `python -m edgetest calibrate` and `python -m edgetest edge H001`."""
+"""Command line.
+
+    python -m edgetest calibrate --out DIR            factor check only
+    python -m edgetest batch --out DIR                factor check, then every registered edge
+    python -m edgetest batch H003 H010 --out DIR      the same for some edges
+    python -m edgetest holdout H003 H010 --out DIR    final exam: opens 2017+ once for each edge
+"""
 from __future__ import annotations
 
 import argparse
 import re
 import time
-from datetime import date
 from pathlib import Path
 
 import yaml
 
-from . import calibrate, registry
-from . import fundamentals as fnd
-from .battery import run_battery, write_battery
-from .config import load_data_config, load_protocol, provenance
+from . import batch, calibrate
+from .config import REPO, load_data_config, load_protocol
 from .db import Database
-from .factors import build_factors
-from .panel import build_panel
-from .portfolios import SortSpec
 from .seal import closed, find_registration, unseal
-from .signals import add_standard
 
 
 def read_spec(path: Path) -> dict:
@@ -30,49 +29,43 @@ def read_spec(path: Path) -> dict:
 
 
 def main(argv=None) -> None:
-    ap = argparse.ArgumentParser(prog="edgetest")
-    ap.add_argument("command", choices=["calibrate", "edge"])
-    ap.add_argument("hypothesis", nargs="?", help="registered id, e.g. H001 (edge only)")
+    ap = argparse.ArgumentParser(prog="edgetest", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("command", choices=["calibrate", "batch", "holdout"])
+    ap.add_argument("hypotheses", nargs="*", help="registered ids; batch without ids runs all of them")
     ap.add_argument("--out", required=True, type=Path, help="private results folder")
     ap.add_argument("--data-root", help="overrides EDGETEST_DATA_ROOT")
-    ap.add_argument("--open-holdout", action="store_true", help="final test; possible once per hypothesis")
+    ap.add_argument("--workers", type=int)
     a = ap.parse_args(argv)
     t0 = time.time()
-    protocol, data = load_protocol(), load_data_config(root=a.data_root)
+    protocol, data, out = load_protocol(), load_data_config(root=a.data_root), a.out.resolve()
+    ids = a.hypotheses or ([f.name[:4] for f in sorted((REPO / "hypotheses").glob("H[0-9][0-9][0-9]-*.md"))]
+                           if a.command == "batch" else [])
+    if a.command != "calibrate" and not ids:
+        raise SystemExit("no registered hypothesis to run")
+    specs = {h: read_spec(find_registration(h)) for h in ids}
     seal = closed(protocol)
-    if a.command == "edge":
-        spec_raw = read_spec(find_registration(a.hypothesis or ""))
-        if a.open_holdout:
-            seal = unseal(protocol, a.hypothesis, a.out)
-    elif a.open_holdout:
-        raise SystemExit("calibration never opens the holdout")
-    tmp = a.out / "_tmp"
-    tmp.mkdir(parents=True, exist_ok=True)
-    db = Database(data, seal, protocol.date("history_start"), temp_dir=str(tmp))
-    if a.command == "calibrate":
-        checks = calibrate.run(db, protocol, a.out / "calibration", a.out / "published", data)
-        print(checks.to_string(index=False) if len(checks) else "no published returns to compare with")
-    else:
-        fields = {"signal", "direction", "n_bins", "weighting", "universe", "label"}
-        make = lambda d: SortSpec(**{k: v for k, v in d.items() if k in fields})     # noqa: E731
-        spec = make(spec_raw)
-        variants = [make({**spec_raw, "label": "", **v}) for v in spec_raw.get("variants", [])]
-        if len(variants) > 5:
-            raise SystemExit("the protocol allows at most 5 variants")
-        panel, _ = build_panel(db, protocol)
-        st = fnd.add_ratios(fnd.clean(fnd.load(db), protocol)[0])
-        panel = add_standard(panel, st, protocol)
-        factors, _ = build_factors(panel, st)
-        n = len(registry.read()) + 1 + len(variants)
-        B = run_battery(panel, spec, protocol, factors=factors, variants=variants, n_trials=n, db=db,
-                        prior_exposure=spec_raw.get("prior_exposure"), published_sample=spec_raw.get("published_sample"))
-        meta = provenance(protocol, data, data_snapshot=db.snapshot, hypothesis=a.hypothesis, spec=spec_raw)
-        sample = "with holdout" if seal.is_open else "to 2016"
-        write_battery(B, a.out / a.hypothesis, meta, f"{a.hypothesis} {spec_raw.get('edge', spec.signal)}")
-        ts = B.tables["variants"]["t"].tolist() if variants else [B.numbers["full"]["t"]]
-        registry.add([{"id": a.hypothesis, "edge": spec_raw.get("edge", spec.signal), "sample": sample,
-                       "variant": "primary" if i == 0 else variants[i - 1].label, "date": date.today(),
-                       "commit": meta["commit"], "t": f"{t:.2f}", "notes": ""} for i, t in enumerate(ts)])
-        print("suggested verdict:", B.verdict)
-    db.close()
+    if a.command == "holdout":
+        for raw in specs.values():
+            batch.make_specs(raw)
+        for h in ids:
+            seal = unseal(protocol, h, out)
+        out = out / "holdout"
+    (out / "_tmp").mkdir(parents=True, exist_ok=True)
+    batch.fresh(out)
+    db = Database(data, seal, protocol.date("history_start"), temp_dir=str(out / "_tmp"))
+    folders = ["calibration"]
+    try:
+        if a.command == "calibrate":
+            print(calibrate.run(db, protocol, out / "calibration", out / "published", data).checks.to_string(index=False))
+        else:
+            folders.append("edges")
+            card = batch.run(db, protocol, out, data, specs, workers=a.workers)
+            print(card.to_string(index=False) if len(card) else "no edge was tested", flush=True)
+    finally:                                      # whatever happens, keep what was produced
+        target = batch.pack(out, f"{a.command}_pack.zip", [f for f in folders if (out / f).exists()])
+        print(f"RESULT: {target}", flush=True)
     print(f"EDGETEST FINISHED in {(time.time() - t0) / 60:.1f} minutes", flush=True)
+
+
+if __name__ == "__main__":
+    main()

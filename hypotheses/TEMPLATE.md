@@ -46,6 +46,11 @@ n_bins: 10
 weighting: vw           # vw or ew
 universe: all           # all or investable
 published_sample: ["YYYY-MM", "YYYY-MM"]   # end of the original sample, publication
+needs: []               # calibration factors this data depends on, e.g. [HML]
+uses_accounts: false    # true for accounting signals
+# own_factor: HML       # known factor built on this same signal, if any
+# timing_specific: true # the signal is about one particular month
+# cut: 0.5              # yes/no signals: two groups instead of quantiles
 variants:               # at most 5; list only what differs
   - {label: equal weight, weighting: ew}
 ```

@@ -60,7 +60,19 @@ class SortSpec:
     universe: str = "all"          # all or investable
     ret: str = "fwd_ret_skip"      # one trading day between signal and trade
     lag: int = 1                   # 1 = normal; 2 = one month staler; 0 = cheating (tests only)
+    cut: float | None = None       # yes/no signals: two groups split at this value instead of quantiles
     label: str = field(default="", compare=False)
+
+    @property
+    def bins(self) -> int:
+        return self.n_bins if self.cut is None else 2
+
+    def assign(self, code, x, is_nyse, n_bins: int | None = None) -> np.ndarray:
+        """Portfolio number of every row, from NYSE quantiles or the fixed cut."""
+        if self.cut is not None:
+            return to_bins(code, x, np.full((int(np.max(code)) + 1, 1), self.cut))
+        k = n_bins or self.n_bins
+        return to_bins(code, x, nyse_breakpoints(code, x, is_nyse, np.arange(1, k) / k))
 
     def with_(self, **kw) -> "SortSpec":
         return replace(self, **kw)
@@ -124,9 +136,9 @@ def run_sort(panel: pd.DataFrame, spec: SortSpec) -> SortResult:
     d = panel.loc[keep, ["permno", "month", "ret_month", "cap", "exch", "half_spread"]].copy()
     d["x"], d["r"] = sig[keep].to_numpy(), panel.loc[keep, spec.ret].to_numpy()
     d["code"], months = month_codes(d["month"])
-    n, k = len(months), spec.n_bins
+    n, k = len(months), spec.bins
     code = d["code"].to_numpy()
-    d["bin"] = to_bins(code, d["x"], nyse_breakpoints(code, d["x"], d["exch"] == "N", np.arange(1, k) / k))
+    d["bin"] = spec.assign(code, d["x"], d["exch"] == "N")
     raw_w = d["cap"].to_numpy() if spec.weighting == "vw" else np.ones(len(d))
     rets, cnt = bin_returns(code, d["bin"], raw_w, d["r"], n, k)
     idx = months + pd.offsets.MonthEnd(1)

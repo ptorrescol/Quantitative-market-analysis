@@ -6,7 +6,7 @@ sources:
   crsp_daily:
     path: processed/daily_prices/year=*.parquet
     columns: {permno: permno, date: dlycaldt, prc: dlyprc, close: dlyclose, high: dlyhigh, low: dlylow,
-              ret: dlyret, cap: dlycap, vol: dlyvol, bid: dlybid, ask: dlyask}
+              ret: dlyret, retx: dlyretx, cap: dlycap, vol: dlyvol, bid: dlybid, ask: dlyask}
   security:
     path: processed/security.parquet
     columns: {permno: permno, permco: permco}
@@ -23,7 +23,8 @@ sources:
     path: processed/fundamentals.parquet
     columns: {gvkey: gvkey, permno: permno, datadate: datadate, rdq: rdq, fqtr: fqtr,
               atq: atq, ltq: ltq, ceqq: ceqq, seqq: seqq, pstkq: pstkq, txditcq: txditcq, mibq: mibq,
-              saleq: saleq, cogsq: cogsq, xsgaq: xsgaq, xintq: xintq, ibq: ibq, niq: niq}
+              saleq: saleq, cogsq: cogsq, xsgaq: xsgaq, xintq: xintq, ibq: ibq, niq: niq,
+              dpq: dpq, oancfq: oancfq_derived}
 
 common_stock:
   sharetype: [NS]

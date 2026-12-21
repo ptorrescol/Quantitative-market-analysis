@@ -3,7 +3,7 @@
 # this file is stored with every result.
 
 sample:
-  history_start: 1986-01-01      # data from here is used only to form signals
+  history_start: 1984-01-01      # data from here is used only to form signals
   start: 1990-01-01              # first month in which returns are measured
   validation_start: 2010-01-01
   holdout_start: 2017-01-01      # sealed from this date on

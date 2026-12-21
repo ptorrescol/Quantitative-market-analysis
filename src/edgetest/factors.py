@@ -66,8 +66,10 @@ def _factor(p: pd.DataFrame, sign: int) -> pd.Series:
     return sign * ((p[3] + p[6]) - (p[1] + p[4])) / 2
 
 
-def build_factors(panel: pd.DataFrame, statements: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, pd.DataFrame]]:
-    """Return (monthly factors, decile portfolios). `panel` needs columns mom and rev."""
+def build_factors(panel: pd.DataFrame, statements: pd.DataFrame, legs: dict | None = None) -> tuple[pd.DataFrame, dict[str, pd.DataFrame]]:
+    """Return (monthly factors, decile portfolios). `panel` needs columns mom and rev.
+
+    `legs`, if given, receives the six portfolios behind each factor (1-3 small, 4-6 big)."""
     firms = companies(panel)
     permco = panel.drop_duplicates("permno").set_index("permno")["permco"]
     june = june_characteristics(firms, statements, permco)
@@ -77,6 +79,8 @@ def build_factors(panel: pd.DataFrame, statements: pd.DataFrame) -> tuple[pd.Dat
     for col, name in (("bm", "HML"), ("op", "RMW"), ("inv", "CMA")):
         p = _vw(_hold_june_bins(firms, june, _two_by_three(june, col)), 6)
         out[name] = _factor(p, ANNUAL[col])
+        if legs is not None:
+            legs[name] = p
         smb.append((p[1] + p[2] + p[3] - p[4] - p[5] - p[6]) / 3)
     out["SMB"] = sum(smb) / 3
     for col, name in (("mom", "MOM"), ("rev", "STREV")):
@@ -85,3 +89,17 @@ def build_factors(panel: pd.DataFrame, statements: pd.DataFrame) -> tuple[pd.Dat
     for col in ("me", "bm", "op", "inv"):
         deciles[col] = _vw(_hold_june_bins(firms, june, sort_bins(june, col, tenths)), 10)
     return pd.DataFrame(out)[["MKT", "SMB", "HML", "RMW", "CMA", "MOM", "STREV"]].dropna(how="all"), deciles
+
+
+def build_q_factors(panel: pd.DataFrame, statements: pd.DataFrame) -> pd.DataFrame:
+    """Size, investment and return-on-equity factors of Hou, Xue and Zhang (2015): 2x3x3 sorts."""
+    firms = companies(panel)
+    june = june_characteristics(firms, statements, panel.drop_duplicates("permno").set_index("permno")["permco"])
+    held = _hold_june_bins(firms, june, _two_by_three(june, "inv"))
+    held["bin_roe"] = sort_bins(held, "roe", [.3, .7])
+    held["bin"] = np.where((held["bin"] >= 0) & (held["bin_roe"] >= 0), held["bin"] * 3 + held["bin_roe"], -1)
+    p = _vw(held, 18).to_numpy().reshape(-1, 2, 3, 3)                       # month, size, investment, roe
+    months = pd.DatetimeIndex(sorted(held["month"].unique())) + pd.offsets.MonthEnd(1)
+    return pd.DataFrame({"Q_ME": p[:, 0].mean(axis=(1, 2)) - p[:, 1].mean(axis=(1, 2)),
+                         "Q_IA": p[:, :, 0].mean(axis=(1, 2)) - p[:, :, 2].mean(axis=(1, 2)),
+                         "Q_ROE": p[:, :, :, 2].mean(axis=(1, 2)) - p[:, :, :, 0].mean(axis=(1, 2))}, months).dropna()

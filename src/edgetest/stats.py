@@ -105,6 +105,8 @@ def monotonic_test(returns, direction: int, reps: int, block: float, rng) -> flo
     R = np.asarray(returns, float)
     d = np.diff(R[np.isfinite(R).all(axis=1)], axis=1) * direction
     n = len(d)
+    if n < 24:
+        return np.nan
     idx = stationary_indices(n, reps, block, rng)
     boot = np.stack([d[:, j][idx].mean(axis=1) for j in range(d.shape[1])], axis=1)
     mu, sd = d.mean(axis=0), boot.std(axis=0, ddof=1)

@@ -12,7 +12,7 @@ from edgetest.stats import mean_test
 def test_nothing_after_the_seal(market, protocol):
     cut = protocol.date("holdout_start")
     assert market.db.df("SELECT max(date) AS d FROM daily")["d"][0] < cut
-    assert market.statements["datadate"].max() < cut and market.statements["avail"].min() > pd.Timestamp("1986-01-01")
+    assert market.statements["datadate"].max() < cut and market.statements["avail"].min() > pd.Timestamp("1984-01-01")
     r = run_sort(market.panel, SortSpec("mom", n_bins=5, ret="fwd_ret"))
     assert r.ls.index.max() == pd.Timestamp("2016-12-31")
 

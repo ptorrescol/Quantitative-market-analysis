@@ -47,7 +47,7 @@ def simulate_panel(protocol, seed: int, n_stocks: int = 300, start="1990-01", mo
     return finish_panel(p, protocol)
 
 
-def write_market(root, seed: int = 1, n_stocks: int = 160, start="1986-01-02", end="2017-12-29",
+def write_market(root, seed: int = 1, n_stocks: int = 160, start="1984-01-02", end="2017-12-29",
                  premium: float = 0.0, jump: float = 0.0, poison: bool = False) -> dict:
     """Write the five source files under `root`. Returns the known answers.
 
@@ -66,7 +66,7 @@ def write_market(root, seed: int = 1, n_stocks: int = 160, start="1986-01-02", e
     last = np.full(N, D - 1)
 
     # Quarterly statements: a slowly moving profitability rank in [-0.5, 0.5].
-    qends = pd.date_range("1986-03-31", end, freq="QE")
+    qends = pd.date_range("1984-03-31", end, freq="QE")
     Q = len(qends)
     z = np.empty((Q, N))
     z[0] = rng.standard_normal(N)
@@ -114,7 +114,7 @@ def write_market(root, seed: int = 1, n_stocks: int = 160, start="1986-01-02", e
         r = ret[s, i]
         px = 25 * np.exp(np.cumsum(np.log1p(np.maximum(r, -.95))))
         d = pd.DataFrame({"permno": permno[i], "dlycaldt": days[s], "dlyprc": px, "dlyclose": px,
-                          "dlyhigh": px * (1 + half[i]), "dlylow": px * (1 - half[i]), "dlyret": r,
+                          "dlyhigh": px * (1 + half[i]), "dlylow": px * (1 - half[i]), "dlyret": r, "dlyretx": r,
                           "dlycap": px * shares[i], "dlyvol": 1e4, "dlybid": px * (1 - half[i]), "dlyask": px * (1 + half[i])})
         t = truth[i] if i < len(truth) else None
         if t and t["kind"] in ("in_daily", "fail_missing"):         # a payoff row, with or without its return
@@ -129,7 +129,7 @@ def write_market(root, seed: int = 1, n_stocks: int = 160, start="1986-01-02", e
     pd.DataFrame({"permno": permno, "permco": permno + 50000}).to_parquet(root / "processed" / "security.parquet")
     pd.DataFrame({"permno": permno, "secinfostartdt": days[first], "secinfoenddt": days[last], "sharetype": "NS",
                   "securitytype": "EQTY", "securitysubtype": "COM", "usincflg": "Y", "issuertype": "CORP",
-                  "primaryexch": exch, "siccd": rng.choice([2000, 3570, 6020, 4911], N)}
+                  "primaryexch": exch, "siccd": rng.choice([1311, 2000, 2830, 3570, 4911, 5311, 6020, 7370], N)}
                  ).to_parquet(root / "processed" / "security_history.parquet")
     pd.DataFrame(rows).to_parquet(root / "raw" / "crsp_stkdelists.parquet")
 
@@ -140,7 +140,7 @@ def write_market(root, seed: int = 1, n_stocks: int = 160, start="1986-01-02", e
                       "fqtr": qends.quarter.to_numpy()[q].astype(float), "atq": at.ravel(), "ltq": .5 * at.ravel(),
                       "ceqq": .5 * at.ravel(), "seqq": .5 * at.ravel(), "pstkq": 0.0, "txditcq": 0.0, "mibq": 0.0,
                       "saleq": 100.0, "cogsq": 60 - 20 * rank.ravel(), "xsgaq": 20.0, "xintq": 1 + .1 * surprise.ravel(),
-                      "ibq": 10.0, "niq": 10.0, "rank": rank.ravel()})
+                      "ibq": 10.0 + surprise.ravel(), "niq": 10.0, "dpq": 2.0, "oancfq_derived": 9.0, "rank": rank.ravel()})
     items = [c for c in f if c not in ("gvkey", "permno", "datadate", "rdq", "fqtr")]
     f.loc[empty.ravel(), items] = np.nan
     if poison:

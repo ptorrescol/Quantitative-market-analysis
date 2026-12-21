@@ -38,9 +38,9 @@ All signals, price-based and fundamental, use the same window, starting in
 **January 1990**. Earlier data is excluded on purpose: market structure
 (trading costs, NASDAQ coverage, institutional ownership, electronic trading)
 and data quality differ enough that pre-1990 results say little about today's
-market. Data from 1986 to 1989 may be used only as history to *form* signals
+market. Data from 1984 to 1989 may be used only as history to *form* signals
 (a portfolio held in January 1990 needs accounts from fiscal years 1987 and
-1988), never to measure returns.
+1988, and return seasonality looks back five years), never to measure returns.
 
 | Split | Period | Length | Use |
 |---|---|---|---|
@@ -184,7 +184,7 @@ available sample, so "not significant" is never confused with "no effect".
   false-positive rate at 5% must be about 5%.
 - **Known-answer replication.** The market, size, value, profitability,
   investment, momentum and short-term reversal factors must reproduce the returns
-  in Kenneth French's data library before any edge is tested. A factor passes when,
+  in Kenneth French's data library before an edge that depends on them is tested (5.7). A factor passes when,
   over 1990–2016, its monthly returns have (a) correlation of at least 0.95 with
   the published ones, (b) a regression slope between 0.90 and 1.10, and (c) an
   average difference with |t| ≤ 2. The decile portfolios are compared the same way.
@@ -303,8 +303,21 @@ with Newey–West errors in short samples.
 
 The verdict printed by the code is a suggestion that applies these rules
 mechanically. The adjustment across all edges in the registry comes on top.
-Not built yet: the q-factor model (4.2) and the re-run without missing-RDQ rows
-(3). Both are added before the first edge that uses accounting data.
+Two exceptions are declared in the registration, before testing:
+- `timing_specific`: the signal is about one particular month (short-term reversal,
+  seasonality, announcement premium). A month of delay is expected to kill it, so
+  that check is reported but is not a pass rule.
+- `own_factor`: a known factor built on the same signal (e.g. HML for value) is
+  left out of the models when the alpha is computed. Otherwise the test would
+  compare the edge with itself.
+
+### 5.7 Testing a batch in one job
+The factor check and a batch of registered edges may run in one job. An edge is
+tested only if the market, size and every factor listed under `needs` in its
+registration pass the limits in 5.1. If one misses, that edge is not run and no
+number about it is produced. When a factor that an edge does not depend on
+misses, the alpha models use the published version of that factor. All variants of
+all edges in the batch count as trials for every edge in it.
 
 ## 6. The registry (counting every trial)
 
@@ -340,3 +353,4 @@ honest: the number of trials is known, not guessed.
 - 2026-12-20 (before any test): sample window moved to start in 1990 for all signals; splits 1990–2009 / 2010–2016 / 2017–latest; added rule for judging the shorter validation and holdout samples.
 - 2026-12-20 (before any test): added Section 5.5, stress tests (outliers, concentration, shuffling, data cuts, sub-edges, mechanism predictions, red team list).
 - 2026-12-21 (before any test): locked the open choices from the EDA (missing delisting returns, availability of accounting data, empty rows, costs by year and size, results with and without tiny stocks). Stated what the EDA had already shown of the 2017+ years and its consequences. Signal history extended back to 1986. Industries from SIC codes. Fixed the calibration limits and the remaining pass rules (5.6). All numbers moved to `configs/protocol.yaml`.
+- 2026-12-21 (before any test): calibration and a batch of edges may run in one job, with the calibration limits applied edge by edge (5.7). Declared exceptions for timing-specific signals and own factors (5.6). Signal history from 1984. Registered H001 to H016.
