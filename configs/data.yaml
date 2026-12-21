@@ -1,0 +1,33 @@
+# Where the data is and what its columns are called (CRSP CIZ / Compustat names).
+# ${EDGETEST_DATA_ROOT} is set in the environment; no path is stored in the repo.
+root: ${EDGETEST_DATA_ROOT}
+
+sources:
+  crsp_daily:
+    path: processed/daily_prices/year=*.parquet
+    columns: {permno: permno, date: dlycaldt, prc: dlyprc, close: dlyclose, high: dlyhigh, low: dlylow,
+              ret: dlyret, cap: dlycap, vol: dlyvol, bid: dlybid, ask: dlyask}
+  security:
+    path: processed/security.parquet
+    columns: {permno: permno, permco: permco}
+  security_history:
+    path: processed/security_history.parquet
+    columns: {permno: permno, start: secinfostartdt, end: secinfoenddt, sharetype: sharetype,
+              securitytype: securitytype, securitysubtype: securitysubtype, usincflg: usincflg,
+              issuertype: issuertype, exch: primaryexch, siccd: siccd}
+  delistings:
+    path: raw/crsp_stkdelists.parquet
+    columns: {permno: permno, date: delistingdt, retdate: deldlydt, action: delactiontype,
+              reason: delreasontype, delret: delret}
+  fundamentals:
+    path: processed/fundamentals.parquet
+    columns: {gvkey: gvkey, permno: permno, datadate: datadate, rdq: rdq, fqtr: fqtr,
+              atq: atq, ltq: ltq, ceqq: ceqq, seqq: seqq, pstkq: pstkq, txditcq: txditcq, mibq: mibq,
+              saleq: saleq, cogsq: cogsq, xsgaq: xsgaq, xintq: xintq, ibq: ibq, niq: niq}
+
+common_stock:
+  sharetype: [NS]
+  securitytype: [EQTY]
+  securitysubtype: [COM]
+  usincflg: [Y]
+  issuertype: [ACOR, CORP]

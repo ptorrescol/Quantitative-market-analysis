@@ -1,0 +1,87 @@
+"""Fama-French style factors built from our own data.
+
+Follows the construction published in Kenneth French's data library: NYSE
+breakpoints, 2x3 sorts on size and a characteristic, value weights, annual
+portfolios formed at the end of June (monthly for momentum and reversal).
+"""
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+
+from .portfolios import bin_returns, month_codes, nyse_breakpoints, to_bins
+
+ANNUAL = {"bm": 1, "op": 1, "inv": -1}          # +1: factor is high minus low
+MONTHLY = {"mom": 1, "rev": -1}
+
+
+def companies(panel: pd.DataFrame) -> pd.DataFrame:
+    """One row per company: its largest share class, carrying the company's total size."""
+    p = panel.sort_values(["month", "permco", "cap", "permno"], ascending=[True, True, False, True])
+    return p.drop_duplicates(["month", "permco"]).reset_index(drop=True)
+
+
+def june_characteristics(firms: pd.DataFrame, statements: pd.DataFrame, permco: pd.Series) -> pd.DataFrame:
+    """Company characteristics at the end of June of year J, from fiscal years ending in J-1."""
+    s = statements[statements["fqtr"] == 4].copy()
+    s["permco"] = s["permno"].map(permco)
+    s = s[s["permco"].notna()]
+    s["june"] = s["datadate"].dt.year + 1
+    s = s[s["avail"] <= pd.to_datetime(s["june"].astype(str) + "-06-30")]
+    s = s.sort_values(["permco", "june", "datadate", "be"]).drop_duplicates(["permco", "june"], keep="last")
+    j = firms[firms["month"].dt.month == 6].copy()
+    j["june"] = j["month"].dt.year
+    dec = firms.loc[firms["month"].dt.month == 12, ["permco", "month", "me"]]
+    dec = pd.DataFrame({"permco": dec["permco"], "june": dec["month"].dt.year + 1, "me_dec": dec["me"]})
+    j = (j[["permno", "permco", "month", "june", "exch", "me"]]
+         .merge(s[["permco", "june", "be", "op", "inv"]], on=["permco", "june"], how="left")
+         .merge(dec, on=["permco", "june"], how="left"))
+    j["bm"] = (j["be"] * 1e6 / j["me_dec"]).where((j["be"] > 0) & (j["me_dec"] > 0))
+    return j
+
+
+def _hold_june_bins(firms: pd.DataFrame, june: pd.DataFrame, bins: np.ndarray) -> pd.DataFrame:
+    """Carry June's portfolio numbers through the following May (returns July to June)."""
+    f = firms.assign(june=firms["month"].dt.year - (firms["month"].dt.month < 6))
+    return f.merge(june[["permno", "june"]].assign(bin=bins), on=["permno", "june"], how="inner")
+
+
+def _vw(held: pd.DataFrame, n_bins: int) -> pd.DataFrame:
+    code, months = month_codes(held["month"])
+    r, _ = bin_returns(code, held["bin"], held["me"], held["fwd_ret"], len(months), n_bins)
+    return pd.DataFrame(r, months + pd.offsets.MonthEnd(1), range(1, n_bins + 1))
+
+
+def sort_bins(d: pd.DataFrame, col: str, quantiles) -> np.ndarray:
+    code, _ = month_codes(d["month"])
+    return to_bins(code, d[col], nyse_breakpoints(code, d[col], d["exch"] == "N", quantiles))
+
+
+def _two_by_three(d: pd.DataFrame, col: str) -> np.ndarray:
+    size, x = sort_bins(d, "me", [.5]), sort_bins(d, col, [.3, .7])
+    return np.where((size >= 0) & (x >= 0), size * 3 + x, -1)       # 0-2 small low..high, 3-5 big
+
+
+def _factor(p: pd.DataFrame, sign: int) -> pd.Series:
+    return sign * ((p[3] + p[6]) - (p[1] + p[4])) / 2
+
+
+def build_factors(panel: pd.DataFrame, statements: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, pd.DataFrame]]:
+    """Return (monthly factors, decile portfolios). `panel` needs columns mom and rev."""
+    firms = companies(panel)
+    permco = panel.drop_duplicates("permno").set_index("permno")["permco"]
+    june = june_characteristics(firms, statements, permco)
+    out, deciles, smb = {}, {}, []
+    market = _vw(firms.assign(bin=0), 1)[1]
+    out["MKT"] = market
+    for col, name in (("bm", "HML"), ("op", "RMW"), ("inv", "CMA")):
+        p = _vw(_hold_june_bins(firms, june, _two_by_three(june, col)), 6)
+        out[name] = _factor(p, ANNUAL[col])
+        smb.append((p[1] + p[2] + p[3] - p[4] - p[5] - p[6]) / 3)
+    out["SMB"] = sum(smb) / 3
+    for col, name in (("mom", "MOM"), ("rev", "STREV")):
+        out[name] = _factor(_vw(firms.assign(bin=_two_by_three(firms, col)), 6), MONTHLY[col])
+    tenths = np.arange(1, 10) / 10
+    for col in ("me", "bm", "op", "inv"):
+        deciles[col] = _vw(_hold_june_bins(firms, june, sort_bins(june, col, tenths)), 10)
+    return pd.DataFrame(out)[["MKT", "SMB", "HML", "RMW", "CMA", "MOM", "STREV"]].dropna(how="all"), deciles

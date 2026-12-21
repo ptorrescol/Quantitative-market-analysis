@@ -1,0 +1,55 @@
+# Frozen parameters of docs/TESTING_PROTOCOL.md.
+# Changing a value here needs a changelog entry in the protocol. The hash of
+# this file is stored with every result.
+
+sample:
+  history_start: 1986-01-01      # data from here is used only to form signals
+  start: 1990-01-01              # first month in which returns are measured
+  validation_start: 2010-01-01
+  holdout_start: 2017-01-01      # sealed from this date on
+  clean_from: 2026-01-01         # only data from here is new for the edges in prior_exposure
+
+# Edges whose holdout years were partly seen in descriptive work before testing.
+# They cannot reach a "Real" verdict on the 2017+ years alone.
+prior_exposure:
+  - sp500_index_effect
+  - calendar
+
+universe:
+  exchanges: [N, A, Q]
+  min_price: 5.0                 # investable version
+  size_floor_nyse_pct: 20        # investable version
+
+fundamentals:
+  core_items: [atq, saleq, niq, ibq, ceqq]   # a row with none of these is empty and dropped
+  days_after_rdq: 1
+  missing_rdq_lag_days: 90
+  missing_rdq_lag_days_q4: 120
+  max_age_days: 366              # older statements are treated as missing
+
+delisting:
+  # Exchange-initiated drops are failures, except moves to another exchange.
+  failure_actions: [GDR]
+  not_failure_reasons: [MVB, MVPAC, MVPH, MVMF, MVCHI]
+  failure_return: -0.30
+  harsher_returns: [-0.55, -1.00]
+
+costs:
+  min_stocks_per_cell: 20        # year x size-quintile cell needs this many stocks
+  stress_multiplier: 2.0
+
+tests:
+  hurdle_t: 3.0
+  nw_lags: 12
+  n_bins: 10
+  permutations: 1000
+  bootstrap: 5000
+  bootstrap_block: 12
+  placebo_top_share: 0.01
+  break_t: 2.0
+  seed: 20170101
+
+calibration:                     # fixed before the first real-data run
+  min_corr: 0.95
+  slope_range: [0.90, 1.10]
+  max_abs_t_mean_diff: 2.0

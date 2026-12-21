@@ -33,6 +33,23 @@ they reported (long–short return per month and t-statistic).
 - Rebalancing frequency and holding period.
 - Implementation lag.
 
+## 4b. Specification read by the code
+The run uses exactly this block. `signal` is a column of the panel; a new signal
+is added to `src/edgetest/signals.py` with a test. Add `prior_exposure:
+sp500_index_effect` or `calendar` where protocol section 2 requires it.
+
+```yaml
+edge: <name>
+signal: <column>
+direction: 1            # 1 = high signal earns more, -1 = low signal earns more
+n_bins: 10
+weighting: vw           # vw or ew
+universe: all           # all or investable
+published_sample: ["YYYY-MM", "YYYY-MM"]   # end of the original sample, publication
+variants:               # at most 5; list only what differs
+  - {label: equal weight, weighting: ew}
+```
+
 ## 5. Primary test (exactly one)
 - Statistic: e.g. value-weighted D10–D1 monthly return, Newey–West t-stat.
 - Hurdle: |t| ≥ 3.0 and predicted sign.

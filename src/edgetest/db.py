@@ -1,0 +1,97 @@
+"""Read-only access to the Parquet files through DuckDB, already cut at the seal.
+
+Every source becomes a table or view with standard column names. Rows dated at
+or after the cutoff are removed here, so no later code can see them.
+"""
+from __future__ import annotations
+
+import glob
+import os
+import re
+
+import duckdb
+import pandas as pd
+
+from .seal import Seal
+
+DATES = {"date", "start", "end", "datadate", "rdq", "retdate"}
+TEXT = {"gvkey", "sharetype", "securitytype", "securitysubtype", "usincflg", "issuertype", "exch",
+        "action", "reason"}
+IDS = {"permno", "permco"}
+
+
+def _expr(col: str, std: str, dtype: str) -> str:
+    c = f'"{col}"'
+    if std in DATES:
+        if dtype == "VARCHAR":
+            return f"coalesce(TRY_CAST({c} AS DATE), CAST(try_strptime({c}, '%Y%m%d') AS DATE)) AS \"{std}\""
+        return f'CAST({c} AS DATE) AS "{std}"'
+    if std in TEXT:
+        return f'TRIM(CAST({c} AS VARCHAR)) AS "{std}"'
+    if std in IDS:
+        return f'TRY_CAST({c} AS BIGINT) AS "{std}"'
+    return f'TRY_CAST({c} AS DOUBLE) AS "{std}"'
+
+
+def slurm_memory_gb() -> float | None:
+    m = re.fullmatch(r"(\d+)([KMGT]?)", os.environ.get("SLURM_MEM_PER_NODE", ""))
+    if not m:
+        return None
+    return int(m[1]) * {"": 2**-10, "K": 2**-20, "M": 2**-10, "G": 1, "T": 2**10}[m[2]]
+
+
+class Database:
+    def __init__(self, data_cfg: dict, seal: Seal, history_start: pd.Timestamp, threads: int | None = None,
+                 temp_dir: str | None = None):
+        self.cfg, self.seal = data_cfg, seal
+        self.snapshot: dict[str, str] = {}         # newest file date of every source, stored with results
+        self.con = duckdb.connect(":memory:")
+        threads = threads or int(os.environ.get("SLURM_CPUS_PER_TASK") or os.cpu_count() or 1)
+        self.con.execute(f"SET threads = {threads}")
+        mem = slurm_memory_gb()
+        if mem:
+            self.con.execute(f"SET memory_limit = '{int(mem * 0.7)}GB'")
+        if temp_dir:
+            self.con.execute(f"SET temp_directory = '{temp_dir}'")
+        lo = f"DATE '{pd.Timestamp(history_start).date()}'"
+        hi = "TRUE" if seal.is_open else "{} < DATE '" + str(seal.cutoff.date()) + "'"
+        self._register("crsp_daily", f"date >= {lo} AND {hi.format('date')}")
+        self._register("security", "TRUE")
+        self._register("security_history", hi.format("start"))
+        self._register("delistings", f"date >= {lo} AND {hi.format('coalesce(retdate, date)')}")
+        self._register("fundamentals", f"datadate >= {lo} AND {hi.format('datadate')}")
+        # A report date after the cutoff is itself future information.
+        if not seal.is_open:
+            self.con.execute("CREATE OR REPLACE VIEW fundamentals AS SELECT * REPLACE (CASE WHEN "
+                             f"{hi.format('rdq')} THEN rdq END AS rdq), rdq IS NOT NULL AND NOT ({hi.format('rdq')}) "
+                             "AS reported_after_cutoff FROM src_fundamentals")
+        else:
+            self.con.execute("CREATE OR REPLACE VIEW fundamentals AS SELECT *, FALSE AS reported_after_cutoff "
+                             "FROM src_fundamentals")
+
+    def _register(self, name: str, where: str) -> None:
+        src = self.cfg["sources"][name]
+        path = f"{self.cfg['root'].rstrip('/')}/{src['path']}"
+        if not glob.glob(path):
+            raise FileNotFoundError(f"{name}: no file matches {path}")
+        newest = max(os.path.getmtime(f) for f in glob.glob(path))
+        self.snapshot[name] = str(pd.Timestamp(newest, unit="s").date())
+        reader = f"read_parquet('{path}', union_by_name=true, hive_partitioning=false)"
+        actual = {r[0].lower(): (r[0], r[1]) for r in
+                  self.con.execute(f"DESCRIBE SELECT * FROM {reader}").fetchall()}
+        missing = [c for c in src["columns"].values() if c.lower() not in actual]
+        if missing:
+            raise KeyError(f"{name}: columns not found: {missing}")
+        cols = [_expr(*(actual[c.lower()][0], std, actual[c.lower()][1])) for std, c in src["columns"].items()]
+        view = "src_fundamentals" if name == "fundamentals" else name
+        self.con.execute(f"CREATE OR REPLACE VIEW {view} AS SELECT * FROM (SELECT {', '.join(cols)} FROM {reader}) "
+                         f"WHERE {where}")
+
+    def df(self, sql: str) -> pd.DataFrame:
+        return self.con.execute(sql).df()
+
+    def execute(self, sql: str):
+        return self.con.execute(sql)
+
+    def close(self) -> None:
+        self.con.close()

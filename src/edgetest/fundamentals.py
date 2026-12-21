@@ -1,0 +1,92 @@
+"""Accounting data as an investor could have seen it.
+
+A statement is usable from the day after its report date. Without a report
+date we wait 90 days after the quarter end, or 120 for the fourth quarter.
+Rows with no accounting data at all are dropped and counted.
+"""
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+
+from .config import Protocol
+from .db import Database
+
+FLOWS = ["saleq", "cogsq", "xsgaq", "xintq", "ibq", "niq"]
+
+
+def load(db: Database) -> pd.DataFrame:
+    f = db.df("SELECT * FROM fundamentals WHERE gvkey IS NOT NULL AND permno IS NOT NULL")
+    for c in ("datadate", "rdq"):
+        f[c] = pd.to_datetime(f[c]).astype("datetime64[us]")
+    return f
+
+
+def clean(raw: pd.DataFrame, protocol: Protocol) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Drop empty rows and date each statement. Returns (statements, yearly counts)."""
+    p = protocol["fundamentals"]
+    f = raw.copy()
+    f["empty"] = f[p["core_items"]].isna().all(axis=1)
+    f["no_rdq"] = f["rdq"].isna() | (f["rdq"] < f["datadate"])
+    report = (f.drop_duplicates(["gvkey", "datadate"])
+              .assign(year=lambda d: d["datadate"].dt.year, kept_without_rdq=lambda d: d["no_rdq"] & ~d["empty"])
+              .groupby("year").agg(rows=("gvkey", "size"), empty_dropped=("empty", "sum"),
+                                   kept_without_rdq=("kept_without_rdq", "sum")).reset_index())
+    f = f[~f["empty"]].copy()
+    lag = np.where(f["fqtr"] == 4, p["missing_rdq_lag_days_q4"], p["missing_rdq_lag_days"])
+    f["avail"] = np.where(f["no_rdq"], f["datadate"] + pd.to_timedelta(lag, unit="D"),
+                          f["rdq"] + pd.Timedelta(days=p["days_after_rdq"]))
+    f["avail"] = pd.to_datetime(f["avail"]).astype("datetime64[us]")
+    if "reported_after_cutoff" in f:     # the true report date is sealed: never usable before the cutoff
+        f = f[~f["reported_after_cutoff"].astype(bool)]
+    # One statement per stock and quarter: keep the row with the most data.
+    f["filled"] = f[p["core_items"]].notna().sum(axis=1)
+    f = (f.sort_values(["permno", "datadate", "filled", "gvkey"], ascending=[True, True, False, True])
+         .drop_duplicates(["permno", "datadate"]).drop(columns=["empty", "no_rdq", "filled"]))
+    return f.reset_index(drop=True), report
+
+
+def book_equity(f: pd.DataFrame) -> pd.Series:
+    """Fama-French book equity: shareholders' equity + deferred taxes (before 1993) - preferred stock."""
+    seq = f["seqq"].fillna(f["ceqq"] + f["pstkq"].fillna(0)).fillna(f["atq"] - f["ltq"])
+    tax = f["txditcq"].fillna(0).where(f["datadate"].dt.year < 1993, 0)
+    return seq + tax - f["pstkq"].fillna(0)
+
+
+def add_ratios(f: pd.DataFrame) -> pd.DataFrame:
+    """Trailing-year items. Each is usable only once every quarter in it was reported."""
+    f = f.sort_values(["permno", "datadate"], ignore_index=True)
+    g = f.groupby("permno", sort=False)
+    span3 = (f["datadate"] - g["datadate"].shift(3)).dt.days.between(260, 290)
+    span4 = (f["datadate"] - g["datadate"].shift(4)).dt.days.between(350, 380)
+    same3 = f["gvkey"] == g["gvkey"].shift(3)
+    same4 = f["gvkey"] == g["gvkey"].shift(4)
+    for c in FLOWS:
+        total = f[c] + g[c].shift(1) + g[c].shift(2) + g[c].shift(3)
+        f[c[:-1] + "_ttm"] = total.where(span3 & same3)
+    f["at_lag4"] = g["atq"].shift(4).where(span4 & same4)
+    f["be"] = book_equity(f)
+    has_cost = f[["cogs_ttm", "xsga_ttm", "xint_ttm"]].notna().any(axis=1)
+    profit = f["sale_ttm"] - f[["cogs_ttm", "xsga_ttm", "xint_ttm"]].fillna(0).sum(axis=1)
+    denom = f["be"] + f["mibq"].fillna(0)
+    f["op"] = (profit / denom).where(has_cost & (f["be"] > 0) & (denom > 0))
+    f["inv"] = (f["atq"] / f["at_lag4"] - 1).where((f["at_lag4"] > 0) & (f["atq"] > 0))
+    f["avail"] = pd.concat([f["avail"]] + [g["avail"].shift(k) for k in range(1, 5)], axis=1).max(axis=1)
+    return f
+
+
+def as_of(panel: pd.DataFrame, f: pd.DataFrame, cols: list[str], max_age_days: int) -> pd.DataFrame:
+    """For each stock-month, the newest quarter that was public at the month end."""
+    s = f[["permno", "datadate", "avail", *cols]].sort_values(["permno", "avail", "datadate"])
+    # A late report about an older quarter must not replace a newer quarter.
+    s = s[s["datadate"] >= s.groupby("permno")["datadate"].cummax()]
+    left = panel[["permno", "month"]].copy()
+    left["month"] = left["month"].astype("datetime64[us]")
+    left["_row"] = np.arange(len(left))
+    out = pd.merge_asof(left.sort_values("month"), s.sort_values(["avail", "datadate"]), left_on="month",
+                        right_on="avail", by="permno", direction="backward").sort_values("_row")
+    stale = (out["month"] - out["datadate"]).dt.days > max_age_days
+    out.loc[stale, cols] = np.nan
+    if (out["avail"] > out["month"]).any():
+        raise AssertionError("look-ahead: a statement was used before it was available")
+    return out[["datadate", "avail", *cols]].set_index(panel.index)

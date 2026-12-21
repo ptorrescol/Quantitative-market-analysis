@@ -38,8 +38,9 @@ All signals, price-based and fundamental, use the same window, starting in
 **January 1990**. Earlier data is excluded on purpose: market structure
 (trading costs, NASDAQ coverage, institutional ownership, electronic trading)
 and data quality differ enough that pre-1990 results say little about today's
-market. Fundamental data from 1989 may be used only as history to *form*
-signals for 1990 (e.g. one-year asset growth), never to measure returns.
+market. Data from 1986 to 1989 may be used only as history to *form* signals
+(a portfolio held in January 1990 needs accounts from fiscal years 1987 and
+1988), never to measure returns.
 
 | Split | Period | Length | Use |
 |---|---|---|---|
@@ -47,9 +48,9 @@ signals for 1990 (e.g. one-year asset growth), never to measure returns.
 | Validation | 2010-01 to 2016-12 | 7 years | Confirm the chosen spec |
 | Holdout (sealed) | 2017-01 to latest | ~9 years | One final look (includes COVID and 2022) |
 
-Exact boundaries are confirmed after the EDA (e.g. that the latest complete
-month is known) and then frozen in `configs/` (to be created); they never move
-afterwards.
+The boundaries and every other fixed number in this document are stored in
+[`configs/protocol.yaml`](../configs/protocol.yaml). They never move after
+testing starts, and the hash of that file is saved with every result.
 
 **Judging the shorter samples.** Seven or nine years cannot reach t ≥ 3 on
 their own for typical edges (Section 4.6). So the t ≥ 3 hurdle applies to the
@@ -57,11 +58,26 @@ development sample and to the full 1990–latest sample. Validation and holdout
 are judged on: the same sign, a point estimate at least half the development
 estimate, and a one-sided p-value below 0.05 for the holdout.
 
-**The holdout is sealed in code.** The data loader refuses dates at or after the
-holdout start unless called with an explicit unseal flag naming a registered
-hypothesis id. Every unseal is appended to `hypotheses/UNSEAL_LOG.md` and
+**The holdout is sealed in code.** The data loader removes every row dated on or
+after the holdout start, so later code cannot see it, unless called with an
+explicit unseal flag naming a registered hypothesis id. Exploratory work stops
+at December 2016 as well. Every unseal is appended to `hypotheses/UNSEAL_LOG.md` and
 committed. A second unseal of the same hypothesis is a protocol violation and
 is reported as such in its verdict.
+
+**What was seen before testing.** Descriptive work done before the seal existed
+covered all years, including 2017 onwards. It showed (a) average returns around
+S&P 500 additions and deletions by decade, (b) average market returns by month,
+weekday and turn of the month, and (c) the average size, not the direction or
+the drift, of price moves on earnings days by year. No stock was ranked on any
+signal. The consequences are fixed here:
+
+- **S&P 500 index effect and calendar patterns:** the 2017+ years are not a clean
+  final exam. These edges are still tested, but they cannot get a "Real" verdict
+  from those years alone. They must also hold on data from January 2026 onwards.
+- **Post-earnings drift:** exposure is minor and is stated in its registration.
+- All other edges: no known exposure in this project. Published research covers
+  many of these years, so no holdout on a well-known edge is perfectly clean.
 
 **Second natural out-of-sample: publication date.** For every edge taken from
 the literature we record the sample end and publication year of the original
@@ -74,23 +90,32 @@ Look-ahead and survivorship bias are the two most common reasons a backtest is
 fake. These rules are enforced by code and covered by unit tests.
 
 - **Availability date, not period date.** A fundamental value becomes usable on
-  the first trading day *after* its report date (RDQ). If RDQ is missing we use
-  period end + 90 days (sensitivity check: drop those rows). DATADATE is never
-  used as an availability date.
+  the day *after* its report date (RDQ). If RDQ is missing, or earlier than the
+  period end, we wait 90 days after the period end, or 120 days for the fourth
+  fiscal quarter (sensitivity check: drop those rows). A figure built from
+  several quarters is usable only once all of them are. Statements older than
+  366 days are treated as missing. DATADATE is never used as an availability date.
+- **Empty accounting rows are dropped.** A company quarter with no assets, sales,
+  income or equity is not a report. Every run counts how many were dropped.
 - **As-first-reported values only.** The unrestated snapshot is used as is;
   restated values would leak information.
 - **Survivorship.** The universe at date *t* is built only from securities alive
-  at *t*. Delisted firms stay in, and delisting returns are included. (The EDA
-  must confirm how CRSP v2 daily returns incorporate delisting returns and what
-  happens to missing ones; the policy is then written here.)
+  at *t*. Delisted firms stay in, and delisting returns are included on the day
+  CRSP assigns to them.
+- **Missing delisting returns.** If the exchange dropped the company for failing
+  its rules (CRSP action GDR, except moves to another exchange), we assume −30%
+  (Shumway 1997). Other cases, mostly mergers, keep the last traded price. Every
+  edge is re-run with −55% and −100%, and each run reports how every delisting
+  was handled.
 - **Missing returns are never set to zero** without an explicit, documented reason.
 - **Universe definition (default).** US common stocks (CRSP v2 share type
   ordinary, equity, US-incorporated), listed on NYSE/AMEX/NASDAQ. Two versions
   of every result: *all stocks*, and *investable* (price ≥ $5 and market cap
-  above the NYSE 20th percentile). Microcaps are reported, never silently mixed in.
+  above the NYSE 20th percentile). Every result is shown with and without tiny stocks.
 - **Breakpoints** use NYSE stocks only, so small NASDAQ firms do not define deciles.
 - **Signal timing.** A signal formed with information up to close of day *t* is
-  traded at the close of *t+1* at the earliest (one-day implementation lag).
+  traded at the close of *t+1* at the earliest (one-day implementation lag). Only
+  the comparison with published factors uses calendar months, as they do.
 - **No joins on tickers.** CRSP–Compustat matching uses the dated link table, and
   a company quarter mapped to several share classes is handled explicitly.
 - **CRSP and Compustat prices are never mixed** in one return series without an
@@ -157,9 +182,15 @@ available sample, so "not significant" is never confused with "no effect".
   the right magnitude.
 - **Synthetic null.** Simulate a market with no edge; across many seeds the
   false-positive rate at 5% must be about 5%.
-- **Known-answer replication.** Size, value, momentum, short-term reversal must
-  reproduce published magnitudes (e.g. against Chen and Zimmermann's open-source
-  replications) before novel edges are touched.
+- **Known-answer replication.** The market, size, value, profitability,
+  investment, momentum and short-term reversal factors must reproduce the returns
+  in Kenneth French's data library before any edge is tested. A factor passes when,
+  over 1990–2016, its monthly returns have (a) correlation of at least 0.95 with
+  the published ones, (b) a regression slope between 0.90 and 1.10, and (c) an
+  average difference with |t| ≤ 2. The decile portfolios are compared the same way.
+  A factor that fails is investigated and the cause written down. The limits do
+  not move. Calibration is not a test of an edge, never opens the holdout, and is
+  not counted as a trial.
 
 ### 5.2 Placebo and leakage checks on every edge
 - **Permutation placebo.** Shuffle the signal across stocks within each date
@@ -178,8 +209,12 @@ available sample, so "not significant" is never confused with "no effect".
 - Alternative reasonable signal definitions declared in the registration.
 
 ### 5.4 Economic significance
-- Turnover and transaction costs: effective spread from CRSP bid/ask where
-  available, Corwin–Schultz high–low estimator otherwise.
+- Turnover and transaction costs. Trading one dollar costs half the bid–ask
+  spread. The spread **varies by year and company size**: the median stock in each
+  year and NYSE size quintile, from CRSP closing quotes where available and the
+  Corwin–Schultz high–low estimator otherwise. Results are also shown at twice
+  that cost. Commissions, price impact and share-borrowing fees are not included,
+  so real costs are higher.
 - Net-of-cost returns and **break-even cost** (the cost level that kills the edge).
 - Short-leg contribution (is the edge only in hard-to-short stocks?).
 - Capacity indication: share of returns coming from the smallest stocks.
@@ -200,7 +235,8 @@ This stage actively tries to kill it. Each test has a fixed pass rule, so
 
 **b. Concentration** (is it a few stocks or one industry?)
 - Drop the 1% of firms that contribute most to the long–short profit.
-- Leave-one-industry-out (GICS sector) and the share of profit by sector.
+- Leave-one-industry-out and the share of profit by industry (Fama–French 12
+  industries from SIC codes, because GICS history starts only in 1999).
 - *Fails if* the sign flips or t drops below 2 in any of these.
 
 **c. Shuffling and resampling** (is the pattern beyond chance?)
@@ -249,6 +285,27 @@ This stage actively tries to kill it. Each test has a fixed pass rule, so
   fake (Section 9 of the template). After testing, each item is answered with
   the specific test that rules it out, or marked open.
 
+### 5.6 Remaining pass rules
+Limits not stated above, fixed before the first real-data run:
+
+| Check | Passes if |
+|---|---|
+| Alpha against known factors (4.2, 5.5e) | alpha ≥ half the raw return and t ≥ 2 |
+| Fama–MacBeth with controls (4.3) | t ≥ 2 in the predicted direction |
+| Deflated Sharpe ratio (4.4) | ≥ 0.95 |
+| One month of delay (5.2) | keeps at least half the raw return |
+| Harsher delisting returns (3) | t ≥ 2 in every case |
+| Net of costs, investable stocks (5.4) | positive with t ≥ 2 |
+
+p-values use a t distribution with 1.5·T/(lags+1) degrees of freedom (Lazarus,
+Lewis, Stock and Watson 2018), because the normal distribution rejects too often
+with Newey–West errors in short samples.
+
+The verdict printed by the code is a suggestion that applies these rules
+mechanically. The adjustment across all edges in the registry comes on top.
+Not built yet: the q-factor model (4.2) and the re-run without missing-RDQ rows
+(3). Both are added before the first edge that uses accounting data.
+
 ## 6. The registry (counting every trial)
 
 `hypotheses/REGISTRY.md` lists every hypothesis and every variant ever run on
@@ -282,3 +339,4 @@ honest: the number of trials is known, not guessed.
 - 2026-12-20: first version.
 - 2026-12-20 (before any test): sample window moved to start in 1990 for all signals; splits 1990–2009 / 2010–2016 / 2017–latest; added rule for judging the shorter validation and holdout samples.
 - 2026-12-20 (before any test): added Section 5.5, stress tests (outliers, concentration, shuffling, data cuts, sub-edges, mechanism predictions, red team list).
+- 2026-12-21 (before any test): locked the open choices from the EDA (missing delisting returns, availability of accounting data, empty rows, costs by year and size, results with and without tiny stocks). Stated what the EDA had already shown of the 2017+ years and its consequences. Signal history extended back to 1986. Industries from SIC codes. Fixed the calibration limits and the remaining pass rules (5.6). All numbers moved to `configs/protocol.yaml`.

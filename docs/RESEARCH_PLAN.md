@@ -48,8 +48,8 @@ The EDA answers questions that decide the protocol's open parameters:
   type, and how often one company quarter maps to several securities.
 - Universe: size of the investable universe per year after the default filters.
 
-The EDA code is public; its outputs (tables, firm-level plots) stay in the
-private folder. Its conclusions are written into the protocol as frozen choices.
+The EDA is private, code and outputs included. Its conclusions are written into
+the protocol as frozen choices.
 
 ### Phase 2: Testing infrastructure
 Point-in-time panel builder, universe filters, portfolio engine, statistics

@@ -1,0 +1,109 @@
+"""False alarms, planted edges, and the once-only holdout."""
+import numpy as np
+import pandas as pd
+import pytest
+
+from edgetest import registry
+from edgetest.battery import run_battery, write_battery
+from edgetest.config import Protocol
+from edgetest.portfolios import SortSpec, run_sort
+from edgetest.seal import SealError, unseal
+from edgetest.stats import mean_test
+from edgetest.synthetic import simulate_panel
+
+
+def test_false_positive_rate_is_five_percent(protocol):
+    p = np.array([mean_test(run_sort(simulate_panel(protocol, s, 150, months=240), SortSpec("signal")).ls)["p"]
+                  for s in range(400)])
+    print("rejections at 5%:", (p < .05).mean())
+    assert .025 <= (p < .05).mean() <= .08          # 400 draws: two standard errors is about 2.2 points
+    assert (p < .5).mean() == pytest.approx(.5, abs=.08)
+
+
+def test_planted_edge_size_is_right(protocol):
+    # Top and bottom tenth of a normal are 1.755 from the centre: gap = 2 * 1.755 * premium.
+    got = [run_sort(simulate_panel(protocol, s, 1000, months=120, premium=.004), SortSpec("signal", weighting="ew")).ls.mean()
+           for s in range(20)]
+    assert np.mean(got) == pytest.approx(2 * 1.755 * .004, rel=.08)
+
+
+@pytest.fixture(scope="module")
+def light(protocol):
+    raw = {**protocol.raw, "tests": {**protocol["tests"], "permutations": 200, "bootstrap": 500}}
+    return Protocol(raw, "test")
+
+
+def with_controls(p):
+    r = np.random.default_rng(9)
+    return p.assign(size=np.log(p["me"]), bm=r.standard_normal(len(p)), mom=r.standard_normal(len(p)))
+
+
+def fake_factors(p):
+    r = np.random.default_rng(3)
+    idx = pd.DatetimeIndex(sorted(p["ret_month"].unique()))
+    f = pd.DataFrame(r.normal(0, .03, (len(idx), 6)), idx, ["MKT", "SMB", "HML", "RMW", "CMA", "MOM"])
+    f["MKT"] = p.groupby("ret_month")["fwd_ret"].mean()
+    return f
+
+
+def test_battery_on_a_real_edge_and_on_noise(light, tmp_path):
+    good = with_controls(simulate_panel(light, 1, 400, "1989-12", 324, premium=.006))
+    v = [SortSpec("signal", n_bins=5, label="quintiles"), SortSpec("signal", weighting="ew", label="equal weight")]
+    B = run_battery(good, SortSpec("signal"), light, factors=fake_factors(good), variants=v, n_trials=5)
+    bad = [c for c in B.checks if c["result"] == "FAIL"]
+    assert not bad, bad
+    assert B.verdict.startswith("Open: passed so far")
+    write_battery(B, tmp_path / "good", {"commit": "x"}, "Planted edge")
+    assert "Suggested verdict" in (tmp_path / "good" / "SUMMARY.md").read_text()
+
+    noise = with_controls(simulate_panel(light, 2, 400, "1989-12", 324))
+    assert run_battery(noise, SortSpec("signal"), light, factors=fake_factors(noise)).verdict == "False"
+
+
+def test_edge_that_stops_working_is_called_decayed(light):
+    p = with_controls(simulate_panel(light, 4, 400, "1989-12", 324, premium=.006))
+    late = p["ret_month"] >= "2010-01-01"
+    quiet = simulate_panel(light, 4, 400, "1989-12", 324)
+    for c in ("fwd_ret", "fwd_ret_skip"):
+        p.loc[late, c] = quiet.loc[late, c]
+    assert run_battery(p, SortSpec("signal"), light, factors=fake_factors(p)).verdict == "Decayed"
+
+
+def test_edge_that_is_a_known_factor_is_called_subsumed(light):
+    p = with_controls(simulate_panel(light, 5, 400, "1989-12", 324, premium=.006))
+    p["mom"], p["signal"] = p["signal"], p["signal"] + .3 * np.random.default_rng(1).standard_normal(len(p))
+    f = fake_factors(p)
+    f["MOM"] = run_sort(p, SortSpec("mom", n_bins=5)).ls
+    assert run_battery(p, SortSpec("signal"), light, factors=f).verdict == "Subsumed"
+
+
+def test_partly_seen_edge_cannot_be_called_real(light):
+    p = with_controls(simulate_panel(light, 1, 400, "1989-12", 432, premium=.006))
+    f = fake_factors(p)
+    assert run_battery(p, SortSpec("signal"), light, factors=f).verdict.startswith("Real")
+    seen = run_battery(p, SortSpec("signal"), light, factors=f, prior_exposure="calendar")
+    assert "needs new data" in seen.verdict
+
+
+def test_holdout_opens_once(protocol, tmp_path):
+    repo = tmp_path / "repo"
+    (repo / "hypotheses").mkdir(parents=True)
+    (repo / "hypotheses" / "UNSEAL_LOG.md").write_text("| Date | Hypothesis | Commit | Result |\n|---|---|---|---|\n")
+    with pytest.raises(SealError):
+        unseal(protocol, "H001", tmp_path / "state", repo)               # not registered
+    (repo / "hypotheses" / "H001-test.md").write_text("x")
+    assert unseal(protocol, "H001", tmp_path / "state", repo).is_open
+    with pytest.raises(SealError):
+        unseal(protocol, "H001", tmp_path / "state", repo)
+    with pytest.raises(SealError):                                       # the repo log alone is enough
+        unseal(protocol, "H001", tmp_path / "fresh", repo)
+
+
+def test_registry(tmp_path):
+    (tmp_path / "hypotheses").mkdir()
+    f = tmp_path / "hypotheses" / "REGISTRY.md"
+    f.write_text("| ID | Edge | Variant | Sample | Date run | Commit | Primary t | Notes |\n|---|---|---|---|---|---|---|---|\n")
+    registry.add([{"id": "H001", "edge": "a", "variant": "primary", "sample": "dev", "date": "d", "commit": "c", "t": t, "notes": ""}
+                  for t in (4.0, 1.0)], tmp_path)
+    d = registry.adjusted(registry.read(tmp_path))
+    assert len(d) == 2 and d["p_holm"].iloc[0] == pytest.approx(2 * d["p"].iloc[0])
