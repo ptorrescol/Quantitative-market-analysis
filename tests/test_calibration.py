@@ -80,3 +80,9 @@ def test_missing_downloads_are_reported(protocol, tmp_path, monkeypatch):
     monkeypatch.setattr(published.urllib.request, "urlopen", no_network)
     assert len(published.fetch(tmp_path / "p")) == len(published.FILES)
     assert published.load(tmp_path / "p", closed(protocol)) == {}
+
+
+def test_unreadable_file_is_skipped(protocol, tmp_path):
+    with zipfile.ZipFile(tmp_path / published.FILES["mom"], "w") as z:
+        z.writestr("x.csv", "not a table")
+    assert published.load(tmp_path, closed(protocol)) == {}

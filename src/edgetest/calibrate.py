@@ -55,8 +55,9 @@ def run(db, protocol: Protocol, out: Path, published_dir: Path, data_cfg: dict) 
     factors = factors[factors.index >= start]
     db.seal.check(factors.index)
 
-    missing = published.fetch(published_dir)
+    published.fetch(published_dir)
     pub = published.load(published_dir, db.seal)
+    missing = [name for key, name in published.FILES.items() if key not in pub]
     tables = {"factors_ours": factors.rename_axis("month").reset_index(),
               "delisting_handling": delist, "fundamentals_cleaning": cleaning,
               "trading_costs": cost_table(panel, protocol["costs"]["min_stocks_per_cell"]),

@@ -75,7 +75,12 @@ def load(folder: Path, seal: Seal) -> dict[str, pd.DataFrame]:
             continue
         with zipfile.ZipFile(path) as z:
             member = next(n for n in z.namelist() if n.lower().endswith((".csv", ".txt")))
-            d = parse(z.read(member).decode("latin-1"))
+            text = z.read(member).decode("latin-1")
+        try:
+            d = parse(text)
+        except (StopIteration, ValueError) as exc:
+            print(f"could not read {name} ({exc!r}); it starts with:\n{text[:1500]}", flush=True)
+            continue
         if not seal.is_open:
             d = d[d.index < seal.cutoff]
         if key.startswith("dec_"):
