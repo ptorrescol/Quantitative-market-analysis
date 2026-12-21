@@ -86,3 +86,12 @@ def test_unreadable_file_is_skipped(protocol, tmp_path):
     with zipfile.ZipFile(tmp_path / published.FILES["mom"], "w") as z:
         z.writestr("x.csv", "not a table")
     assert published.load(tmp_path, closed(protocol)) == {}
+
+
+def test_company_return_covers_every_share_class():
+    from edgetest.factors import companies
+    p = pd.DataFrame({"month": pd.Timestamp("2000-01-31"), "permco": [1, 1, 2, 3, 3], "permno": [1, 2, 3, 4, 5],
+                      "cap": [300., 100, 50, 10, 30], "me": [400., 400, 50, 40, 40], "fwd_ret": [.1, -.1, .2, .5, np.nan]})
+    c = companies(p).set_index("permco")
+    assert c["permno"].tolist() == [1, 3, 5]
+    np.testing.assert_allclose(c["firm_ret"], [.05, .2, .5])

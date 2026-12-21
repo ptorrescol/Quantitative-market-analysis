@@ -16,8 +16,11 @@ MONTHLY = {"mom": 1, "rev": -1}
 
 
 def companies(panel: pd.DataFrame) -> pd.DataFrame:
-    """One row per company: its largest share class, carrying the company's total size."""
-    p = panel.sort_values(["month", "permco", "cap", "permno"], ascending=[True, True, False, True])
+    """One row per company: its largest share class, with the size and return of all classes together."""
+    w = panel["cap"].where(panel["fwd_ret"].notna())
+    key = [panel["month"], panel["permco"]]
+    both = (w * panel["fwd_ret"]).groupby(key).transform("sum") / w.groupby(key).transform("sum")
+    p = panel.assign(firm_ret=both).sort_values(["month", "permco", "cap", "permno"], ascending=[True, True, False, True])
     return p.drop_duplicates(["month", "permco"]).reset_index(drop=True)
 
 
@@ -46,9 +49,9 @@ def _hold_june_bins(firms: pd.DataFrame, june: pd.DataFrame, bins: np.ndarray) -
     return f.merge(june[["permno", "june"]].assign(bin=bins), on=["permno", "june"], how="inner")
 
 
-def _vw(held: pd.DataFrame, n_bins: int) -> pd.DataFrame:
+def _vw(held: pd.DataFrame, n_bins: int, ret: str = "firm_ret") -> pd.DataFrame:
     code, months = month_codes(held["month"])
-    r, _ = bin_returns(code, held["bin"], held["me"], held["fwd_ret"], len(months), n_bins)
+    r, _ = bin_returns(code, held["bin"], held["me"], held[ret], len(months), n_bins)
     return pd.DataFrame(r, months + pd.offsets.MonthEnd(1), range(1, n_bins + 1))
 
 
@@ -84,7 +87,7 @@ def build_factors(panel: pd.DataFrame, statements: pd.DataFrame, legs: dict | No
         smb.append((p[1] + p[2] + p[3] - p[4] - p[5] - p[6]) / 3)
     out["SMB"] = sum(smb) / 3
     for col, name in (("mom", "MOM"), ("rev", "STREV")):
-        out[name] = _factor(_vw(firms.assign(bin=_two_by_three(firms, col)), 6), MONTHLY[col])
+        out[name] = _factor(_vw(firms.assign(bin=_two_by_three(firms, col)), 6, "fwd_ret"), MONTHLY[col])
     tenths = np.arange(1, 10) / 10
     for col in ("me", "bm", "op", "inv"):
         deciles[col] = _vw(_hold_june_bins(firms, june, sort_bins(june, col, tenths)), 10)
