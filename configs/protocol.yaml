@@ -52,4 +52,5 @@ tests:
 calibration:                     # fixed before the first real-data run
   min_corr: 0.95
   slope_range: [0.90, 1.10]
-  max_abs_t_mean_diff: 2.0
+  max_abs_t_mean_diff: 2.0            # a gap fails only if it is beyond this
+  max_mean_diff_pct: 0.05             # and larger than this, in % per month

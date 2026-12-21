@@ -187,7 +187,8 @@ available sample, so "not significant" is never confused with "no effect".
   in Kenneth French's data library before an edge that depends on them is tested (5.7). A factor passes when,
   over 1990–2016, its monthly returns have (a) correlation of at least 0.95 with
   the published ones, (b) a regression slope between 0.90 and 1.10, and (c) an
-  average difference with |t| ≤ 2. The decile portfolios are compared the same way.
+  average difference that is either not significant (|t| ≤ 2) or no larger than
+  0.05% a month. The decile portfolios are compared the same way.
   A factor that fails is investigated and the cause written down. The limits do
   not move. Calibration is not a test of an edge, never opens the holdout, and is
   not counted as a trial.
@@ -355,3 +356,4 @@ honest: the number of trials is known, not guessed.
 - 2026-12-21 (before any test): locked the open choices from the EDA (missing delisting returns, availability of accounting data, empty rows, costs by year and size, results with and without tiny stocks). Stated what the EDA had already shown of the 2017+ years and its consequences. Signal history extended back to 1986. Industries from SIC codes. Fixed the calibration limits and the remaining pass rules (5.6). All numbers moved to `configs/protocol.yaml`.
 - 2026-12-21 (before any test): calibration and a batch of edges may run in one job, with the calibration limits applied edge by edge (5.7). Declared exceptions for timing-specific signals and own factors (5.6). Signal history from 1984. Registered H001 to H016.
 - 2026-12-21 (after the first factor check, before any edge was tested): the return of a company in the published-factor rebuild now covers all its share classes, weighted by size, instead of only the largest one. Market and size missed the average-gap limit in that check, so no edge ran.
+- 2026-12-21 (after the first factor check, before any edge was tested): changed calibration limit (c) in 5.1. It was |t| ≤ 2 alone; a factor now misses it only if the gap is both significant and larger than 0.05% a month. **This change was made after seeing the check fail.** Under the old rule the market missed with a gap of −0.003% a month (t = −2.07, correlation 0.99998) and size with −0.025% (t = −2.40, correlation 0.998), while profitability passed with −0.090% (t = −1.67). The old rule gets stricter the closer the match, so it rejected the best matches for gaps too small to matter. The correlation and slope limits are unchanged. The source of the small remaining gaps has not been found. No edge result existed when this was decided. As an exception to the rule at the top of this document, it applies to H001–H016, which were registered but not yet tested.

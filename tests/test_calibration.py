@@ -6,7 +6,8 @@ import pandas as pd
 import pytest
 
 from edgetest import calibrate, published
-from edgetest.config import load_data_config
+from edgetest.calibrate import compare
+from edgetest.config import load_data_config, load_protocol
 from edgetest.factors import build_factors
 from edgetest.seal import closed
 
@@ -95,3 +96,17 @@ def test_company_return_covers_every_share_class():
     c = companies(p).set_index("permco")
     assert c["permno"].tolist() == [1, 3, 5]
     np.testing.assert_allclose(c["firm_ret"], [.05, .2, .5])
+
+
+@pytest.mark.parametrize("gap_pct, noise_pct, ok", [(0.003, 0.01, True), (0.04, 0.05, True), (0.06, 0.05, False),
+                                                    (-0.06, 0.05, False), (0.06, 1.0, True)])
+def test_gap_fails_only_when_significant_and_large(gap_pct, noise_pct, ok):
+    rng = np.random.default_rng(3)
+    idx = pd.date_range("1990-01-31", periods=324, freq="ME")
+    theirs = pd.Series(rng.normal(0.005, 0.045, 324), index=idx)
+    noise = rng.normal(0, 1, 324)
+    noise = (noise - noise.mean()) / noise.std()
+    r = compare(theirs + (gap_pct + noise_pct * noise) / 100, theirs, load_protocol())
+    assert abs(r["diff_pct"] - gap_pct) < 1e-9
+    assert (abs(r["diff_t"]) > 2) == (noise_pct < 1)
+    assert r["pass"] is ok

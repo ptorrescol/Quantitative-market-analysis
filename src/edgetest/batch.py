@@ -126,8 +126,13 @@ def run(db, protocol: Protocol, out: Path, data_cfg: dict, hypotheses: dict[str,
         factors.to_parquet(tmp / "factors.parquet")
         factors.rename_axis("month").to_csv(edges / "alpha_factors.csv")
         n_trials = len(registry.read(repo)) + sum(1 + len(hypotheses[h].get("variants") or []) for h in go)
+        failed = {}                               # one broken edge must not cost the others
         for h in go:
-            daily, window = daily_results(db, panel, make_specs(hypotheses[h])[0])
+            try:
+                daily, window = daily_results(db, panel, make_specs(hypotheses[h])[0])
+            except Exception:
+                failed[h] = traceback.format_exc()
+                continue
             window.to_parquet(tmp / f"{h}_window.parquet")
             if daily is not None:
                 daily.rename("ls").to_frame().to_parquet(tmp / f"{h}_daily.parquet")
@@ -140,7 +145,7 @@ def run(db, protocol: Protocol, out: Path, data_cfg: dict, hypotheses: dict[str,
         print(f"testing {len(go)} edges ({n_trials} trials) with {workers} workers", flush=True)
         with ProcessPoolExecutor(workers, mp_context=get_context("spawn")) as pool:
             jobs = {}
-            for h in go:
+            for h in (h for h in go if h not in failed):
                 meta = provenance(protocol, data_cfg, data_snapshot=snapshot, hypothesis=h, spec=hypotheses[h],
                                   trials=n_trials, published_factors_used=swapped)
                 jobs[pool.submit(_one, h, hypotheses[h], str(tmp), protocol, n_trials, str(edges), meta)] = h
@@ -150,10 +155,13 @@ def run(db, protocol: Protocol, out: Path, data_cfg: dict, hypotheses: dict[str,
                 try:
                     results.append(job.result())
                     row["status"] = "done"
-                except Exception:                 # one broken edge must not cost the others
+                except Exception:
+                    failed[h] = traceback.format_exc()
                     row["status"] = "ERROR"
-                    (edges / f"{h}_error.txt").write_text(traceback.format_exc())
                 print(h, row["status"], flush=True)
+        for h, why in failed.items():
+            next(s for s in status if s["id"] == h)["status"] = "ERROR"
+            (edges / f"{h}_error.txt").write_text(why)
     sample = "1990-2016" if sealed else "with holdout"
     if results:
         card = scorecard(results, edges)

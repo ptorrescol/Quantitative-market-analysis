@@ -40,7 +40,7 @@ def test_bad_registrations_are_refused():
         batch.make_specs({"signal": "mom", "variants": [{"weighting": "ew"}]})
 
 
-def test_whole_job(market, protocol, tmp_path):
+def test_whole_job(market, protocol, tmp_path, monkeypatch):
     light = Protocol({**protocol.raw, "tests": {**protocol["tests"], "permutations": 50, "bootstrap": 200}}, "test")
     repo = tmp_path / "repo"
     shutil.copytree(REPO / "hypotheses", repo / "hypotheses")
@@ -51,11 +51,21 @@ def test_whole_job(market, protocol, tmp_path):
     db = Database(load_data_config(root=market.root), closed(protocol), protocol.date("history_start"))
     chosen = {f.name[:4]: read_spec(f) for f in FILES if f.name[:4] in ("H001", "H005", "H010", "H011")}
     chosen["H099"] = {"edge": "broken", "signal": "mom", "own_factor": "MOM", "published_sample": ["bad", "date"]}
+    chosen["H098"] = {"edge": "broken daily data", "signal": "size"}
+    real = batch.daily_results
+
+    def daily_results(db, panel, spec):
+        if spec.signal == "size":
+            raise RuntimeError("no daily data")
+        return real(db, panel, spec)
+
+    monkeypatch.setattr(batch, "daily_results", daily_results)
     card = batch.run(db, light, out, load_data_config(root="x"), chosen, repo=repo, workers=2)
     assert card["id"].tolist() == ["H001", "H010", "H011"]
     text = (out / "edges" / "SCORECARD.md").read_text()
     assert "not run: STREV missed" in text and not (out / "edges" / "H005").exists()
-    assert "ERROR" in text and (out / "edges" / "H099_error.txt").exists()
+    assert text.count("ERROR") == 2 and (out / "edges" / "H099_error.txt").exists()
+    assert "no daily data" in (out / "edges" / "H098_error.txt").read_text()
     assert len(registry.read(repo)) == 2 + 3 + 2                         # primaries and variants, all counted
     s = pd.read_csv(out / "edges" / "H010" / "series_monthly.csv")
     assert s["month"].min() >= "1990-01" and s["month"].max() < "2017"

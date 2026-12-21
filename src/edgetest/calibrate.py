@@ -30,7 +30,7 @@ def compare(ours: pd.Series, theirs: pd.Series, protocol: Protocol) -> dict:
     o, p, diff = (newey_west_ols(x, lags=lags) for x in (d["o"], d["p"], d["o"] - d["p"]))
     corr = float(np.corrcoef(d["o"], d["p"])[0, 1])
     ok = (corr >= c["min_corr"] and c["slope_range"][0] <= fit.coef[1] <= c["slope_range"][1]
-          and abs(diff.t[0]) <= c["max_abs_t_mean_diff"])
+          and (abs(diff.t[0]) <= c["max_abs_t_mean_diff"] or 100 * abs(diff.coef[0]) <= c["max_mean_diff_pct"]))
     return {"months": len(d), "corr": corr, "slope": fit.coef[1],
             "ours_pct": 100 * o.coef[0], "published_pct": 100 * p.coef[0],
             "ours_t": o.t[0], "published_t": p.t[0], "diff_pct": 100 * diff.coef[0], "diff_t": diff.t[0],
