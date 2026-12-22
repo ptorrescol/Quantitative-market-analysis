@@ -115,10 +115,12 @@ def announcement_month(p: pd.DataFrame, statements: pd.DataFrame) -> pd.Series:
 
 
 def add_beta_hedge(p: pd.DataFrame, rf: pd.Series) -> pd.DataFrame:
-    """Stock returns after selling beta dollars of the market for every dollar held."""
+    """Stock returns after selling beta dollars of the market for every dollar held.
+
+    Extreme measured betas are partly noise, so the hedge uses 0.6 * beta + 0.4 (Frazzini and Pedersen 2014)."""
     excess = market_return(p, "fwd_ret_skip")
     excess = excess - rf.reindex(excess.index + pd.offsets.MonthEnd(1)).to_numpy()
-    return p.assign(fwd_ret_skip_hedged=p["fwd_ret_skip"] - p["beta"] * p["month"].map(excess))
+    return p.assign(fwd_ret_skip_hedged=p["fwd_ret_skip"] - (0.6 * p["beta"] + 0.4) * p["month"].map(excess))
 
 
 def add_standard(panel: pd.DataFrame, statements: pd.DataFrame | None, protocol: Protocol) -> pd.DataFrame:

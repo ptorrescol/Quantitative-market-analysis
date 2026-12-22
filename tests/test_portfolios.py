@@ -61,3 +61,14 @@ def test_invariants(protocol_seed, bins, weighting, universe):
     assert (r.turnover >= 0).all() and (r.turnover <= 4 * 1.8).all() and (r.cost >= 0).all()
     lo, hi = p["fwd_ret_skip"].min(), p["fwd_ret_skip"].max()
     assert ((r.returns.stack() >= lo - 1e-12) & (r.returns.stack() <= hi + 1e-12)).all()
+
+
+def test_ties_at_the_top_do_not_empty_the_top_group():
+    # 40 NYSE stocks, a quarter of them exactly at the maximum: the 90% breakpoint is the maximum itself.
+    x = np.r_[np.linspace(.2, .9, 30), np.ones(10)]
+    code, nyse = np.zeros(40, int), np.ones(40, bool)
+    bins = SortSpec("x").assign(code, x, nyse)
+    assert (bins[x == 1] == 9).all() and (bins[x < 1] < 9).all() and (bins >= 0).all()
+    y = np.linspace(0, 1, 40)                            # no ties: nothing changes
+    np.testing.assert_array_equal(SortSpec("x").assign(code, y, nyse),
+                                  to_bins(code, y, nyse_breakpoints(code, y, nyse, np.arange(1, 10) / 10)))

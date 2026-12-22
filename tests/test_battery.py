@@ -4,7 +4,7 @@ import pandas as pd
 import pytest
 
 from edgetest import registry
-from edgetest.battery import run_battery, write_battery
+from edgetest.battery import concentration, run_battery, write_battery
 from edgetest.config import Protocol
 from edgetest.portfolios import SortSpec, run_sort
 from edgetest.seal import SealError, unseal
@@ -107,3 +107,20 @@ def test_registry(tmp_path):
                   for t in (4.0, 1.0)], tmp_path)
     d = registry.adjusted(registry.read(tmp_path))
     assert len(d) == 2 and d["p_holm"].iloc[0] == pytest.approx(2 * d["p"].iloc[0])
+
+
+def test_concentration_keeps_broad_edges_and_catches_a_few_firms(protocol):
+    lags = protocol["tests"]["nw_lags"]
+
+    def lowest_t(p):
+        c = concentration(p, run_sort(p, SortSpec("signal", weighting="ew")), lags).set_index("case")["t"]
+        return c[~c.index.str.startswith("reported only")].min()
+
+    broad = simulate_panel(protocol, 4, 400, months=324, premium=.005)
+    assert lowest_t(broad) > 2
+    few = simulate_panel(protocol, 5, 400, months=324)   # no edge, except three stocks that always rank high
+    lucky = few["permno"].isin(few["permno"].unique()[:3])
+    few.loc[lucky, "signal"] = 5
+    few.loc[lucky, ["fwd_ret", "fwd_ret_skip"]] += .15
+    assert mean_test(run_sort(few, SortSpec("signal", weighting="ew")).ls, lags)["t"] > 3
+    assert lowest_t(few) < 2

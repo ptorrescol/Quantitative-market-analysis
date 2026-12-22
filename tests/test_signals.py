@@ -58,7 +58,7 @@ def test_beta_hedge(market):
     p = add_beta_hedge(market.panel, pd.Series(.002, pd.date_range("1984-01-31", "2017-01-31", freq="ME")))
     row = p[(p["permno"] == STOCK) & (p["month"] == "2005-03-31")].iloc[0]
     m = market_return(p, "fwd_ret_skip")["2005-03-31"]
-    assert row["fwd_ret_skip_hedged"] == pytest.approx(row["fwd_ret_skip"] - row["beta"] * (m - .002))
+    assert row["fwd_ret_skip_hedged"] == pytest.approx(row["fwd_ret_skip"] - (.6 * row["beta"] + .4) * (m - .002))
 
 
 def test_seasonality_points_at_the_coming_month(market, raw):

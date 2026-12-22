@@ -29,6 +29,16 @@ def nyse_breakpoints(code, x, is_nyse, quantiles) -> np.ndarray:
     return out
 
 
+def open_top_group(code, x, breaks) -> np.ndarray:
+    """Many stocks can share the highest value (a price exactly at its 52-week high). When they reach
+    the last breakpoint nobody lies above it and the top group is empty: put the tied stocks in it."""
+    code, x = np.asarray(code), np.asarray(x, float)
+    top = np.full(len(breaks), -np.inf)
+    ok = np.isfinite(x)
+    np.maximum.at(top, code[ok], x[ok])
+    return np.where(breaks == top[:, None], np.nextafter(breaks, -np.inf), breaks)
+
+
 def to_bins(code, x, breaks) -> np.ndarray:
     """Bin number 0..k; a value equal to a breakpoint goes to the lower bin. -1 = no signal."""
     x = np.asarray(x, float)
@@ -72,7 +82,8 @@ class SortSpec:
         if self.cut is not None:
             return to_bins(code, x, np.full((int(np.max(code)) + 1, 1), self.cut))
         k = n_bins or self.n_bins
-        return to_bins(code, x, nyse_breakpoints(code, x, is_nyse, np.arange(1, k) / k))
+        breaks = nyse_breakpoints(code, x, is_nyse, np.arange(1, k) / k)
+        return to_bins(code, x, open_top_group(code, x, breaks))
 
     def with_(self, **kw) -> "SortSpec":
         return replace(self, **kw)

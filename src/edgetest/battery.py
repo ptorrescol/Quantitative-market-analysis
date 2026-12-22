@@ -132,12 +132,19 @@ def outliers(ls: pd.Series, daily: pd.Series | None, lags: int) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+HINDSIGHT = "reported only: without the best 1% of firms"
+
+
 def concentration(panel: pd.DataFrame, res: SortResult, lags: int) -> pd.DataFrame:
+    """Dropping only the best firms uses hindsight and lowers any edge, real or not, so it is shown but not judged."""
     h = res.holdings
     gain = (h["leg"] * h["w"] * h["r"].fillna(0)).groupby(h["permno"]).sum().sort_values(ascending=False)
-    top = gain.index[:max(1, int(np.ceil(0.01 * len(gain))))]
-    rows = [_row(run_sort(panel[~panel["permno"].isin(top)], res.spec).ls, lags,
-                 case=f"without the top 1% of firms ({len(top)})")]
+    held = h["w"].groupby(h["permno"]).sum().sort_values(ascending=False)
+    n = max(1, int(np.ceil(0.01 * len(gain))))
+    drop = {f"without the 1% of firms with the largest positions ({n})": held.index[:n],
+            f"without the best 1% and the worst 1% of firms ({2 * n})": gain.index[:n].append(gain.index[-n:]),
+            f"{HINDSIGHT} ({n})": gain.index[:n]}
+    rows = [_row(run_sort(panel[~panel["permno"].isin(firms)], res.spec).ls, lags, case=case) for case, firms in drop.items()]
     ind = ff12(panel["siccd"])
     sector = pd.Series(ff12(panel.drop_duplicates("permno", keep="last")["siccd"]),
                        panel.drop_duplicates("permno", keep="last")["permno"])
@@ -239,8 +246,9 @@ def run_battery(panel: pd.DataFrame, spec: SortSpec, protocol: Protocol, *, fact
                 for name, win in splits.items():
                     x = _window(r.ls, win)
                     if len(x) >= 12:
+                        net = stats.mean_test(_window(r.net, win), lags)
                         rows.append({**_row(x, lags, universe=uni, weighting=wt, bins=nb, sample=name),
-                                     "net_mean_pct": 100 * _window(r.net, win).mean()})
+                                     "net_mean_pct": 100 * net["mean"], "net_t": net["t"]})
     B.tables["sorts"] = pd.DataFrame(rows)
     B.tables["portfolios"] = pd.DataFrame([_row(res.returns[b], lags, portfolio=b) for b in res.returns])
     B.numbers["monotonic_p"] = stats.monotonic_test(res.returns, spec.direction, T["bootstrap"], T["bootstrap_block"], rng)
@@ -339,7 +347,8 @@ def run_battery(panel: pd.DataFrame, spec: SortSpec, protocol: Protocol, *, fact
     worst = years.loc[years["t"].idxmin()]
     B.check("5.5a", "not one lucky year", worst["t"] >= T["break_t"], f"lowest t = {worst['t']:.2f}, without {worst['without']:.0f}")
     B.tables["concentration"] = c = concentration(panel, res, lags)
-    worst = c.loc[c["t"].idxmin()]
+    judged = c[~c["case"].str.startswith(HINDSIGHT)]
+    worst = judged.loc[judged["t"].idxmin()]
     B.check("5.5b", "not a few firms or one industry", worst["t"] >= T["break_t"], f"lowest t = {worst['t']:.2f}, {worst['case']}")
     B.numbers["share_of_reorderings_with_deeper_drawdown"] = stats.drawdown_vs_shuffled(ls, 1000, rng)
     B.tables["cuts"] = data_cuts(panel, res, factors["MKT"] if factors is not None else None, lags)

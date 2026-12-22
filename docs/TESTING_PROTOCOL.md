@@ -235,10 +235,13 @@ This stage actively tries to kill it. Each test has a fixed pass rule, so
   any single year's removal pushes the full-sample t below 2.
 
 **b. Concentration** (is it a few stocks or one industry?)
-- Drop the 1% of firms that contribute most to the long–short profit.
+- Drop the 1% of firms with the largest positions over the sample.
+- Drop the 1% of firms that added most to the profit together with the 1% that
+  cost most. Dropping only the best ones uses hindsight and lowers any edge, real
+  or not, so that result is reported but not judged.
 - Leave-one-industry-out and the share of profit by industry (Fama–French 12
   industries from SIC codes, because GICS history starts only in 1999).
-- *Fails if* the sign flips or t drops below 2 in any of these.
+- *Fails if* the sign flips or t drops below 2 in any of the judged cases.
 
 **c. Shuffling and resampling** (is the pattern beyond chance?)
 - Cross-sectional placebo (Section 5.2): shuffle the signal across stocks
@@ -357,3 +360,4 @@ honest: the number of trials is known, not guessed.
 - 2026-12-21 (before any test): calibration and a batch of edges may run in one job, with the calibration limits applied edge by edge (5.7). Declared exceptions for timing-specific signals and own factors (5.6). Signal history from 1984. Registered H001 to H016.
 - 2026-12-21 (after the first factor check, before any edge was tested): the return of a company in the published-factor rebuild now covers all its share classes, weighted by size, instead of only the largest one. Market and size missed the average-gap limit in that check, so no edge ran.
 - 2026-12-21 (after the first factor check, before any edge was tested): changed calibration limit (c) in 5.1. It was |t| ≤ 2 alone; a factor now misses it only if the gap is both significant and larger than 0.05% a month. **This change was made after seeing the check fail.** Under the old rule the market missed with a gap of −0.003% a month (t = −2.07, correlation 0.99998) and size with −0.025% (t = −2.40, correlation 0.998), while profitability passed with −0.090% (t = −1.67). The old rule gets stricter the closer the match, so it rejected the best matches for gaps too small to matter. The correlation and slope limits are unchanged. The source of the small remaining gaps has not been found. No edge result existed when this was decided. As an exception to the rule at the top of this document, it applies to H001–H016, which were registered but not yet tested.
+- 2026-12-22 (after the first batch; for hypotheses registered from now on, the 16 recorded verdicts stay): (1) Concentration check in 5.5b: dropping only the best 1% of firms failed all 16 edges. On simulated data with 4,000 stocks, a real value-weighted edge of 0.94% a month (t = 3.3) fell to −0.14%, so the check could not tell a real edge from a false one. It is replaced by the two checks in 5.5b, which leave that edge at 0.91% or more and still catch an edge made by three firms. (2) Ties: when so many stocks share the highest value that the top group would be empty, they now form the top group (34 of 324 months for the 52-week high). (3) The beta hedge uses 0.6 × measured beta + 0.4, because extreme measured betas are partly noise. Its effect on real data is not known yet. (4) The t-statistic after costs is reported for every sort.
