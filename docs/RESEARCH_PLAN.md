@@ -45,7 +45,7 @@ Ordered roughly from "calibration" to "contested". Each becomes a registration
 in `hypotheses/` before it is tested. **Numbers 1 to 16 have been tested**
 ([results](../results/README.md)); 17 and 19 were partly covered in the second batch; 18 has not been tested.
 The second batch, 20 ideas, is in [NEXT_BATCH.md](NEXT_BATCH.md), and its results are
-[here](../results/SECOND_BATCH.md).
+[here](../results/SECOND_BATCH.md). What comes next is in [THIRD_BATCH.md](THIRD_BATCH.md).
 
 **Calibration set (expected to replicate; used to validate the pipeline)**
 1. Market beta (the flat security market line / betting-against-beta)

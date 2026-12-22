@@ -143,8 +143,8 @@ The exact rules are in the [testing protocol](docs/TESTING_PROTOCOL.md).
 - [x] Test the first 16 edges
 - [x] Test a [second batch of 20 ideas](results/SECOND_BATCH.md)
 - [x] Give the final exam on 2017 onwards to the edge that qualified
-- [ ] Judge the two ideas that are waiting
-- [ ] Try harder to break net operating assets
+- [ ] Run a [third batch](docs/THIRD_BATCH.md): try harder to break net operating assets, judge the two ideas
+  that are waiting, and test new ideas
 - [ ] Write the final report
 
 ## Run it yourself
