@@ -92,7 +92,7 @@ The exact rules are in the [testing protocol](docs/TESTING_PROTOCOL.md).
 |---|---|
 | [`results/`](results/README.md) | the results of all 16 edges, with charts |
 | [`hypotheses/`](hypotheses/README.md) | one file per edge: the prediction, then the result |
-| [`docs/`](docs/) | the [testing protocol](docs/TESTING_PROTOCOL.md), the [research plan](docs/RESEARCH_PLAN.md) and the [next batch](docs/NEXT_BATCH.md) |
+| [`docs/`](docs/) | the [testing protocol](docs/TESTING_PROTOCOL.md), the [research plan](docs/RESEARCH_PLAN.md) and the [second batch](docs/NEXT_BATCH.md) |
 | [`src/edgetest/`](src/edgetest/README.md) | the testing engine |
 | [`configs/`](configs/) | the fixed numbers of the protocol and the data columns used |
 | [`tests/`](tests/) | tests of the engine, on simulated data only |
@@ -103,7 +103,7 @@ The exact rules are in the [testing protocol](docs/TESTING_PROTOCOL.md).
 - [x] Build the engine and test it on simulated markets
 - [x] Match the published factors
 - [x] Test the first 16 edges
-- [ ] Test a second batch: [20 ideas are planned](docs/NEXT_BATCH.md), including three on the Nasdaq
+- [ ] Test a second batch: [20 ideas are registered](docs/NEXT_BATCH.md), including three on the Nasdaq
 - [ ] Give the final exam on 2017 onwards to any edge that qualifies
 - [ ] Write the final report
 

@@ -85,6 +85,31 @@ def test_partly_seen_edge_cannot_be_called_real(light):
     assert "needs new data" in seen.verdict
 
 
+def test_idea_from_earlier_results_is_judged_only_on_later_years(light):
+    """The first years are made perfect for the noise panel. They must not help it."""
+    def verdict(seed, premium):
+        p = with_controls(simulate_panel(light, seed, 400, "1989-12", 432, premium=premium))
+        early = p["ret_month"] < "2017-01-01"
+        p.loc[early, ["fwd_ret", "fwd_ret_skip"]] += .02 * p.loc[early, ["signal"]].to_numpy()
+        B = run_battery(p, SortSpec("signal"), light, factors=fake_factors(p), confirm={"earlier_mean": .015, "tests": 3})
+        assert B.series["monthly"]["month"].min() == pd.Timestamp("2017-01-31")
+        judged = {c["check"] for c in B.checks if c["result"] in ("pass", "FAIL")}
+        assert len(judged) == 7, judged
+        return B.verdict
+    good = [verdict(s, .008) for s in range(3)]
+    assert all(v.startswith("Supported") for v in good), good
+    assert [verdict(s, 0) for s in range(3, 6)] == ["Not supported by new years"] * 3
+
+
+def test_too_little_data_is_not_called_false(light):
+    p = with_controls(simulate_panel(light, 2, 400, "1989-12", 324))
+    p.loc[p["month"] < "2003-01-01", "signal"] = np.nan
+    assert run_battery(p, SortSpec("signal"), light, factors=fake_factors(p)).verdict.startswith("Not testable")
+    few = with_controls(simulate_panel(light, 2, 400, "1989-12", 324))
+    few["signal"] = np.where(few["permno"] < 10007, 1.0, 0.0)
+    assert run_battery(few, SortSpec("signal", cut=.5, min_leg=5), light, factors=fake_factors(few)).verdict.startswith("Not testable")
+
+
 def test_holdout_opens_once(protocol, tmp_path):
     repo = tmp_path / "repo"
     (repo / "hypotheses").mkdir(parents=True)

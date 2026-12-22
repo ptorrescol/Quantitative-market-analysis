@@ -12,7 +12,7 @@ import pandas as pd
 from .config import Protocol
 from .db import Database
 
-FLOWS = ["saleq", "cogsq", "xsgaq", "xintq", "ibq", "niq", "dpq", "oancfq"]
+FLOWS = ["saleq", "cogsq", "xsgaq", "xintq", "ibq", "niq", "dpq", "oancfq", "xrdq"]
 
 
 def load(db: Database) -> pd.DataFrame:
@@ -83,8 +83,37 @@ def add_ratios(f: pd.DataFrame) -> pd.DataFrame:
     older = pd.concat([g["avail"].shift(k) for k in range(1, 12)], axis=1).max(axis=1)
     f["sue"] = (f["_d"] / usual).where((usual > 0) & ~(older > f["avail"]) & (f["gvkey"] == g["gvkey"].shift(7)))
     f = f.drop(columns="_d")
+    f = add_balance_sheet_measures(f, span4 & same4)
     g = f.groupby("permno", sort=False)
     f["avail"] = pd.concat([f["avail"]] + [g["avail"].shift(k) for k in range(1, 5)], axis=1).max(axis=1)
+    return f
+
+
+def add_balance_sheet_measures(f: pd.DataFrame, year_ago: pd.Series) -> pd.DataFrame:
+    """Net operating assets, cash profitability, and the eight accounting signs of the F-score.
+
+    `year_ago`: rows whose fourth row back is the same company exactly one year earlier."""
+    g = f.groupby("permno", sort=False)
+    ok = (f["atq"] > 0) & (f["at_lag4"] > 0)
+    zero = lambda c: f[c].fillna(0)                                         # noqa: E731
+    # Hirshleifer, Hou, Teoh and Zhang (2004): operating assets minus operating liabilities.
+    f["noa"] = ((zero("dlcq") + zero("dlttq") + zero("mibq") + zero("pstkq") + f["ceqq"] - f["cheq"]) / f["at_lag4"]).where(ok)
+    # Ball, Gerakos, Linnainmaa and Nikolaev (2016), with the items available every quarter.
+    change = lambda c: (f[c] - g[c].shift(4)).where(year_ago)               # noqa: E731
+    profit = f["sale_ttm"] - f["cogs_ttm"] - (f["xsga_ttm"].fillna(0) - f["xrd_ttm"].fillna(0).where(f["xsga_ttm"].notna(), 0))
+    f["cashprof"] = ((profit - change("rectq").fillna(0) - change("invtq").fillna(0) + change("apq").fillna(0)) / f["atq"]).where(ok)
+    # Piotroski (2000): eight of the nine signs. The ninth, no new shares, comes from prices.
+    ratios = pd.DataFrame({"roa": f["ib_ttm"] / f["atq"], "debt": f["dlttq"] / f["atq"], "liquid": f["actq"] / f["lctq"],
+                           "margin": (f["sale_ttm"] - f["cogs_ttm"]) / f["sale_ttm"], "turn": f["sale_ttm"] / f["atq"]})
+    ratios = ratios.replace([np.inf, -np.inf], np.nan).where(ok, axis=0)
+    diff = (ratios - ratios.groupby(f["permno"], sort=False).shift(4)).where(year_ago, axis=0)
+    signs = pd.concat([f["ib_ttm"] > 0, f["oancf_ttm"] > 0, f["oancf_ttm"] > f["ib_ttm"], diff["roa"] > 0, diff["debt"] < 0,
+                       diff["liquid"] > 0, diff["margin"] > 0, diff["turn"] > 0], axis=1).sum(axis=1)
+    known = diff.notna().all(axis=1) & f["oancf_ttm"].notna()
+    # The ratios of last year need quarters up to seven back. They must all have been public.
+    older = pd.concat([g["avail"].shift(k) for k in range(5, 8)], axis=1).max(axis=1)
+    newer = pd.concat([g["avail"].shift(k) for k in range(5)], axis=1).max(axis=1)
+    f["fsigns"] = signs.where(known & ~(older > newer)).astype(float)
     return f
 
 

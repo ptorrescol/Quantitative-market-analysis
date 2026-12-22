@@ -47,7 +47,27 @@ tests:
   bootstrap_block: 12
   placebo_top_share: 0.01
   break_t: 2.0
+  min_months_development: 120    # fewer months or stocks: "Not testable", not "False"
+  min_months_validation: 60
+  min_stocks_per_side: 10
+  confirm_p: 0.05                # one-sided, shared among the ideas judged only on 2017 onwards
   seed: 20170101
+
+final_exam:                      # what must hold before 2017+ is opened (protocol 5.8)
+  min_coverage: 0.75             # of the 2015-2016 share of stocks with a signal; the exam stops before it falls below
+  min_months: 72
+  min_factor_corr: 0.90          # wider than the main check: nine years only, and profitability sits at 0.956
+  factor_slope: [0.80, 1.20]
+  same_result_corr: 0.999        # the 1990-2016 result must come out the same from the full data
+  same_result_gap_pct: 0.01
+  first_batch_max_t_gap: 0.25    # the recorded results of the first batch must come out again
+
+timing:                          # index strategies (Nasdaq, turn of the month)
+  min_open_coverage: 0.90        # share of index value with a usable opening price, for a month to count
+  placebo: 1000
+
+mix:
+  risk_months: 36
 
 calibration:                     # fixed before the first real-data run
   min_corr: 0.95

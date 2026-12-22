@@ -16,7 +16,7 @@ from .seal import Seal
 
 DATES = {"date", "start", "end", "datadate", "rdq", "retdate"}
 TEXT = {"gvkey", "sharetype", "securitytype", "securitysubtype", "usincflg", "issuertype", "exch",
-        "action", "reason"}
+        "action", "reason", "ticker"}
 IDS = {"permno", "permco"}
 
 
@@ -44,6 +44,7 @@ class Database:
     def __init__(self, data_cfg: dict, seal: Seal, history_start: pd.Timestamp, threads: int | None = None,
                  temp_dir: str | None = None):
         self.cfg, self.seal = data_cfg, seal
+        self.reader: dict[str, str] = {}
         self.snapshot: dict[str, str] = {}         # newest file date of every source, stored with results
         self.con = duckdb.connect(":memory:")
         threads = threads or int(os.environ.get("SLURM_CPUS_PER_TASK") or os.cpu_count() or 1)
@@ -60,6 +61,18 @@ class Database:
         self._register("security_history", hi.format("start"))
         self._register("delistings", f"date >= {lo} AND {hi.format('coalesce(retdate, date)')}")
         self._register("fundamentals", f"datadate >= {lo} AND {hi.format('datadate')}")
+        for name, date in (("distributions", "date"), ("sp500", "start")):
+            try:
+                self._register(name, hi.format(date))
+            except Exception as exc:                # an edge that needs it will fail alone, the rest go on
+                if not data_cfg["sources"].get(name, {"optional": True}).get("optional"):
+                    raise
+                print(f"{name} is not available: {exc!r}", flush=True)
+                continue
+            if name == "sp500":                     # members of today carry the last date of the file as their end
+                last = self.execute(f"SELECT max(\"end\") FROM ({self.reader['sp500']})").fetchone()[0]
+                self.con.execute(f"CREATE OR REPLACE VIEW sp500_ended AS SELECT permno, \"end\" FROM ({self.reader['sp500']}) "
+                                 f"WHERE \"end\" < DATE '{last}' AND {hi.format(chr(34) + 'end' + chr(34))}")
         # A report date after the cutoff is itself future information.
         if not seal.is_open:
             self.con.execute("CREATE OR REPLACE VIEW fundamentals AS SELECT * REPLACE (CASE WHEN "
@@ -84,7 +97,8 @@ class Database:
             raise KeyError(f"{name}: columns not found: {missing}")
         cols = [_expr(*(actual[c.lower()][0], std, actual[c.lower()][1])) for std, c in src["columns"].items()]
         view = "src_fundamentals" if name == "fundamentals" else name
-        self.con.execute(f"CREATE OR REPLACE VIEW {view} AS SELECT * FROM (SELECT {', '.join(cols)} FROM {reader}) "
+        self.reader[name] = f"SELECT {', '.join(cols)} FROM {reader}"
+        self.con.execute(f"CREATE OR REPLACE VIEW {view} AS SELECT * FROM ({self.reader[name]}) "
                          f"WHERE {where}")
 
     def df(self, sql: str) -> pd.DataFrame:

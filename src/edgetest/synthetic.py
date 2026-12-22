@@ -19,6 +19,9 @@ import pandas as pd
 from .panel import finish_panel
 
 
+FUND = 90001
+
+
 def simulate_panel(protocol, seed: int, n_stocks: int = 300, start="1990-01", months: int = 240,
                    premium: float = 0.0, persistence: float = 0.9) -> pd.DataFrame:
     """`premium`: expected monthly return gap per unit of a standard normal signal."""
@@ -48,12 +51,13 @@ def simulate_panel(protocol, seed: int, n_stocks: int = 300, start="1990-01", mo
 
 
 def write_market(root, seed: int = 1, n_stocks: int = 160, start="1984-01-02", end="2017-12-29",
-                 premium: float = 0.0, jump: float = 0.0, poison: bool = False) -> dict:
+                 premium: float = 0.0, jump: float = 0.0, poison: bool = False, overnight: float = 0.0) -> dict:
     """Write the five source files under `root`. Returns the known answers.
 
     `premium`: daily drift per unit of the profitability rank after it is public.
     `jump`: one-day return per unit of a pure surprise, printed in the report as
     interest expense, that is unrelated to anything known before.
+    `overnight`: extra return from close to open every night, given back during the day.
     """
     root, rng = Path(root), np.random.default_rng(seed)
     days = pd.bdate_range(start, end)
@@ -105,6 +109,9 @@ def write_market(root, seed: int = 1, n_stocks: int = 160, start="1984-01-02", e
                      "delactiontype": action, "delreasontype": reason, "delret": value})
         truth.append({"permno": permno[i], "kind": kind, "last": days[last[i]], "pay": pay,
                       "final": {"in_daily": -.6, "in_table": .02, "fail_missing": -.3}.get(kind, np.nan)})
+    # Second random stream, so that adding a field never changes the ones above.
+    extra = np.random.default_rng(seed + 1000)
+    night = .3 * ret + .004 * extra.standard_normal((D, N)) + overnight
     if poison:
         ret[days >= "2017-01-01"] = np.random.default_rng(0).choice([-.9, 4.0], (int((days >= "2017-01-01").sum()), N))
 
@@ -116,21 +123,57 @@ def write_market(root, seed: int = 1, n_stocks: int = 160, start="1984-01-02", e
         d = pd.DataFrame({"permno": permno[i], "dlycaldt": days[s], "dlyprc": px, "dlyclose": px,
                           "dlyhigh": px * (1 + half[i]), "dlylow": px * (1 - half[i]), "dlyret": r, "dlyretx": r,
                           "dlycap": px * shares[i], "dlyvol": 1e4, "dlybid": px * (1 - half[i]), "dlyask": px * (1 + half[i])})
+        opened = px / (1 + r) * (1 + night[s, i])
+        d["dlyhigh"], d["dlylow"] = np.maximum(d["dlyhigh"], opened), np.minimum(d["dlylow"], opened)
+        d["dlyopen"] = np.where(d["dlycaldt"] < "1992-06-15", None, np.char.mod("%.6f", opened))     # text, as in the source
+        payer = i % 3 == 0                                          # quarterly dividends, each stock in its own months
+        ex = payer & (d["dlycaldt"].dt.month % 3 == i % 9 // 3) & (d["dlycaldt"].dt.day.between(10, 16)) & (d["dlycaldt"].dt.weekday == 2)
+        d["dlyorddivamt"] = np.where(ex, .1, 0.0)
         t = truth[i] if i < len(truth) else None
         if t and t["kind"] in ("in_daily", "fail_missing"):         # a payoff row, with or without its return
             d = pd.concat([d, pd.DataFrame({"permno": [permno[i]], "dlycaldt": [t["pay"]], "dlyvol": [0.0],
                                             "dlyret": [t["final"] if t["kind"] == "in_daily" else np.nan]})])
         parts.append(d)
-    daily = pd.concat(parts, ignore_index=True)
+    fund = pd.DataFrame({"permno": FUND, "dlycaldt": days[days >= "1999-03-10"]})     # an index fund, not a common stock
+    j = np.flatnonzero(days >= "1999-03-10")
+    r, over = ret[j].mean(axis=1), night[j].mean(axis=1)
+    px = 50 * np.exp(np.cumsum(np.log1p(np.maximum(r, -.95))))
+    fund = fund.assign(dlyprc=px, dlyclose=px, dlyret=r, dlyretx=r, dlycap=1e6, dlyvol=1e6, dlyorddivamt=0.0,
+                       dlyopen=np.char.mod("%.6f", px / (1 + r) * (1 + over)), dlyhigh=px * 1.2, dlylow=px * .8,
+                       dlybid=px * .9999, dlyask=px * 1.0001)
+    daily = pd.concat([*parts, fund], ignore_index=True)
     (root / "processed" / "daily_prices").mkdir(parents=True, exist_ok=True)
     (root / "raw").mkdir(exist_ok=True)
     for y, g in daily.groupby(daily["dlycaldt"].dt.year):
         g.to_parquet(root / "processed" / "daily_prices" / f"year={y}.parquet", index=False)
     pd.DataFrame({"permno": permno, "permco": permno + 50000}).to_parquet(root / "processed" / "security.parquet")
-    pd.DataFrame({"permno": permno, "secinfostartdt": days[first], "secinfoenddt": days[last], "sharetype": "NS",
-                  "securitytype": "EQTY", "securitysubtype": "COM", "usincflg": "Y", "issuertype": "CORP",
-                  "primaryexch": exch, "siccd": rng.choice([1311, 2000, 2830, 3570, 4911, 5311, 6020, 7370], N)}
-                 ).to_parquet(root / "processed" / "security_history.parquet")
+    history = pd.DataFrame({"permno": permno, "secinfostartdt": days[first], "secinfoenddt": days[last], "sharetype": "NS",
+                            "securitytype": "EQTY", "securitysubtype": "COM", "usincflg": "Y", "issuertype": "CORP",
+                            "primaryexch": exch, "siccd": rng.choice([1311, 2000, 2830, 3570, 4911, 5311, 6020, 7370], N),
+                            "ticker": [f"T{p}" for p in permno]})
+    etf = pd.DataFrame({"permno": FUND, "secinfostartdt": pd.to_datetime(["1999-03-10", "2004-12-01", "2011-03-23"]),
+                        "secinfoenddt": pd.to_datetime(["2004-11-30", "2011-03-22", days[-1]]), "sharetype": "SB",
+                        "securitytype": "FUND", "securitysubtype": "ETF", "usincflg": "Y", "issuertype": "ACOR",
+                        "primaryexch": "Q", "siccd": 6726, "ticker": ["QQQ", "QQQQ", "QQQ"]})
+    pd.concat([history, etf]).to_parquet(root / "processed" / "security_history.parquet")
+    # Splits (two for one, and small stock dividends that must be ignored) and an index that changes every quarter.
+    k = extra.integers(0, N, 400)
+    when = days[extra.integers(0, D, 400)]
+    pd.DataFrame({"permno": permno[k], "disexdt": when, "disfacshr": extra.choice([1.0, .5, .05, 0.0], 400)}
+                 ).to_parquet(root / "processed" / "distributions.parquet")
+    members, stays = list(range(40, 40 + N // 4)), {i: days[0] for i in range(40, 40 + N // 4)}
+    rows_ix = []
+    for q in pd.date_range("1985-01-15", days[-1], freq="QS-JAN") + pd.Timedelta(days=17):
+        if q >= days[-1]:
+            break
+        for _ in range(max(1, N // 80)):
+            out = members.pop(int(extra.integers(0, len(members))))
+            rows_ix.append((permno[out], stays.pop(out), q))
+            new = int(extra.choice([i for i in range(40, N) if i not in stays and i != out]))
+            members.append(new)
+            stays[new] = q + pd.Timedelta(days=1)
+    rows_ix += [(permno[i], start_, days[-1]) for i, start_ in stays.items()]
+    pd.DataFrame(rows_ix, columns=["permno", "start_date", "end_date"]).to_parquet(root / "processed" / "sp500_membership.parquet")
     pd.DataFrame(rows).to_parquet(root / "raw" / "crsp_stkdelists.parquet")
 
     q, i = (x.ravel() for x in np.meshgrid(np.arange(Q), np.arange(N), indexing="ij"))
@@ -141,6 +184,10 @@ def write_market(root, seed: int = 1, n_stocks: int = 160, start="1984-01-02", e
                       "ceqq": .5 * at.ravel(), "seqq": .5 * at.ravel(), "pstkq": 0.0, "txditcq": 0.0, "mibq": 0.0,
                       "saleq": 100.0, "cogsq": 60 - 20 * rank.ravel(), "xsgaq": 20.0, "xintq": 1 + .1 * surprise.ravel(),
                       "ibq": 10.0 + surprise.ravel(), "niq": 10.0, "dpq": 2.0, "oancfq_derived": 9.0, "rank": rank.ravel()})
+    size = at.ravel()
+    noise = lambda level: level * size * np.exp(extra.normal(0, .2, len(size)))            # noqa: E731
+    f = f.assign(cheq=noise(.1), actq=noise(.4), lctq=noise(.2), rectq=noise(.1), invtq=noise(.1), apq=noise(.08), dlttq=noise(.2),
+                 dlcq=noise(.05), xrdq=np.where(i % 2 == 0, noise(.01), np.nan))
     items = [c for c in f if c not in ("gvkey", "permno", "datadate", "rdq", "fqtr")]
     f.loc[empty.ravel(), items] = np.nan
     if poison:

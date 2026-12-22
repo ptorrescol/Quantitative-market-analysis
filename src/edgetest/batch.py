@@ -2,34 +2,78 @@
 
 An edge states in its registration which factors its data depends on (`needs`).
 If one of those misses its calibration limit, the edge is not run and no number
-about it is produced. The holdout stays sealed.
+about it is produced. This part never sees 2017 or later; `final` does, afterwards.
+
+Three kinds of registration: stocks ranked on a signal (the default), `timing` for
+index strategies, and `mix` for one edge made of others. `judge: later` marks an idea
+taken from 1990-2016 results: here it only gets its background number.
 """
 from __future__ import annotations
 
 import os
+import re
 import traceback
 import zipfile
 from concurrent.futures import ProcessPoolExecutor, as_completed
+from dataclasses import dataclass, field
 from datetime import date
 from multiprocessing import get_context
 from pathlib import Path
 
 import pandas as pd
+import yaml
 
-from . import calibrate, registry, stats
-from .battery import daily_results, run_battery, write_battery
+from . import calibrate, mix, registry, stats, timing
+from .battery import Battery, daily_results, run_battery, write_battery
 from .config import REPO, Protocol, provenance
 from .factors import build_q_factors
-from .portfolios import SortSpec
+from .portfolios import SortSpec, run_sort
 from .report import md_table
+from .seal import find_registration
 from .signals import CONTROLS, add_beta_hedge
 
-FIELDS = {"signal", "direction", "n_bins", "weighting", "universe", "label", "cut", "ret"}
+FIELDS = {"signal", "direction", "n_bins", "weighting", "universe", "label", "cut", "ret", "breakpoints", "min_leg"}
 KNOWN = FIELDS | {"edge", "variants", "needs", "own_factor", "timing_specific", "uses_accounts", "prior_exposure",
-                  "published_sample"}
+                  "published_sample", "judge", "coverage"}
+TIMING = {"edge", "kind", "strategy", "index", "variants", "prior_exposure", "published_sample"}
+MIX = {"edge", "kind", "judge", "families", "needs"}
 CORE = ["MKT", "SMB"]
 KEEP = ["permno", "month", "ret_month", "cap", "me", "exch", "siccd", "size_q", "investable", "half_spread",
         "fwd_ret_skip", "fwd_ret_skip_hedged", "fwd_assumed", "fwd_assumed_skip", "fwd_ret", "rdq_known"]
+
+
+def read_spec(path: Path) -> dict:
+    """The machine-readable block of a registration (```yaml ... ```)."""
+    m = re.search(r"```yaml\n(.*?)```", Path(path).read_text(encoding="utf-8"), re.S)
+    if not m:
+        raise SystemExit(f"{path.name} has no ```yaml block with the test specification")
+    return yaml.safe_load(m[1])
+
+
+def kind(raw: dict) -> str:
+    return raw.get("kind", "stocks")
+
+
+def is_later(raw: dict) -> bool:
+    return raw.get("judge") == "later"
+
+
+def validate(raw: dict) -> None:
+    """A typo must stop the job at once, not after the long part."""
+    if raw.get("judge") not in (None, "later"):
+        raise ValueError(f"unknown judge {raw['judge']}")
+    if kind(raw) == "stocks":
+        make_specs(raw)
+        return
+    allowed = {"timing": TIMING, "mix": MIX}[kind(raw)]
+    if set(raw) - allowed:
+        raise ValueError(f"unknown fields in the registration: {sorted(set(raw) - allowed)}")
+    if kind(raw) == "timing" and (raw["strategy"] not in timing.UNIT or raw["index"] not in INDEXES):
+        raise ValueError(f"unknown strategy or index in {raw['edge']}")
+
+
+def trials(raw: dict) -> int:
+    return 1 + len(raw.get("variants") or [])
 
 
 def make_specs(raw: dict) -> tuple[SortSpec, list[SortSpec]]:
@@ -63,122 +107,271 @@ def alpha_factors(prep: calibrate.Prepared) -> tuple[pd.DataFrame, list[str]]:
     return f.join(build_q_factors(prep.panel, prep.statements)), swapped
 
 
-def _one(hyp: str, raw: dict, tmp: str, protocol: Protocol, n_trials: int, out: str, meta: dict) -> dict:
+def _one(hyp: str, raw: dict, files: dict, protocol: Protocol, n_trials: int, out: str, meta: dict,
+         confirm: dict | None = None, end: pd.Timestamp | None = None) -> dict:
     """Runs in its own process, without the database."""
     spec, variants = make_specs(raw)
     cols = {c for c in KEEP + CONTROLS} | {v.signal for v in [spec, *variants]}
-    panel = pd.read_parquet(f"{tmp}/panel.parquet", columns=sorted(cols))
-    factors = pd.read_parquet(f"{tmp}/factors.parquet")
-    window = pd.read_parquet(f"{tmp}/{hyp}_window.parquet")
-    daily = Path(f"{tmp}/{hyp}_daily.parquet")
-    daily = pd.read_parquet(daily)["ls"] if daily.exists() else None
+    panel = pd.read_parquet(files["panel"], columns=sorted(cols))
+    if end is not None:
+        panel = panel[panel["ret_month"] <= end].reset_index(drop=True)
+    factors = pd.read_parquet(files["factors"])
+    window = pd.read_parquet(files["window"])
+    daily = pd.read_parquet(files["daily"])["ls"] if Path(files["daily"]).exists() else None
     B = run_battery(panel, spec, protocol, factors=factors, variants=variants, n_trials=n_trials, daily=daily,
                     earnings_window=window, prior_exposure=raw.get("prior_exposure"), own_factor=raw.get("own_factor"),
                     published_sample=raw.get("published_sample"), timing_specific=raw.get("timing_specific", False),
-                    uses_accounts=raw.get("uses_accounts", False))
+                    uses_accounts=raw.get("uses_accounts", False), confirm=confirm)
     write_battery(B, Path(out) / hyp, meta, f"{hyp} {raw['edge']}")
-    t = B.tables["variants"]["t"].tolist() if variants else [B.numbers["full"]["t"]]
-    a = B.tables["alphas"].set_index("model").loc["FF5+MOM"]
-    split = B.tables["sorts"].query("universe == @spec.universe and weighting == @spec.weighting and bins == @spec.bins")
-    split = split.set_index("sample")["mean_pct"]
-    return {"hyp": hyp, "t_all": t, "row": {
-        "id": hyp, "edge": raw["edge"], "mean_pct": 100 * B.numbers["full"]["mean"], "t": B.numbers["full"]["t"],
-        "development_pct": split.get("development"), "validation_pct": split.get("validation"),
-        "alpha_pct": a["alpha_pct"], "alpha_t": a["t"],
-        "net_investable_pct": 100 * B.numbers["investable_net"]["mean"], "net_investable_t": B.numbers["investable_net"]["t"],
+    return summary(hyp, raw, B)
+
+
+def summary(hyp: str, raw: dict, B: Battery) -> dict:
+    """One scorecard line, whatever the kind of edge."""
+    n, nan = B.numbers, float("nan")
+    full, net = n.get("full") or {}, n.get("investable_net") or {}
+    a = B.tables["alphas"].set_index("model") if "alphas" in B.tables else pd.DataFrame()
+    a = a.loc["FF5+MOM"] if "FF5+MOM" in a.index else a.iloc[0] if len(a) else {}
+    t = B.tables["variants"]["t"].tolist() if "variants" in B.tables else [full.get("t", nan)]
+    names = B.tables["variants"]["variant"].tolist() if "variants" in B.tables else ["primary"]
+    pct = lambda k: 100 * (n.get(k) or {}).get("mean", nan)                 # noqa: E731
+    return {"hyp": hyp, "t_all": dict(zip(names, t)), "row": {
+        "id": hyp, "edge": raw["edge"], "mean_pct": 100 * full.get("mean", nan), "t": full.get("t", nan),
+        "development_pct": pct("development"), "validation_pct": pct("validation"),
+        "alpha_pct": a.get("alpha_pct", nan), "alpha_t": a.get("t", nan),
+        "net_investable_pct": 100 * net.get("mean", nan), "net_investable_t": net.get("t", nan),
         "failed": sum(c["result"] == "FAIL" for c in B.checks), "suggested_verdict": B.verdict}}
 
 
-def scorecard(results: list[dict], out: Path) -> pd.DataFrame:
+INDEXES = ("nasdaq", "market")
+
+
+def index_data(db, panel: pd.DataFrame, protocol: Protocol, rf: pd.Series) -> dict[str, pd.DataFrame]:
+    """Daily data of every index used by the timing strategies. The fund is left out if it cannot be found."""
+    out = {"nasdaq": timing.index_days(db, panel, "Q", protocol),
+           "nasdaq without its ten largest": timing.index_days(db, panel, "Q", protocol, skip_largest=10),
+           "market": timing.index_days(db, panel, None, protocol)}
+    fund = timing.fund_days(db, protocol)
+    if fund is not None:
+        out["QQQ fund"] = fund
+    return {k: timing.add_cash(v, rf) for k, v in out.items()}
+
+
+def pick_indexes(raw: dict, days: dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
+    """The deciding index first, then declared variants, then the check without the largest stocks."""
+    names = [raw["index"], *(v["index"] for v in raw.get("variants") or [])]
+    if raw["index"] == "nasdaq":
+        names.append("nasdaq without its ten largest")
+    return {k: days[k] for k in names if k in days}
+
+
+def members_of(raw: dict, repo: Path) -> dict[str, SortSpec]:
+    """The first registered version of every member of a mix."""
+    return {h: make_specs(read_spec(find_registration(h, repo)))[0] for f in raw["families"].values() for h in f}
+
+
+FIRST_BATCH = [f"H{i:03d}" for i in range(1, 17)]
+CHANGED = {"H001", "H014"}                          # their engine rules were changed after the first batch (changelog)
+
+
+def recheck_first_batch(panel: pd.DataFrame, repo: Path, protocol: Protocol) -> pd.DataFrame:
+    """The recorded t-statistics of the first batch must come out again, or something in the code or data moved."""
+    old = registry.read(repo).drop_duplicates("id").set_index("id")
+    p, rows = panel[panel["ret_month"] >= protocol.date("start")], []
+    for h in FIRST_BATCH:
+        if h not in old.index:
+            continue
+        spec, _ = make_specs(read_spec(find_registration(h, repo)))
+        ls = run_sort(p, spec).ls
+        t = stats.mean_test(ls[ls.index < protocol.date("holdout_start")], protocol["tests"]["nw_lags"])["t"]
+        gap = abs(t - old.loc[h, "t"])
+        ok = None if h in CHANGED else bool(gap <= protocol["final_exam"]["first_batch_max_t_gap"])
+        rows.append({"id": h, "recorded_t": old.loc[h, "t"], "t_now": t, "pass": "rule changed" if ok is None else ok})
+    return pd.DataFrame(rows)
+
+
+def scorecard(results: list[dict]) -> pd.DataFrame:
     s = pd.DataFrame([r["row"] for r in results]).sort_values("id", ignore_index=True)
-    p = 2 * stats.sps.norm.sf(s["t"].abs())
+    p = 2 * stats.sps.norm.sf(s["t"].abs().fillna(0))
     s.insert(4, "p_holm", stats.holm(p))
     s.insert(5, "p_bhy", stats.bhy(p))
-    ls = {r["hyp"]: pd.read_csv(out / r["hyp"] / "series_monthly.csv", index_col="month")["ls"] for r in results}
-    ls = pd.DataFrame(ls).sort_index(axis=1)
-    ls.to_csv(out / "all_long_short.csv")
-    ls.corr().rename_axis("id").to_csv(out / "correlations.csv")
     return s
 
 
+def run_edges(db, panel: pd.DataFrame, factors: pd.DataFrame, jobs: dict[str, dict], hypotheses: dict[str, dict],
+              protocol: Protocol, tmp: Path, out: Path, meta: dict, n_trials: int, workers: int | None,
+              start: str = "1990-01-01", close: bool = True) -> tuple[list[dict], dict[str, str]]:
+    """Full tests for edges that rank stocks, several at a time. `jobs`: id to {"confirm", "end"}.
+
+    Returns (results, errors). One broken edge must not cost the others. With `close`, the
+    database is closed before the workers start, to free its memory."""
+    results, failed, files = [], {}, {}
+    panel.to_parquet(tmp / "panel.parquet")
+    factors.to_parquet(tmp / "factors.parquet")
+    for h, job in jobs.items():
+        files[h] = {"panel": str(tmp / "panel.parquet"), "factors": str(tmp / "factors.parquet"),
+                    "window": str(tmp / f"{h}_window.parquet"), "daily": str(tmp / f"{h}_daily.parquet")}
+        try:
+            part = panel if job.get("end") is None else panel[panel["ret_month"] <= job["end"]]
+            daily, window = daily_results(db, part, make_specs(hypotheses[h])[0], start)
+            window.to_parquet(files[h]["window"])
+            Path(files[h]["daily"]).unlink(missing_ok=True)
+            if daily is not None:
+                daily.rename("ls").to_frame().to_parquet(files[h]["daily"])
+        except Exception:
+            failed[h] = traceback.format_exc()
+    if close:
+        db.close()
+    todo = [h for h in jobs if h not in failed]
+    if not todo:
+        return results, failed
+    workers = workers or min(len(todo), max(1, int(os.environ.get("SLURM_CPUS_PER_TASK") or os.cpu_count() or 1) // 4))
+    print(f"testing {len(todo)} edges ({n_trials} trials) with {workers} workers", flush=True)
+    with ProcessPoolExecutor(workers, mp_context=get_context("spawn")) as pool:
+        wait = {pool.submit(_one, h, hypotheses[h], files[h], protocol, n_trials, str(out),
+                            {**meta, "hypothesis": h, "spec": hypotheses[h]}, jobs[h].get("confirm"), jobs[h].get("end")): h for h in todo}
+        for job in as_completed(wait):
+            h = wait[job]
+            try:
+                results.append(job.result())
+            except Exception:
+                failed[h] = traceback.format_exc()
+            print(h, "ERROR" if h in failed else "done", flush=True)
+    return results, failed
+
+
+@dataclass
+class Batch:
+    """What the first part leaves for the final exam."""
+    card: pd.DataFrame
+    checks: pd.DataFrame
+    recheck: pd.DataFrame
+    status: pd.DataFrame
+    series: dict[str, pd.Series]                    # tested number per month, 1990-2016
+    n_trials: int
+    rows: list[dict] = field(default_factory=list)  # for the registry; added to it by hand, with the results
+
+
+def registry_rows(results: list[dict], hypotheses: dict[str, dict], sample: str, protocol: Protocol) -> list[dict]:
+    rows = []
+    for r in sorted(results, key=lambda r: r["hyp"]):
+        raw = hypotheses[r["hyp"]]
+        keep = ["primary", *(v["label"] for v in raw.get("variants") or [])]
+        if kind(raw) == "timing":
+            keep = [raw["index"], *(v["index"] for v in raw.get("variants") or [])]
+        rows += [{"id": r["hyp"], "edge": raw["edge"], "variant": "primary" if i == 0 else n, "sample": sample, "date": date.today(),
+                  "commit": provenance(protocol)["commit"], "t": f"{r['t_all'][n]:.2f}", "notes": ""}
+                 for i, n in enumerate(keep) if n in r["t_all"]]
+    return rows
+
+
+def prepare(prep: calibrate.Prepared, protocol: Protocol, signals: set[str]) -> pd.DataFrame:
+    """The stock panel with the beta hedge, cut to what the tests use. `signals` missing from it are left out."""
+    panel = add_beta_hedge(prep.panel, prep.published["RF"])
+    panel = panel[panel["ret_month"] >= protocol.date("start") - pd.offsets.MonthEnd(2)]
+    return panel[[c for c in panel if c in {*KEEP, *CONTROLS, *signals}]].reset_index(drop=True)
+
+
+def signals_used(hypotheses: dict[str, dict], repo: Path) -> set[str]:
+    used = {make_specs(read_spec(find_registration(h, repo)))[0].signal for h in FIRST_BATCH
+            if list((repo / "hypotheses").glob(f"{h}-*.md"))}
+    for raw in hypotheses.values():
+        if kind(raw) == "stocks":
+            spec, variants = make_specs(raw)
+            used |= {v.signal for v in [spec, *variants]} | ({raw["coverage"]} if raw.get("coverage") else set())
+    return used
+
+
 def run(db, protocol: Protocol, out: Path, data_cfg: dict, hypotheses: dict[str, dict], repo: Path = REPO,
-        workers: int | None = None) -> pd.DataFrame:
-    out, sealed = Path(out), not db.seal.is_open
-    for raw in hypotheses.values():               # a typo must stop the job here, not after the long part
-        make_specs(raw)
+        workers: int | None = None) -> Batch:
+    out = Path(out)
+    if db.seal.is_open:
+        raise ValueError("this part must not see the holdout")
+    for raw in hypotheses.values():
+        validate(raw)
     prep = calibrate.run(db, protocol, out / "calibration", out / "published", data_cfg)
     print(prep.checks.to_string(index=False) if len(prep.checks) else "no published returns", flush=True)
-    edges = out / "edges"
+    edges, tmp = out / "edges", out / "_tmp"
     edges.mkdir(parents=True, exist_ok=True)
     blocked = {h: gate(prep.checks, raw.get("needs") or []) for h, raw in hypotheses.items()}
     go = [h for h in hypotheses if not blocked[h]]
-    status = [{"id": h, "edge": hypotheses[h]["edge"], "status": "to run" if not b else "not run: " + ", ".join(b) + " missed"}
-              for h, b in blocked.items()]
-    results, card = [], pd.DataFrame()
+    status = {h: "to run" if not b else "not run: " + ", ".join(b) + " missed" for h, b in blocked.items()}
+    n_trials = len(registry.read(repo)) + sum(trials(hypotheses[h]) for h in go)
+    results, card, recheck, series, errors, rows = [], pd.DataFrame(), pd.DataFrame(), {}, {}, []
     if go:
-        tmp = out / "_tmp"
         factors, swapped = alpha_factors(prep)
-        panel = add_beta_hedge(prep.panel, prep.published["RF"])
-        panel = panel[panel["ret_month"] >= protocol.date("start") - pd.offsets.MonthEnd(2)]
-        used = {c for h in go for v in [make_specs(hypotheses[h])[0], *make_specs(hypotheses[h])[1]] for c in [v.signal]}
-        panel = panel[sorted({*KEEP, *CONTROLS, *used})].reset_index(drop=True)
-        panel.to_parquet(tmp / "panel.parquet")
-        factors.to_parquet(tmp / "factors.parquet")
         factors.rename_axis("month").to_csv(edges / "alpha_factors.csv")
-        n_trials = len(registry.read(repo)) + sum(1 + len(hypotheses[h].get("variants") or []) for h in go)
-        failed = {}                               # one broken edge must not cost the others
-        for h in go:
+        meta = provenance(protocol, data_cfg, data_snapshot=db.snapshot, trials=n_trials, published_factors_used=swapped)
+        rf = prep.published["RF"]
+        days = {}
+        if any(kind(hypotheses[h]) == "timing" for h in go):
             try:
-                daily, window = daily_results(db, panel, make_specs(hypotheses[h])[0])
+                days = index_data(db, prep.panel, protocol, rf)
             except Exception:
-                failed[h] = traceback.format_exc()
-                continue
-            window.to_parquet(tmp / f"{h}_window.parquet")
-            if daily is not None:
-                daily.rename("ls").to_frame().to_parquet(tmp / f"{h}_daily.parquet")
-            else:
-                (tmp / f"{h}_daily.parquet").unlink(missing_ok=True)
-        snapshot = db.snapshot
-        db.close()                                # frees its memory before the workers start
-        del panel, prep.panel, prep.statements
-        workers = workers or min(len(go), max(1, int(os.environ.get("SLURM_CPUS_PER_TASK") or os.cpu_count() or 1) // 4))
-        print(f"testing {len(go)} edges ({n_trials} trials) with {workers} workers", flush=True)
-        with ProcessPoolExecutor(workers, mp_context=get_context("spawn")) as pool:
-            jobs = {}
-            for h in (h for h in go if h not in failed):
-                meta = provenance(protocol, data_cfg, data_snapshot=snapshot, hypothesis=h, spec=hypotheses[h],
-                                  trials=n_trials, published_factors_used=swapped)
-                jobs[pool.submit(_one, h, hypotheses[h], str(tmp), protocol, n_trials, str(edges), meta)] = h
-            for job in as_completed(jobs):
-                h = jobs[job]
-                row = next(s for s in status if s["id"] == h)
-                try:
-                    results.append(job.result())
-                    row["status"] = "done"
-                except Exception:
-                    failed[h] = traceback.format_exc()
-                    row["status"] = "ERROR"
-                print(h, row["status"], flush=True)
-        for h, why in failed.items():
-            next(s for s in status if s["id"] == h)["status"] = "ERROR"
+                errors |= {h: traceback.format_exc() for h in go if kind(hypotheses[h]) == "timing"}
+        panel = prepare(prep, protocol, signals_used(hypotheses, repo))
+        del prep.panel, prep.statements
+        recheck = recheck_first_batch(panel, repo, protocol)
+        recheck.to_csv(edges / "first_batch_again.csv", index=False)
+        jobs = {h: {} for h in go if kind(hypotheses[h]) == "stocks" and not is_later(hypotheses[h])}
+        results, failed = run_edges(db, panel, factors, jobs, hypotheses, protocol, tmp, edges, meta, n_trials, workers)
+        errors |= failed
+        for h in (h for h in go if h not in jobs and h not in errors):
+            raw = hypotheses[h]
+            m = {**meta, "hypothesis": h, "spec": raw}
+            try:
+                if kind(raw) == "timing":
+                    B = timing.run_timing(pick_indexes(raw, days), raw["strategy"], raw["index"], protocol, n_trials=n_trials,
+                                          prior_exposure=raw.get("prior_exposure"), published_sample=raw.get("published_sample"))
+                    write_battery(B, edges / h, m, f"{h} {raw['edge']}")
+                    results.append(summary(h, raw, B))
+                elif kind(raw) == "mix":
+                    B, series[h] = background_mix(panel, raw, repo, protocol, factors, n_trials)
+                    write_battery(B, edges / h, m, f"{h} {raw['edge']} (background, not evidence)")
+                else:
+                    x = run_sort(panel[panel["ret_month"] >= protocol.date("start")], make_specs(raw)[0]).ls
+                    series[h] = x
+                    x.rename("ls").rename_axis("month").to_csv(edges / f"{h}_background.csv")
+                status[h] = "done" if not is_later(raw) else "background only, judged on 2017 onwards"
+            except Exception:
+                errors[h] = traceback.format_exc()
+            print(h, "ERROR" if h in errors else "done", flush=True)
+        for r in results:
+            status[r["hyp"]] = "done"
+            f = edges / r["hyp"] / "series_monthly.csv"
+            if f.exists():
+                series[r["hyp"]] = pd.read_csv(f, index_col="month", parse_dates=True)["ls"].dropna()
+        for h, why in errors.items():
+            status[h] = "ERROR"
             (edges / f"{h}_error.txt").write_text(why)
-    sample = "1990-2016" if sealed else "with holdout"
     if results:
-        card = scorecard(results, edges)
+        card = scorecard(results)
         card.to_csv(edges / "scorecard.csv", index=False)
-        rows = []
-        for r in sorted(results, key=lambda r: r["hyp"]):
-            raw = hypotheses[r["hyp"]]
-            labels = ["primary"] + [v["label"] for v in raw.get("variants") or []]
-            rows += [{"id": r["hyp"], "edge": raw["edge"], "variant": n, "sample": sample, "date": date.today(),
-                      "commit": provenance(protocol)["commit"], "t": f"{t:.2f}", "notes": ""} for n, t in zip(labels, r["t_all"])]
-        registry.add(rows, repo)
+        ls = pd.DataFrame({r["hyp"]: series[r["hyp"]] for r in results if r["hyp"] in series}).sort_index(axis=1)
+        ls.rename_axis("month").to_csv(edges / "all_long_short.csv")
+        ls.corr().rename_axis("id").to_csv(edges / "correlations.csv")
+        rows = registry_rows(results, hypotheses, "1990-2016", protocol)
         pd.DataFrame(rows).to_csv(edges / "registry_rows.csv", index=False)
-    text = ["# Edges", "", "Returns 1990 to 2016. 2017 onwards is sealed." if sealed else "Holdout opened: returns from 1990 to the latest month.", "", md_table(pd.DataFrame(status)), ""]
+    table = pd.DataFrame([{"id": h, "edge": hypotheses[h]["edge"], "status": s} for h, s in status.items()])
+    text = ["# Edges", "", "Returns 1990 to 2016. Nothing here has seen 2017 or later.", "", md_table(table), ""]
     if len(card):
         text += [md_table(card), ""]
     (edges / "SCORECARD.md").write_text("\n".join(text))
-    return card
+    return Batch(card, prep.checks, recheck, table, series, n_trials, rows)
+
+
+def background_mix(panel, raw, repo, protocol, factors, n_trials) -> tuple[Battery, pd.Series]:
+    members, fam = members_of(raw, repo), raw["families"]
+    p = panel[panel["ret_month"] >= protocol.date("start")]
+    gross, cost = mix.member_returns(p, members)
+    s = mix.combine(gross, cost, fam, protocol["mix"]["risk_months"])
+    B = mix.run_mix(s, mix.harsher_mixes(p, members, fam, protocol), protocol, factors=factors, n_trials=n_trials, confirm=None)
+    lags = protocol["tests"]["nw_lags"]
+    net = (gross - cost).loc[s.index]
+    B.tables["members"] = pd.DataFrame([{"member": h, "family": f, "net_pct": 100 * net[h].mean(), "t": stats.mean_test(net[h], lags)["t"],
+                                         "sharpe": stats.mean_test(net[h], lags)["sharpe"]} for f, g in fam.items() for h in g])
+    B.tables["member_correlations"] = net.corr().rename_axis("id").reset_index()
+    return B, s["net"]
 
 
 def pack(out: Path, name: str, folders: list[str]) -> Path:
@@ -194,7 +387,7 @@ def pack(out: Path, name: str, folders: list[str]) -> Path:
 
 def fresh(out: Path) -> None:
     """Move results of an earlier job aside, so a pack never mixes two runs."""
-    old = [d for d in ("calibration", "edges") if (Path(out) / d).exists()]
+    old = [d for d in ("calibration", "edges", "final") if (Path(out) / d).exists()]
     if old:
         k = 1
         while (Path(out) / f"previous_{k}").exists():

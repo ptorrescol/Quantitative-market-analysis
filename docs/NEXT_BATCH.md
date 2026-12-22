@@ -1,8 +1,7 @@
-# The next batch: what we plan to test
+# The second batch: 20 ideas
 
-> **Planned, not registered and not tested.** Nothing on this page is a result. Each idea gets
-> its own file in [`hypotheses/`](../hypotheses/README.md) with exact rules before it runs, and
-> details can still change until then.
+> **Registered, not tested yet.** Nothing on this page is a result. Each idea has its own file with
+> the exact rules, committed before the run. Click an idea to read it. Ideas 1 to 20 are H017 to H036.
 
 Last updated: 22 December 2026.
 
@@ -13,30 +12,30 @@ The group decides [how an idea is judged](#how-each-group-is-judged).
 | # | Idea | What we expect | Group |
 |---|---|---|---|
 | | **Follow-ups from the first batch** | | |
-| 1 | Net share issuance, every stock counted equally | companies buying back shares beat those issuing them | A |
-| 2 | Post-earnings drift, every stock counted equally | prices keep moving in the direction of an earnings surprise | A |
-| 3 | One edge made of all 16 | the mix is steadier than its parts | A |
+| 1 | [Net share issuance, every stock counted equally](../hypotheses/H017-net-share-issuance-equal-weight.md) | companies buying back shares beat those issuing them | A |
+| 2 | [Post-earnings drift, every stock counted equally](../hypotheses/H018-earnings-drift-equal-weight.md) | prices keep moving in the direction of an earnings surprise | A |
+| 3 | [One edge made of all 16](../hypotheses/H019-combined-edge.md) | the mix is steadier than its parts | A |
 | | **The Nasdaq** | | |
-| 4 | Monday's open to Friday's close | skipping weekends beats holding all the time | C |
-| 5 | Monday's open to Monday's close | Mondays beat the other days | C |
-| 6 | Close to next open | the gains come at night, not during the day | B |
+| 4 | [Monday's open to Friday's close](../hypotheses/H020-nasdaq-week-without-weekend.md) | skipping weekends beats holding all the time | C |
+| 5 | [Monday's open to Monday's close](../hypotheses/H021-nasdaq-monday.md) | Mondays beat the other days | C |
+| 6 | [Close to next open](../hypotheses/H022-nasdaq-night.md) | the gains come at night, not during the day | B |
 | | **Company accounts** | | |
-| 7 | Net operating assets | companies whose balance sheet has swollen do worse | B |
-| 8 | Cash profitability | companies earning more in cash do better | B |
-| 9 | Research spending | high research spending for the company's price pays off | B |
-| 10 | Improving companies (F-score) | cheap companies with improving accounts beat cheap ones getting worse | B |
-| 11 | Risk of failure | companies close to failing do worse, not better | B |
+| 7 | [Net operating assets](../hypotheses/H023-net-operating-assets.md) | companies whose balance sheet has swollen do worse | B |
+| 8 | [Cash profitability](../hypotheses/H024-cash-profitability.md) | companies earning more in cash do better | B |
+| 9 | [Research spending](../hypotheses/H025-research-spending.md) | high research spending for the company's price pays off | B |
+| 10 | [Improving companies (F-score)](../hypotheses/H026-improving-companies.md) | cheap companies with improving accounts beat cheap ones getting worse | B |
+| 11 | [Risk of failure](../hypotheses/H027-failure-risk.md) | companies close to failing do worse, not better | B |
 | | **Prices and trading** | | |
-| 12 | Hard-to-trade stocks | investors are paid for holding them | B |
-| 13 | Unusual trading volume | stocks with a sudden jump in volume do better next month | B |
-| 14 | Long-term reversal | the losers of the last few years beat the winners | B |
-| 15 | Industry leaders | small companies follow the big ones in their industry with a delay | B |
+| 12 | [Hard-to-trade stocks](../hypotheses/H028-illiquidity.md) | investors are paid for holding them | B |
+| 13 | [Unusual trading volume](../hypotheses/H029-unusual-volume.md) | stocks with a sudden jump in volume do better next month | B |
+| 14 | [Long-term reversal](../hypotheses/H030-long-term-reversal.md) | the losers of the last few years beat the winners | B |
+| 15 | [Industry leaders](../hypotheses/H031-industry-leaders.md) | small companies follow the big ones in their industry with a delay | B |
 | | **Events and dates** | | |
-| 16 | Dividend month | stocks do better in months when a dividend is due | B |
-| 17 | Stock splits | companies that split their shares keep doing well | B |
-| 18 | New listings | recently listed companies do worse | B |
-| 19 | Turn of the month | the last day and first three days of a month earn most of the return | C |
-| 20 | S&P 500 changes | added stocks lag and removed stocks recover | C |
+| 16 | [Dividend month](../hypotheses/H032-dividend-month.md) | stocks do better in months when a dividend is due | B |
+| 17 | [Stock splits](../hypotheses/H033-stock-splits.md) | companies that split their shares keep doing well | B |
+| 18 | [New listings](../hypotheses/H034-new-listings.md) | recently listed companies do worse | B |
+| 19 | [Turn of the month](../hypotheses/H035-turn-of-the-month.md) | the last day and first three days of a month earn most of the return | C |
+| 20 | [S&P 500 changes](../hypotheses/H036-sp500-changes.md) | added stocks lag and removed stocks recover | C |
 
 Every idea can be tested with prices, volumes, dividends, index membership and quarterly
 accounts. Ideas that need analyst forecasts, options or intraday prices were left out because
@@ -53,19 +52,18 @@ unrelated, the chance that at least one still looked good would be:
 | t above 3, our bar | 3% |
 
 So the bar stays at t ≥ 3, and on top of it comes the correction for everything tested so far.
-With the 36 tests already run and 20 new ones, the best result needs a t of about 3.3 to
-survive the strictest version of that correction. It would have been about 3.2 after the first
-batch. Every secondary version adds one more test, so each idea gets one only where it is
-really needed.
+With the 36 tests already run and 23 new ones (20 ideas, and a second version of the three Nasdaq
+ideas), the best result needs a t of about 3.3 to survive the strictest version of that
+correction. It would have been about 3.2 after the first batch.
 
 ## How each group is judged
 
 **Group A: ideas that came from our own results.** They were chosen because of what we saw in
 [1990–2016](../results/README.md), so those years cannot confirm them. The fair test is 2017
-onwards, opened once. With three ideas in this group, each needs a t of about 2.1 on those
-years. The best verdict would be "Supported", a new level: it held up on new years, but they
-are too few to call it real. Today the protocol opens those years only for edges that first
-pass on 1990–2016, so this needs a dated rule change before anything is registered.
+onwards, opened once. With three ideas in this group, each needs a t of about 2.4 on those
+years. The best verdict is "Supported", a new level: it held up on new years, but they
+are too few to call it real. The [protocol](TESTING_PROTOCOL.md) was changed for this, with a
+date and a reason, before anything ran.
 
 **Group B: ideas new to this project.** We have not looked at how any of them did in our data.
 They follow the normal path: 1990–2009, then 2010–2016, and 2017 onwards only if they pass.
@@ -187,17 +185,19 @@ companies and sell the worst tenth, with larger companies counting more.
 | # | Test | Source | Main doubt |
 |---|---|---|---|
 | 16 | own stocks expected to pay a dividend this month, judging only from past payments, against other dividend payers | [Hartzmark and Solomon, 2013](https://ideas.repec.org/a/eee/jfinec/v109y2013i3p640-660.html) | trades a lot, so costs matter |
-| 17 | own companies for 12 months after a split, against companies of similar size | [Ikenberry, Rankine and Stice, 1996](https://ideas.repec.org/a/cup/jfinqa/v31y1996i03p357-375_00.html) | splits have become rare, so recent years have few cases |
+| 17 | own companies for 12 months after a split, against all other stocks | [Ikenberry, Rankine and Stice, 1996](https://ideas.repec.org/a/cup/jfinqa/v31y1996i03p357-375_00.html) | splits have become rare, so recent years have few cases |
 | 18 | companies listed in the last three years against all others | [Ritter, 1991](https://ideas.repec.org/a/bla/jfinan/v46y1991i1p3-27.html) | our data shows the first trading day, not whether it was a public offering |
 | 19 | the last trading day and the first three of each month against all other days | [McConnell and Xu, 2008](https://ideas.repec.org/a/taf/ufajxx/v64y2008i2p49-64.html) | very well known, and partly seen before |
 | 20 | from the day the index changes, removed stocks against added ones | [Greenwood and Sammon, 2025](https://ideas.repec.org/a/bla/jfinan/v80y2025i2p657-698.html), who find the jump on joining has almost gone | we have the date of the change, not of the announcement, so the first jump cannot be tested |
 
-## Before anything runs
-- [ ] Agree the final list
-- [ ] Confirm the reading of idea 4
-- [ ] Add the rule for ideas that come from earlier results to the protocol
-- [ ] Add the new measures, opening prices, the Nasdaq index and the combined edge to the engine,
-      and test them on simulated data
-- [ ] Commit one registration per idea
+## How it runs
+Everything runs in one job. It first tests 1990–2016 with the later years locked. Then it gives the
+final exam on 2017 onwards to the ideas that earned it and to group A, but only if the data checks
+in the [protocol](TESTING_PROTOCOL.md) pass. Each idea gets that exam once.
 
-All ideas run together in one job.
+- [x] List of 20 ideas
+- [x] Rule for ideas that come from earlier results
+- [x] New measures, opening prices, Nasdaq index and combined edge, tested on simulated markets
+- [x] One registration per idea
+- [ ] Run
+- [ ] Publish every result, good or bad

@@ -28,6 +28,34 @@ the bottom afterwards.
 "Not shown" is the level called *False* in the protocol: the main test was missed, which is
 not proof that the edge is zero. See the [full results](../results/README.md).
 
+## Second batch: registered, not tested yet
+
+| ID | Edge |
+|---|---|
+| H017 | [Net share issuance, every stock counted equally](H017-net-share-issuance-equal-weight.md) |
+| H018 | [Post-earnings drift, every stock counted equally](H018-earnings-drift-equal-weight.md) |
+| H019 | [One edge made of all 16](H019-combined-edge.md) |
+| H020 | [Nasdaq: Monday's open to Friday's close](H020-nasdaq-week-without-weekend.md) |
+| H021 | [Nasdaq: Monday's open to Monday's close](H021-nasdaq-monday.md) |
+| H022 | [Nasdaq: hold it only at night](H022-nasdaq-night.md) |
+| H023 | [Net operating assets](H023-net-operating-assets.md) |
+| H024 | [Cash profitability](H024-cash-profitability.md) |
+| H025 | [Research spending](H025-research-spending.md) |
+| H026 | [Improving companies (F-score)](H026-improving-companies.md) |
+| H027 | [Risk of failure](H027-failure-risk.md) |
+| H028 | [Hard-to-trade stocks](H028-illiquidity.md) |
+| H029 | [Unusual trading volume](H029-unusual-volume.md) |
+| H030 | [Long-term reversal](H030-long-term-reversal.md) |
+| H031 | [Industry leaders](H031-industry-leaders.md) |
+| H032 | [Dividend month](H032-dividend-month.md) |
+| H033 | [Stock splits](H033-stock-splits.md) |
+| H034 | [New listings](H034-new-listings.md) |
+| H035 | [Turn of the month](H035-turn-of-the-month.md) |
+| H036 | [S&P 500 changes](H036-sp500-changes.md) |
+
+What the 20 ideas are and how they are judged: [second batch](../docs/NEXT_BATCH.md).
+
+## Notes
 Each file also gives the sample and publication dates of the original paper. Those of H003,
 H006, H007 and H008 have been checked against the papers; the others still need checking. No
 verdict depends on them.

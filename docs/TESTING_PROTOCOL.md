@@ -337,6 +337,47 @@ number about it is produced. When a factor that an edge does not depend on
 misses, the alpha models use the published version of that factor. All variants of
 all edges in the batch count as trials for every edge in it.
 
+### 5.8 The final exam in the same job, and ideas taken from our own results
+**One job, two parts.** A batch first runs on 1990–2016 with the later years sealed. The same job then
+gives the final exam on 2017 onwards, but only after these steps, in this order and all written to disk:
+
+1. Who sits the exam is decided from 1990–2016 results alone: edges that passed every check so far, and
+   the ideas described below. Nobody can step in between, so the rule is fixed here.
+2. The market and size factors pass 5.1, and the recorded t-statistics of the first batch come out again
+   within 0.25 (except H001 and H014, whose engine rules were changed on 2026-12-22). Otherwise nothing opens.
+3. The later years are opened for data checks only. For each edge: the factors it needs match the published
+   ones on 2017 onwards (correlation of at least 0.90, slope between 0.80 and 1.20, wider than in 5.1 because
+   there are only nine years and the profitability factor already sits at 0.956); its 1990–2016 result is the
+   same as before (correlation of at least 0.999, gap of at most 0.01% a month); and it has at least 72 months
+   of complete data. The exam ends before the share of stocks with a signal falls below 75% of its 2015–2016
+   level. No result on the later years is computed in this step.
+4. An edge that fails a check stays sealed. For the others the opening is logged, and only then are their
+   tests run. Later years of edges that did not sit the exam are never computed for output.
+
+**Ideas taken from our own 1990–2016 results** (`judge: later` in the registration). Those years produced the
+idea, so they cannot confirm it. Such an idea is judged only on 2017 onwards, opened once. It is
+**Supported** if all of these hold there:
+
+| Check | Passes if |
+|---|---|
+| Primary test | one-sided p ≤ 0.05 divided by the number of such ideas in the batch (three ideas: t of about 2.4) |
+| Size | at least half the 1990–2016 average |
+| Shuffled signals | in the top 1% |
+| Known factors | alpha ≥ half the raw return and t ≥ 2 (not for a mix that contains those factors) |
+| Few lucky months | keeps half its average without its best 3% of months |
+| Harsher delisting returns | t ≥ 2 in every case |
+
+Every other check is run and shown, but does not decide, because nine years are too short for limits made
+for 27. "Real" would need still later data.
+
+**Index strategies** (weekends, Mondays, nights, turn of the month) have no stocks to rank. They become one number
+a month and go through 4.4, 4.5, 5.5a, the sample splits and costs. The placebo shuffles the calendar:
+which night is skipped, which day plays the part of Monday, which half of the day is the night, or where
+the four-day window falls. Checks about stocks, factors and delistings do not apply.
+
+**A mix of edges** uses risk measured only before each month. Its placebo turns families of edges upside
+down in every possible way.
+
 ## 6. The registry (counting every trial)
 
 `hypotheses/REGISTRY.md` lists every hypothesis and every variant ever run on
@@ -354,6 +395,9 @@ honest: the number of trials is known, not guessed.
 | **Subsumed** | Disappears once known factors are controlled for (Fama–MacBeth / alphas). |
 | **Fragile** | Depends on specific parameter choices, subperiods, weighting, a few days, a few stocks, or one industry (Section 5.5). |
 | **False** | Fails the primary test, or is indistinguishable from the placebo null. |
+| **Supported** | Only for ideas taken from our own results (5.8): held up on 2017 onwards. Weaker than "Real". |
+| **Not supported by new years** | Only for those ideas: did not hold up on 2017 onwards. |
+| **Not testable** | Fewer than 120 months in development, 60 in validation or 10 stocks on a side. No evidence either way. |
 
 ## 8. Software quality rules
 
@@ -375,3 +419,4 @@ honest: the number of trials is known, not guessed.
 - 2026-12-21 (after the first factor check, before any edge was tested): the return of a company in the published-factor rebuild now covers all its share classes, weighted by size, instead of only the largest one. Market and size missed the average-gap limit in that check, so no edge ran.
 - 2026-12-21 (after the first factor check, before any edge was tested): changed calibration limit (c) in 5.1. It was |t| ≤ 2 alone; a factor now misses it only if the gap is both significant and larger than 0.05% a month. **This change was made after seeing the check fail.** Under the old rule the market missed with a gap of −0.003% a month (t = −2.07, correlation 0.99998) and size with −0.025% (t = −2.40, correlation 0.998), while profitability passed with −0.090% (t = −1.67). The old rule gets stricter the closer the match, so it rejected the best matches for gaps too small to matter. The correlation and slope limits are unchanged. The source of the small remaining gaps has not been found. No edge result existed when this was decided. As an exception to the rule at the top of this document, it applies to H001–H016, which were registered but not yet tested.
 - 2026-12-22 (after the first batch; for hypotheses registered from now on, the 16 recorded verdicts stay): (1) Concentration check in 5.5b: dropping only the best 1% of firms failed all 16 edges. On simulated data with 4,000 stocks, a real value-weighted edge of 0.94% a month (t = 3.3) fell to −0.14%, so the check could not tell a real edge from a false one. It is replaced by the two checks in 5.5b, which leave that edge at 0.91% or more and still catch an edge made by three firms. (2) Ties: when so many stocks share the highest value that the top group would be empty, they now form the top group (34 of 324 months for the 52-week high). (3) The beta hedge uses 0.6 × measured beta + 0.4, because extreme measured betas are partly noise. Its effect on real data is not known yet. (4) The t-statistic after costs is reported for every sort.
+- 2026-12-22 (before any test of the second batch; for H017 onwards): (1) The final exam may run in the same job as the first part, under the fixed conditions of 5.8, so that the data is read once. (2) Ideas taken from our own 1990–2016 results are judged only on 2017 onwards, with the new level "Supported". Before, those years opened only for edges that had passed 1990–2016. (3) Tests for index strategies and for a mix of edges. (4) "Not testable" when there is too little data, instead of "False". No year from 2017 on has been opened for any edge so far.

@@ -71,6 +71,8 @@ class SortSpec:
     ret: str = "fwd_ret_skip"      # one trading day between signal and trade
     lag: int = 1                   # 1 = normal; 2 = one month staler; 0 = cheating (tests only)
     cut: float | None = None       # yes/no signals: two groups split at this value instead of quantiles
+    breakpoints: str = "nyse"      # nyse, or all when the signal exists only for small stocks
+    min_leg: int = 1               # a month counts only if both sides hold at least this many stocks
     label: str = field(default="", compare=False)
 
     @property
@@ -79,6 +81,12 @@ class SortSpec:
 
     def assign(self, code, x, is_nyse, n_bins: int | None = None) -> np.ndarray:
         """Portfolio number of every row, from NYSE quantiles or the fixed cut."""
+        if self.breakpoints == "all":
+            is_nyse = np.ones(len(np.asarray(x)), bool)
+        elif self.breakpoints != "nyse":
+            raise ValueError(f"unknown breakpoints {self.breakpoints}")
+        if not len(np.asarray(x)):
+            return np.empty(0, int)
         if self.cut is not None:
             return to_bins(code, x, np.full((int(np.max(code)) + 1, 1), self.cut))
         k = n_bins or self.n_bins
@@ -164,6 +172,8 @@ def run_sort(panel: pd.DataFrame, spec: SortSpec) -> SortResult:
     missing = float(legs.loc[legs["r"].isna(), "w"].sum() / max(legs["w"].sum(), 1e-12))
     traded, cost = _trading(legs, n)
     has = np.isfinite(rets).any(axis=1)     # the last formation month may have no return yet
+    if spec.min_leg > 1:
+        has &= (cnt[:, 0] >= spec.min_leg) & (cnt[:, -1] >= spec.min_leg)
     ls = (returns[top] - returns[bottom])[has]
     return SortResult(spec, returns[has], pd.DataFrame(cnt, idx, cols)[has], ls,
                       returns.loc[has, top], returns.loc[has, bottom],

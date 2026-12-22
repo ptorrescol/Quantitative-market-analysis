@@ -26,9 +26,16 @@ RECESSIONS = [("1990-08", "1991-03"), ("2001-04", "2001-11"), ("2008-01", "2009-
 MODELS = {"CAPM": ["MKT"], "Q4": ["MKT", "Q_ME", "Q_IA", "Q_ROE"], "FF3": ["MKT", "SMB", "HML"], "FF5+MOM": ["MKT", "SMB", "HML", "RMW", "CMA", "MOM"]}
 
 
+# What decides when an idea taken from 1990-2016 results is judged only on later years (protocol 5.8).
+CONFIRMING = ("holds on new years", "at least half the earlier average", "beats shuffled signals", "not explained by known factors",
+              "not a few lucky months", "survives harsher delisting returns")
+COSTS = "pays after costs"
+
+
 @dataclass
 class Battery:
-    spec: SortSpec
+    spec: SortSpec | None
+    confirm: bool = False
     tables: dict[str, pd.DataFrame] = field(default_factory=dict)
     numbers: dict = field(default_factory=dict)
     checks: list[dict] = field(default_factory=list)
@@ -36,8 +43,10 @@ class Battery:
     series: dict[str, pd.DataFrame] = field(default_factory=dict)
 
     def check(self, section: str, name: str, passed, detail: str) -> None:
-        self.checks.append({"section": section, "check": name,
-                            "result": "not run" if passed is None else "pass" if passed else "FAIL", "detail": detail})
+        result = "not run" if passed is None else "pass" if passed else "FAIL"
+        if self.confirm and name not in CONFIRMING and not name.startswith(COSTS):
+            result, detail = "not judged", f"{detail} ({result})"
+        self.checks.append({"section": section, "check": name, "result": result, "detail": detail})
 
     def failed(self, *names: str) -> bool:
         return any(c["check"] in names and c["result"] == "FAIL" for c in self.checks)
@@ -76,7 +85,7 @@ def permutation_placebo(panel: pd.DataFrame, spec: SortSpec, reps: int, rng) -> 
     total, used = np.zeros(reps), np.zeros(reps)
     for m in range(len(months)):
         i = order[edges[m]:edges[m + 1]]
-        if not ((side[i] == 1).any() and (side[i] == -1).any()):
+        if min((side[i] == 1).sum(), (side[i] == -1).sum()) < spec.min_leg:
             continue
         s = rng.permuted(np.broadcast_to(side[i], (reps, len(i))).copy(), axis=1)
         up, dn = (s == 1).astype(np.float64), (s == -1).astype(np.float64)
@@ -116,10 +125,10 @@ def alpha_table(ls: pd.Series, factors: pd.DataFrame, lags: int, own_factor: str
     return pd.DataFrame(rows)
 
 
-def outliers(ls: pd.Series, daily: pd.Series | None, lags: int) -> pd.DataFrame:
+def outliers(ls: pd.Series, daily: pd.Series | None, lags: int, n: int = 10) -> pd.DataFrame:
     rows = [_row(ls, lags, case="all months"),
-            _row(ls.drop(ls.nlargest(10).index), lags, case="without 10 best months"),
-            _row(ls.drop(ls.nsmallest(10).index), lags, case="without 10 worst months")]
+            _row(ls.drop(ls.nlargest(n).index), lags, case=f"without {n} best months"),
+            _row(ls.drop(ls.nsmallest(n).index), lags, case=f"without {n} worst months")]
     if daily is not None and len(daily):
         for case, gone in (("without 10 best days", daily.nlargest(10).index),
                            ("without 10 worst days", daily.nsmallest(10).index)):
@@ -202,25 +211,76 @@ def announcement_split(db, holdings: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
-def daily_results(db, panel: pd.DataFrame, spec: SortSpec) -> tuple[pd.Series | None, pd.DataFrame]:
+def daily_results(db, panel: pd.DataFrame, spec: SortSpec, start: str = "1990-01-01") -> tuple[pd.Series | None, pd.DataFrame]:
     """The two parts that need daily data. Hedged edges have no matching daily series."""
     h = run_sort(panel, spec).holdings
-    h = h[h["ret_month"] >= pd.Timestamp("1990-01-01")]
+    h = h[h["ret_month"] >= pd.Timestamp(start)]
     return None if spec.ret.endswith("_hedged") else daily_long_short(db, h), announcement_split(db, h)
+
+
+def few_months(ls: pd.Series, confirm: bool) -> int:
+    """How many best months to drop: 10, or the same share of the months (10 of 324) in a shorter final exam."""
+    return max(1, round(len(ls) * 10 / 324)) if confirm else 10
+
+
+def main_checks(B: Battery, ls: pd.Series, protocol: Protocol, prior_exposure: str | None, confirm: dict | None) -> tuple[dict, dict]:
+    """Section 2: the hurdles, the later samples and the final exam. Returns (full sample, holdout) statistics."""
+    T, splits = protocol["tests"], protocol.splits()
+    H, lags = T["hurdle_t"], T["nw_lags"]
+    full = stats.mean_test(ls, lags)
+    dev, val, hold = (stats.mean_test(_window(ls, splits[s]), lags) for s in ("development", "validation", "holdout"))
+    one_sided = hold["p"] / 2 if hold["t"] > 0 else 1 - hold["p"] / 2
+    B.numbers |= {"full": full, "development": dev, "validation": val, "holdout": hold if hold["n"] else None}
+    if confirm:
+        limit = T["confirm_p"] / confirm["tests"]
+        B.numbers |= {"earlier_mean": confirm["earlier_mean"], "p_one_sided": one_sided, "p_limit": limit}
+        B.check("5.8", "holds on new years", hold["t"] > 0 and one_sided <= limit,
+                f"{100 * hold['mean']:.2f}% a month, t = {hold['t']:.2f}, one-sided p = {one_sided:.4f}, needs {limit:.4f} or less")
+        B.check("5.8", "at least half the earlier average", hold["mean"] > 0 and hold["mean"] >= confirm["earlier_mean"] / 2,
+                f"{100 * hold['mean']:.2f}% vs {100 * confirm['earlier_mean']:.2f}% in 1990-2016")
+        return full, hold
+    B.check("2", "primary hurdle, development", dev["t"] >= H, f"t = {dev['t']:.2f}, needs {H}")
+    B.check("2", "primary hurdle, full sample", full["t"] >= H, f"t = {full['t']:.2f}, needs {H}")
+    B.check("2", "validation", val["mean"] >= dev["mean"] / 2 and val["mean"] > 0,
+            f"{100 * val['mean']:.2f}% a month vs {100 * dev['mean']:.2f}% in development")
+    if hold["n"] < 12:
+        B.check("2", "holdout", None, "sealed")
+        return full, hold
+    ok = hold["mean"] >= dev["mean"] / 2 and hold["mean"] > 0 and one_sided < 0.05
+    B.check("2", "holdout", ok, f"{100 * hold['mean']:.2f}% a month, one-sided p = {one_sided:.3f}")
+    if prior_exposure:
+        clean = stats.mean_test(ls[ls.index >= protocol.date("clean_from")], lags)
+        B.check("2", "new data after prior exposure", clean["mean"] >= dev["mean"] / 2 if clean["n"] >= 12 else None,
+                f"{clean['n']} months of unseen data; the edge was partly seen before testing")
+    return full, hold
+
+
+def enough_data(B: Battery, ls: pd.Series, protocol: Protocol, smallest_leg: float | None = None) -> None:
+    """Too few months or stocks is not evidence against an edge, so it gets its own answer."""
+    T, s = protocol["tests"], protocol.splits()
+    dev, val = (len(_window(ls, s[k])) for k in ("development", "validation"))
+    ok = dev >= T["min_months_development"] and val >= T["min_months_validation"]
+    text = f"{dev} months in development, {val} in validation"
+    if smallest_leg is not None:
+        ok = ok and smallest_leg >= T["min_stocks_per_side"]
+        text += f"; {smallest_leg:.0f} stocks on the smaller side in the median month"
+    B.check("2", "enough data", ok, text)
 
 
 def run_battery(panel: pd.DataFrame, spec: SortSpec, protocol: Protocol, *, factors: pd.DataFrame | None = None,
                 variants: list[SortSpec] = (), n_trials: int = 1, db=None, accepted: pd.DataFrame | None = None,
                 published_sample: tuple[str, str] | None = None, prior_exposure: str | None = None,
                 own_factor: str | None = None, timing_specific: bool = False, uses_accounts: bool = False,
-                daily: pd.Series | None = None, earnings_window: pd.DataFrame | None = None) -> Battery:
+                daily: pd.Series | None = None, earnings_window: pd.DataFrame | None = None,
+                confirm: dict | None = None) -> Battery:
     """Run everything. `panel` must hold the signal and (ideally) the control columns.
 
     own_factor: the known factor built on this same signal, left out of the alpha models.
     timing_specific: the signal is about one particular month, so a delay is expected to kill it.
     daily, earnings_window: results of `daily_results`, when the database is no longer open.
+    confirm: {"earlier_mean", "tests"} for an idea taken from 1990-2016 results: only 2017 onwards is used.
     """
-    T, H = protocol["tests"], protocol["tests"]["hurdle_t"]
+    T = protocol["tests"]
     lags, splits = T["nw_lags"], protocol.splits()
     if prior_exposure is not None and prior_exposure not in protocol["prior_exposure"]:
         raise ValueError(f"unknown prior exposure {prior_exposure}")
@@ -228,13 +288,18 @@ def run_battery(panel: pd.DataFrame, spec: SortSpec, protocol: Protocol, *, fact
         raise KeyError(spec.signal)
     rng = np.random.default_rng(T["seed"])
     # History before the sample is only for building signals. It ends here.
-    panel = panel[panel["ret_month"] >= splits["full"][0]].reset_index(drop=True)
-    B = Battery(spec)
+    panel = panel[panel["ret_month"] >= splits["holdout" if confirm else "full"][0]].reset_index(drop=True)
+    B = Battery(spec, confirm=bool(confirm))
     res = run_sort(panel, spec)
     ls = res.ls
-    full = stats.mean_test(ls, lags)
+    if not confirm:
+        enough_data(B, ls, protocol, float(res.counts[[1, spec.bins]].min(axis=1).median()) if len(ls) else 0)
+    if len(ls) < 24:
+        B.verdict = "Not testable: too little data"
+        return B
+    full, hold = main_checks(B, ls, protocol, prior_exposure, confirm)
     boot = stats.bootstrap_summary(ls, T["bootstrap"], T["bootstrap_block"], rng)
-    B.numbers |= {"full": full, **boot, "missing_return_share": res.missing_ret,
+    B.numbers |= {**boot, "missing_return_share": res.missing_ret,
                   "one_way_turnover_per_month": float(res.turnover.iloc[1:].mean() / 4)}
 
     # 4.1 sorts: every universe and weighting, every split
@@ -252,21 +317,6 @@ def run_battery(panel: pd.DataFrame, spec: SortSpec, protocol: Protocol, *, fact
     B.tables["sorts"] = pd.DataFrame(rows)
     B.tables["portfolios"] = pd.DataFrame([_row(res.returns[b], lags, portfolio=b) for b in res.returns])
     B.numbers["monotonic_p"] = stats.monotonic_test(res.returns, spec.direction, T["bootstrap"], T["bootstrap_block"], rng)
-    dev, val, hold = (stats.mean_test(_window(ls, splits[s]), lags) for s in ("development", "validation", "holdout"))
-    B.check("2", "primary hurdle, development", dev["t"] >= H, f"t = {dev['t']:.2f}, needs {H}")
-    B.check("2", "primary hurdle, full sample", full["t"] >= H, f"t = {full['t']:.2f}, needs {H}")
-    B.check("2", "validation", val["mean"] >= dev["mean"] / 2 and val["mean"] > 0,
-            f"{100 * val['mean']:.2f}% a month vs {100 * dev['mean']:.2f}% in development")
-    if hold["n"] >= 12:
-        one_sided = hold["p"] / 2 if hold["t"] > 0 else 1 - hold["p"] / 2
-        ok = hold["mean"] >= dev["mean"] / 2 and hold["mean"] > 0 and one_sided < 0.05
-        B.check("2", "holdout", ok, f"{100 * hold['mean']:.2f}% a month, one-sided p = {one_sided:.3f}")
-        if prior_exposure:
-            clean = stats.mean_test(ls[ls.index >= protocol.date("clean_from")], lags)
-            B.check("2", "new data after prior exposure", clean["mean"] >= dev["mean"] / 2 if clean["n"] >= 12 else None,
-                    f"{clean['n']} months of unseen data; the edge was partly seen before testing")
-    else:
-        B.check("2", "holdout", None, "sealed")
 
     # 4.2 to 4.4
     if factors is not None:
@@ -333,7 +383,7 @@ def run_battery(panel: pd.DataFrame, spec: SortSpec, protocol: Protocol, *, fact
     # 5.5 try to break it
     if db is not None:
         daily, earnings_window = daily_results(db, panel, spec)
-    B.tables["outliers"] = o = outliers(ls, daily, lags)
+    B.tables["outliers"] = o = outliers(ls, daily, lags, few_months(ls, bool(confirm)))
     if daily is not None and len(daily):
         top = daily.nlargest(max(1, len(daily) // 100)).sum()
         B.numbers["share_of_profit_from_best_1pct_days"] = float(top / daily.sum())
@@ -341,7 +391,7 @@ def run_battery(panel: pd.DataFrame, spec: SortSpec, protocol: Protocol, *, fact
     if earnings_window is not None:
         B.tables["earnings_window"] = earnings_window
     B.check("5.5a", "not a few lucky months", o["mean_pct"][1] >= o["mean_pct"][0] / 2,
-            f"{o['mean_pct'][1]:.2f}% without the 10 best months vs {o['mean_pct'][0]:.2f}%")
+            f"{o['mean_pct'][1]:.2f}% without the {few_months(ls, bool(confirm))} best months vs {o['mean_pct'][0]:.2f}%")
     years = pd.DataFrame([_row(ls[ls.index.year != y], lags, without=y) for y in sorted(set(ls.index.year))])
     B.tables["leave_one_year_out"] = years
     worst = years.loc[years["t"].idxmin()]
@@ -388,6 +438,17 @@ def run_battery(panel: pd.DataFrame, spec: SortSpec, protocol: Protocol, *, fact
 def suggest_verdict(B: Battery, holdout_open: bool, prior_exposure: str | None) -> str:
     """Mechanical reading of Section 7. The multiple-testing adjustment across all edges comes on top."""
     results = {c["check"]: c["result"] for c in B.checks}
+    unpaid = any(r == "FAIL" for c, r in results.items() if c.startswith(COSTS))
+    if B.confirm:
+        if B.failed("holds on new years", "at least half the earlier average", "beats shuffled signals"):
+            return "Not supported by new years"
+        if B.failed("not explained by known factors"):
+            return "Subsumed"
+        if B.failed("not a few lucky months", "survives harsher delisting returns"):
+            return "Fragile"
+        return "Supported, not tradable" if unpaid else "Supported"
+    if B.failed("enough data"):
+        return "Not testable: too little data"
     if B.failed("primary hurdle, development", "beats shuffled signals"):
         return "False"
     if B.failed("not explained by known factors", "Fama-MacBeth with controls"):
@@ -402,7 +463,7 @@ def suggest_verdict(B: Battery, holdout_open: bool, prior_exposure: str | None) 
         return "Open: passed so far, holdout still sealed"
     if prior_exposure and results.get("new data after prior exposure") != "pass":
         return "Open: holdout years were partly seen before, needs new data"
-    return "Real, not tradable" if B.failed("pays after costs in investable stocks") else "Real and tradable"
+    return "Real, not tradable" if unpaid else "Real and tradable"
 
 
 def write_battery(B: Battery, out: Path, meta: dict, title: str) -> None:

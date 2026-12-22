@@ -57,10 +57,10 @@ def build_daily(db: Database, protocol: Protocol) -> pd.DataFrame:
         CREATE OR REPLACE TABLE daily AS
         WITH u AS (
             SELECT c.permno, c.date, coalesce(c.ret, f.fill) AS ret, c.retx, c.cap, c.prc, c.close, c.high, c.low, c.vol,
-                   c.bid, c.ask, c.ret IS NULL AND f.handling LIKE '%assumed' AS assumed
+                   c.bid, c.ask, c.open, c.divamt, c.ret IS NULL AND f.handling LIKE '%assumed' AS assumed
             FROM crsp_daily c LEFT JOIN delist_fix f ON f.permno = c.permno AND f.pay_date = c.date AND f.fill IS NOT NULL
             UNION ALL
-            SELECT permno, pay_date, fill, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, handling LIKE '%assumed'
+            SELECT permno, pay_date, fill, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, handling LIKE '%assumed'
             FROM delist_fix WHERE fill IS NOT NULL AND NOT has_row)
         SELECT u.*, k.month, k.hold_month, k.month_end FROM u JOIN calendar k USING (date)""")
     return db.df("""SELECT handling, action, reason, count(*) AS n, avg(delret) AS mean_delret
@@ -126,6 +126,8 @@ def build_panel(db: Database, protocol: Protocol) -> tuple[pd.DataFrame, pd.Data
         ORDER BY j.month, j.permno""")
     db.seal.check(panel["month"])
     panel = panel.merge(price_statistics(db, panel), on=["permno", "month"], how="left")
+    panel = panel.merge(trading_statistics(db, panel), on=["permno", "month"], how="left")
+    panel = events(db, panel)
     return finish_panel(panel, protocol), delist
 
 
@@ -158,6 +160,67 @@ def price_statistics(db: Database, panel: pd.DataFrame) -> pd.DataFrame:
         FROM m FULL JOIN e ON m.permno = e.permno AND m.month = e.month""")
     db.con.unregister("_p")
     return out
+
+
+def trading_statistics(db: Database, panel: pd.DataFrame) -> pd.DataFrame:
+    """Monthly building blocks that need daily volumes and dividends.
+
+    Dealers' trades were counted twice in Nasdaq volume, so it is divided by 2 until January 2001, by 1.8
+    for the rest of 2001 and by 1.6 in 2002 and 2003 (Gao and Ritter 2010)."""
+    db.con.register("_p", panel[["permno", "month", "exch"]])
+    out = db.df("""
+        WITH d AS (
+            SELECT d.permno, d.date, d.month, d.month_end, d.ret, d.divamt, p.exch,
+                   d.vol * abs(d.prc) / CASE WHEN p.exch <> 'Q' OR d.date >= DATE '2004-01-01' THEN 1
+                       WHEN d.date < DATE '2001-02-01' THEN 2 WHEN d.date < DATE '2002-01-01' THEN 1.8 ELSE 1.6 END AS dollars,
+                   CASE WHEN d.cap > 0 AND d.vol >= 0 THEN d.vol * abs(d.prc) / (d.cap * 1000) END AS turn
+            FROM daily d LEFT JOIN _p p ON p.permno = d.permno AND CAST(p.month AS DATE) = d.month
+            WHERE d.permno IN (SELECT permno FROM _p)),
+        v AS (                  -- the last five days against the 45 before them
+            SELECT permno, month, date, month_end,
+                   avg(turn) OVER (PARTITION BY permno ORDER BY date ROWS BETWEEN 4 PRECEDING AND CURRENT ROW) AS new,
+                   avg(turn) OVER w AS old, count(turn) OVER w AS n
+            FROM d WINDOW w AS (PARTITION BY permno ORDER BY date ROWS BETWEEN 49 PRECEDING AND 5 PRECEDING)),
+        s AS (SELECT permno, month, new / old AS volume_jump FROM v WHERE date = month_end AND n >= 40 AND old > 0),
+        m AS (
+            SELECT permno, month, sum(abs(ret) / dollars) FILTER (WHERE dollars > 0) AS illiq_sum,
+                   count(ret) FILTER (WHERE dollars > 0) AS illiq_days, sum(ret ^ 2) AS ret2, count(ret) AS ret_days,
+                   max(CASE WHEN divamt > 0 THEN 1 ELSE 0 END) AS paid
+            FROM d GROUP BY 1, 2)
+        SELECT m.permno, CAST(m.month AS TIMESTAMP) AS month, illiq_sum, CAST(illiq_days AS DOUBLE) AS illiq_days, ret2,
+               CAST(ret_days AS DOUBLE) AS ret_days, CAST(paid AS DOUBLE) AS paid, volume_jump
+        FROM m LEFT JOIN s USING (permno, month)""")
+    db.con.unregister("_p")
+    return out
+
+
+def events(db: Database, panel: pd.DataFrame) -> pd.DataFrame:
+    """Months since the first trading day, since the last split, and since joining or leaving the S&P 500."""
+    p = panel.copy()
+    month = pd.PeriodIndex(p["month"], freq="M")
+    number = pd.Series(month.year * 12 + month.month, index=p.index)
+
+    def since(sql: str) -> pd.Series:
+        """Months from the latest event up to the end of the month, missing if there was none."""
+        e = db.df(sql).dropna()
+        e["date"] = e["date"].astype("datetime64[us]")
+        left = pd.DataFrame({"permno": p["permno"], "month": p["month"].astype("datetime64[us]"), "_row": range(len(p))})
+        out = pd.merge_asof(left.sort_values("month"), e.sort_values("date"), left_on="month", right_on="date",
+                            by="permno").sort_values("_row")
+        d = pd.DatetimeIndex(out["date"])
+        return pd.Series(number.to_numpy() - (d.year * 12 + d.month).to_numpy(), index=p.index)
+
+    p["age"] = since("SELECT permno, min(date) AS date FROM crsp_daily WHERE ret IS NOT NULL OR prc IS NOT NULL GROUP BY 1")
+    have = {r[0] for r in db.execute("SELECT view_name FROM duckdb_views() WHERE NOT internal").fetchall()}
+    if "distributions" in have:                 # at least five shares for every four, so no small stock dividends
+        p["since_split"] = since("SELECT DISTINCT permno, date FROM distributions WHERE facshr >= 0.25 AND date IS NOT NULL")
+    if "sp500" in have:
+        # A stay cut in two rows of the file, with days in between, is not a change of the index.
+        p["since_added"] = since("""SELECT DISTINCT permno, start AS date FROM sp500 s WHERE start IS NOT NULL AND NOT EXISTS (
+            FROM sp500_ended e WHERE e.permno = s.permno AND date_diff('day', e."end", s.start) BETWEEN 0 AND 7)""")
+        p["since_removed"] = since("""SELECT DISTINCT permno, "end" AS date FROM sp500_ended e WHERE NOT EXISTS (
+            FROM sp500 s WHERE s.permno = e.permno AND date_diff('day', e."end", s.start) BETWEEN 0 AND 7)""")
+    return p
 
 
 def finish_panel(panel: pd.DataFrame, protocol: Protocol) -> pd.DataFrame:

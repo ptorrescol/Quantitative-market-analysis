@@ -6,7 +6,7 @@ sources:
   crsp_daily:
     path: processed/daily_prices/year=*.parquet
     columns: {permno: permno, date: dlycaldt, prc: dlyprc, close: dlyclose, high: dlyhigh, low: dlylow,
-              ret: dlyret, retx: dlyretx, cap: dlycap, vol: dlyvol, bid: dlybid, ask: dlyask}
+              ret: dlyret, retx: dlyretx, cap: dlycap, vol: dlyvol, bid: dlybid, ask: dlyask, open: dlyopen, divamt: dlyorddivamt}
   security:
     path: processed/security.parquet
     columns: {permno: permno, permco: permco}
@@ -14,7 +14,7 @@ sources:
     path: processed/security_history.parquet
     columns: {permno: permno, start: secinfostartdt, end: secinfoenddt, sharetype: sharetype,
               securitytype: securitytype, securitysubtype: securitysubtype, usincflg: usincflg,
-              issuertype: issuertype, exch: primaryexch, siccd: siccd}
+              issuertype: issuertype, exch: primaryexch, siccd: siccd, ticker: ticker}
   delistings:
     path: raw/crsp_stkdelists.parquet
     columns: {permno: permno, date: delistingdt, retdate: deldlydt, action: delactiontype,
@@ -24,7 +24,16 @@ sources:
     columns: {gvkey: gvkey, permno: permno, datadate: datadate, rdq: rdq, fqtr: fqtr,
               atq: atq, ltq: ltq, ceqq: ceqq, seqq: seqq, pstkq: pstkq, txditcq: txditcq, mibq: mibq,
               saleq: saleq, cogsq: cogsq, xsgaq: xsgaq, xintq: xintq, ibq: ibq, niq: niq,
-              dpq: dpq, oancfq: oancfq_derived}
+              dpq: dpq, oancfq: oancfq_derived, cheq: cheq, actq: actq, lctq: lctq, rectq: rectq,
+              invtq: invtq, apq: apq, dlttq: dlttq, dlcq: dlcq, xrdq: xrdq}
+  distributions:                   # splits; only the edges that use it stop if it cannot be read
+    optional: true
+    path: processed/distributions.parquet
+    columns: {permno: permno, date: disexdt, facshr: disfacshr}
+  sp500:
+    optional: true
+    path: processed/sp500_membership.parquet
+    columns: {permno: permno, start: start_date, end: end_date}
 
 common_stock:
   sharetype: [NS]

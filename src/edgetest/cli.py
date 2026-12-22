@@ -1,66 +1,62 @@
 """Command line.
 
     python -m edgetest calibrate --out DIR            factor check only
-    python -m edgetest batch --out DIR                factor check, then every registered edge
-    python -m edgetest batch H003 H010 --out DIR      the same for some edges
-    python -m edgetest holdout H003 H010 --out DIR    final exam: opens 2017+ once for each edge
+    python -m edgetest batch H017 H020 --out DIR      factor check, then these edges on 1990-2016
+    python -m edgetest full H017 H020 --out DIR       the same, then the final exam on 2017 onwards for
+                                                      the edges that earned it (once per edge, protocol 5.8)
 """
 from __future__ import annotations
 
 import argparse
-import re
 import time
+import traceback
 from pathlib import Path
 
-import yaml
-
-from . import batch, calibrate
+from . import batch, calibrate, final, registry
+from .batch import read_spec
 from .config import REPO, load_data_config, load_protocol
 from .db import Database
-from .seal import closed, find_registration, unseal
-
-
-def read_spec(path: Path) -> dict:
-    """The machine-readable block of a registration (```yaml ... ```)."""
-    m = re.search(r"```yaml\n(.*?)```", path.read_text(encoding="utf-8"), re.S)
-    if not m:
-        raise SystemExit(f"{path.name} has no ```yaml block with the test specification")
-    return yaml.safe_load(m[1])
+from .seal import closed, find_registration
 
 
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(prog="edgetest", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["calibrate", "batch", "holdout"])
-    ap.add_argument("hypotheses", nargs="*", help="registered ids; batch without ids runs all of them")
+    ap.add_argument("command", choices=["calibrate", "batch", "full"])
+    ap.add_argument("hypotheses", nargs="*", help="registered ids")
     ap.add_argument("--out", required=True, type=Path, help="private results folder")
     ap.add_argument("--data-root", help="overrides EDGETEST_DATA_ROOT")
     ap.add_argument("--workers", type=int)
     a = ap.parse_args(argv)
     t0 = time.time()
     protocol, data, out = load_protocol(), load_data_config(root=a.data_root), a.out.resolve()
-    ids = a.hypotheses or ([f.name[:4] for f in sorted((REPO / "hypotheses").glob("H[0-9][0-9][0-9]-*.md"))]
-                           if a.command == "batch" else [])
+    ids = list(dict.fromkeys(a.hypotheses))
     if a.command != "calibrate" and not ids:
-        raise SystemExit("no registered hypothesis to run")
+        raise SystemExit("name the registered hypotheses to run")
     specs = {h: read_spec(find_registration(h)) for h in ids}
-    seal = closed(protocol)
-    if a.command == "holdout":
-        for raw in specs.values():
-            batch.make_specs(raw)
-        for h in ids:
-            seal = unseal(protocol, h, out)
-        out = out / "holdout"
+    done = set(registry.read()["id"]) & set(ids)
+    if done:
+        raise SystemExit(f"already tested, a second run would not count as evidence: {', '.join(sorted(done))}")
+    for raw in specs.values():
+        batch.validate(raw)
     (out / "_tmp").mkdir(parents=True, exist_ok=True)
     batch.fresh(out)
-    db = Database(data, seal, protocol.date("history_start"), temp_dir=str(out / "_tmp"))
+    open_db = lambda seal: Database(data, seal, protocol.date("history_start"), temp_dir=str(out / "_tmp"))    # noqa: E731
+    db = open_db(closed(protocol))
     folders = ["calibration"]
     try:
         if a.command == "calibrate":
             print(calibrate.run(db, protocol, out / "calibration", out / "published", data).checks.to_string(index=False))
         else:
-            folders.append("edges")
-            card = batch.run(db, protocol, out, data, specs, workers=a.workers)
-            print(card.to_string(index=False) if len(card) else "no edge was tested", flush=True)
+            folders += ["edges", "final"]
+            b = batch.run(db, protocol, out, data, specs, workers=a.workers)
+            print(b.card.to_string(index=False) if len(b.card) else "no edge was tested", flush=True)
+            if a.command == "full":
+                try:
+                    print(final.run(open_db, protocol, out, data, specs, b, workers=a.workers).to_string(index=False), flush=True)
+                except Exception:                 # the first part is finished and must be kept
+                    (out / "final").mkdir(exist_ok=True)
+                    (out / "final" / "ERROR.txt").write_text(traceback.format_exc())
+                    print("FINAL EXAM STOPPED:\n" + traceback.format_exc(), flush=True)
     finally:                                      # whatever happens, keep what was produced
         target = batch.pack(out, f"{a.command}_pack.zip", [f for f in folders if (out / f).exists()])
         print(f"RESULT: {target}", flush=True)
