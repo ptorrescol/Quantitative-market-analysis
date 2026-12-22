@@ -4,7 +4,7 @@
 > frozen. Corrections go under "Amendments" with a date and a reason.
 
 **Registered:** 2026-12-22
-**Status:** registered, not tested yet.
+**Status:** tested on 2026-12-22. Verdict: Real and tradable. See the results at the end.
 
 ## 1. Hypothesis
 Companies whose balance sheet has swollen earn less.
@@ -69,3 +69,12 @@ Asset growth (H007) and accruals (H008) under another name; acquisitions.
 - (none)
 
 ## Results (filled in after testing)
+Run of 2026-12-22, commit 8f64f50, 1990-2016, then 2017-2025 opened once.
+
+- Primary test, 1990-2016: 0.73% a month, t = 4.02. 1990-2009: 0.84%, t = 3.72. 2010-2016: 0.42%, t = 1.74.
+- Final exam, 2017 to 2025, opened once: **0.99% a month, t = 4.23**, one-sided p = 0.001. After costs in stocks large enough to trade: 0.90%, t = 4.29.
+- All years: 0.79%, t = 5.32. Alpha (FF5 + momentum): 0.81%, t = 5.36. After costs in stocks large enough to trade: 0.68%, t = 4.68.
+- Verdict: **Real and tradable.** All registered checks passed. It also survives the strictest correction for 59 tests (57 run and two waiting).
+- Prediction 1 held: inside groups with similar asset growth it still earns 0.47% a month, t = 4.51.
+- Prediction 2 did not hold: the long side (0.47%) gives more than the short side (0.32%), so the reason written in 1b is only partly supported.
+- Weak points: (a) most of the profit comes from technology companies; without them it earns 0.46% over 1990-2025, t = 3.62. (b) With every stock counted equally, the 2017-2025 result is 0.54%, t = 1.60, and only 0.18% with five groups. (c) Costs leave out commissions, price impact and borrowing fees. (d) Accounts with a missing debt item count that item as zero; the effect was not tested.

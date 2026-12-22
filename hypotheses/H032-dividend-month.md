@@ -4,7 +4,7 @@
 > frozen. Corrections go under "Amendments" with a date and a reason.
 
 **Registered:** 2026-12-22
-**Status:** registered, not tested yet.
+**Status:** tested on 2026-12-22. Verdict: Decayed. See the results at the end.
 
 ## 1. Hypothesis
 Stocks earn more in months in which a dividend is due.
@@ -74,3 +74,9 @@ month is missed because of the one-day delay.
 - (none)
 
 ## Results (filled in after testing)
+Run of 2026-12-22, commit 8f64f50, 1990-2016, later years sealed.
+
+- Primary test: 0.29% a month, t = 4.88. 1990-2009: 0.38%, t = 5.64. 2010-2016: 0.04%, t = 0.49.
+- Alpha: 0.28%, t = 4.87. After costs: −0.28% a month, t = −2.79.
+- Verdict: **Decayed.** Cleared the main bar, then earned almost nothing in 2010-2016. It loses money after costs.
+- Checks failed: validation; pays after costs in investable stocks; not a few firms or one industry.

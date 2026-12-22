@@ -91,6 +91,7 @@ def run_all(world, name, ids, spoil=None):
     shutil.copytree(root / "published", out / "published")
     shutil.copytree(REPO / "hypotheses", repo / "hypotheses")
     (repo / "hypotheses" / "REGISTRY.md").write_text("# Registry\n")
+    (repo / "hypotheses" / "UNSEAL_LOG.md").write_text("# Nothing opened yet in this copy\n")
     registry.add(rows, repo)
     opened = []
 

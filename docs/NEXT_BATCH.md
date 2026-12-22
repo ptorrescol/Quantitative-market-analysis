@@ -1,7 +1,7 @@
 # The second batch: 20 ideas
 
-> **Registered, not tested yet.** Nothing on this page is a result. Each idea has its own file with
-> the exact rules, committed before the run. Click an idea to read it. Ideas 1 to 20 are H017 to H036.
+> **Tested on 22 December 2026: [see the results](../results/SECOND_BATCH.md).** This page is the plan as it
+> was written before the run. Each idea has its own file with the exact rules. Click an idea to read it. Ideas 1 to 20 are H017 to H036.
 
 Last updated: 22 December 2026.
 
@@ -199,5 +199,5 @@ in the [protocol](TESTING_PROTOCOL.md) pass. Each idea gets that exam once.
 - [x] Rule for ideas that come from earlier results
 - [x] New measures, opening prices, Nasdaq index and combined edge, tested on simulated markets
 - [x] One registration per idea
-- [ ] Run
-- [ ] Publish every result, good or bad
+- [x] Run
+- [x] Publish every result, good or bad

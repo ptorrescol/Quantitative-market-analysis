@@ -4,7 +4,7 @@
 > frozen. Corrections go under "Amendments" with a date and a reason.
 
 **Registered:** 2026-12-22
-**Status:** registered, not tested yet.
+**Status:** tested on 2026-12-22. Verdict: False (not shown). See the results at the end.
 
 ## 1. Hypothesis
 Stocks whose price moves more for each dollar traded earn more.
@@ -69,3 +69,9 @@ Size under another name; costs are highest in exactly these stocks.
 - (none)
 
 ## Results (filled in after testing)
+Run of 2026-12-22, commit 8f64f50, 1990-2016, later years sealed.
+
+- Primary test: 0.31% a month, t = 1.19. 1990-2009: 0.39%, t = 1.15. 2010-2016: 0.10%, t = 0.36.
+- Alpha: 0.18%, t = 2.07. After costs: 0.24% a month, t = 1.16.
+- Verdict: **False (not shown).**
+- Checks failed: primary hurdle, development; primary hurdle, full sample; validation; Fama-MacBeth with controls; deflated Sharpe ratio; bootstrap interval above zero; pays after costs in investable stocks; not a few lucky months; not one lucky year; not a few firms or one industry; survives harsher delisting returns.

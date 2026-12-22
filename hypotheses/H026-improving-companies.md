@@ -4,7 +4,7 @@
 > frozen. Corrections go under "Amendments" with a date and a reason.
 
 **Registered:** 2026-12-22
-**Status:** registered, not tested yet.
+**Status:** tested on 2026-12-22. Verdict: False (not shown). See the results at the end.
 
 ## 1. Hypothesis
 Among cheap companies, those with improving accounts beat those getting worse.
@@ -74,3 +74,9 @@ Few companies qualify; failing companies that are never bought in time.
 - (none)
 
 ## Results (filled in after testing)
+Run of 2026-12-22, commit 8f64f50, 1990-2016, later years sealed.
+
+- Primary test: 0.61% a month, t = 1.20. 1990-2009: 0.57%, t = 0.86. 2010-2016: 0.73%, t = 1.56.
+- Alpha: 0.12%, t = 0.35. After costs: −0.07% a month, t = −0.11.
+- Verdict: **False (not shown).**
+- Checks failed: primary hurdle, development; primary hurdle, full sample; not explained by known factors; deflated Sharpe ratio; bootstrap interval above zero; pays after costs in investable stocks; not a few lucky months; not one lucky year; not a few firms or one industry; survives harsher delisting returns.

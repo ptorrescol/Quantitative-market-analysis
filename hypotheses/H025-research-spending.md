@@ -4,7 +4,7 @@
 > frozen. Corrections go under "Amendments" with a date and a reason.
 
 **Registered:** 2026-12-22
-**Status:** registered, not tested yet.
+**Status:** tested on 2026-12-22. Verdict: False (not shown). See the results at the end.
 
 ## 1. Hypothesis
 Among companies that report research spending, those that spend more relative to their market value earn more.
@@ -68,3 +68,9 @@ Low prices rather than research, since market value is below the line; a few ind
 - (none)
 
 ## Results (filled in after testing)
+Run of 2026-12-22, commit 8f64f50, 1990-2016, later years sealed.
+
+- Primary test: 0.83% a month, t = 2.34. 1990-2009: 0.93%, t = 2.07. 2010-2016: 0.54%, t = 1.20.
+- Alpha: 0.93%, t = 3.12. After costs: 0.50% a month, t = 1.62.
+- Verdict: **False (not shown).** Known factors do not explain it, but the main bar was missed.
+- Checks failed: primary hurdle, development; primary hurdle, full sample; deflated Sharpe ratio; pays after costs in investable stocks; not a few lucky months; not one lucky year; not a few firms or one industry.

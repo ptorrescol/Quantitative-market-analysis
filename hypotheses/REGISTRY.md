@@ -42,3 +42,24 @@ corrections and the deflated Sharpe ratio (see docs/TESTING_PROTOCOL.md, section
 | H015 | Industry momentum | three groups | 1990-2016 | 2026-12-22 | 289264c9f839 | 0.65 |  |
 | H016 | Return seasonality | primary | 1990-2016 | 2026-12-22 | 289264c9f839 | 2.05 |  |
 | H016 | Return seasonality | equal weight | 1990-2016 | 2026-12-22 | 289264c9f839 | 4.05 |  |
+| H020 | Nasdaq: Monday's open to Friday's close | primary | 1990-2016 | 2026-12-22 | 8f64f5053866 | -0.55 |  |
+| H020 | Nasdaq: Monday's open to Friday's close | QQQ fund | 1990-2016 | 2026-12-22 | 8f64f5053866 | -1.13 |  |
+| H021 | Nasdaq: Monday's open to Monday's close | primary | 1990-2016 | 2026-12-22 | 8f64f5053866 | -1.37 |  |
+| H021 | Nasdaq: Monday's open to Monday's close | QQQ fund | 1990-2016 | 2026-12-22 | 8f64f5053866 | 0.22 |  |
+| H022 | Nasdaq: hold it only at night | primary | 1990-2016 | 2026-12-22 | 8f64f5053866 | 1.71 |  |
+| H022 | Nasdaq: hold it only at night | QQQ fund | 1990-2016 | 2026-12-22 | 8f64f5053866 | 2.41 |  |
+| H023 | Net operating assets | primary | 1990-2016 | 2026-12-22 | 8f64f5053866 | 4.02 |  |
+| H024 | Cash profitability | primary | 1990-2016 | 2026-12-22 | 8f64f5053866 | 3.02 |  |
+| H025 | Research spending | primary | 1990-2016 | 2026-12-22 | 8f64f5053866 | 2.34 |  |
+| H026 | Improving companies (F-score) | primary | 1990-2016 | 2026-12-22 | 8f64f5053866 | 1.20 |  |
+| H027 | Risk of failure | primary | 1990-2016 | 2026-12-22 | 8f64f5053866 | 1.53 |  |
+| H028 | Hard-to-trade stocks | primary | 1990-2016 | 2026-12-22 | 8f64f5053866 | 1.19 |  |
+| H029 | Unusual trading volume | primary | 1990-2016 | 2026-12-22 | 8f64f5053866 | 3.32 |  |
+| H030 | Long-term reversal | primary | 1990-2016 | 2026-12-22 | 8f64f5053866 | 1.19 |  |
+| H031 | Industry leaders | primary | 1990-2016 | 2026-12-22 | 8f64f5053866 | 5.00 |  |
+| H032 | Dividend month | primary | 1990-2016 | 2026-12-22 | 8f64f5053866 | 4.88 |  |
+| H033 | Stock splits | primary | 1990-2016 | 2026-12-22 | 8f64f5053866 | 0.54 |  |
+| H034 | New listings | primary | 1990-2016 | 2026-12-22 | 8f64f5053866 | 0.26 |  |
+| H035 | Turn of the month | primary | 1990-2016 | 2026-12-22 | 8f64f5053866 | 2.05 |  |
+| H036 | S&P 500 changes | primary | 1990-2016 | 2026-12-22 | 8f64f5053866 | 1.82 |  |
+| H017 | Net share issuance, equal weight | primary | 2017-latest | 2026-12-22 | 8f64f5053866 | 1.62 |  |

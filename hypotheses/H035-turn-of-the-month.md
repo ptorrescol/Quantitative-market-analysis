@@ -4,7 +4,7 @@
 > frozen. Corrections go under "Amendments" with a date and a reason.
 
 **Registered:** 2026-12-22
-**Status:** registered, not tested yet.
+**Status:** tested on 2026-12-22. Verdict: False (not shown). See the results at the end.
 
 ## 1. Hypothesis
 Stocks earn more on the last trading day of a month and the first three of the next than on other days.
@@ -67,3 +67,9 @@ Very well known, so it may be traded away; one round trip a month; the turn of t
 - (none)
 
 ## Results (filled in after testing)
+Run of 2026-12-22, commit 8f64f50, 1990-2016, later years sealed.
+
+- Primary test: 0.064% a day, t = 2.05. 1990-2009: 0.079%, t = 2.09. 2010-2016: 0.020%, t = 0.39.
+- Alpha: 0.18%, t = 1.70. After costs: −0.77% a month, t = −3.12.
+- Verdict: **False (not shown).** The unit is % a day.
+- Checks failed: primary hurdle, development; primary hurdle, full sample; validation; deflated Sharpe ratio; beats shuffled signals; pays after costs, against always holding; not a few lucky months; not one lucky year.

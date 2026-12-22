@@ -4,7 +4,7 @@
 > frozen. Corrections go under "Amendments" with a date and a reason.
 
 **Registered:** 2026-12-22
-**Status:** registered, not tested yet.
+**Status:** tested on 2026-12-22. Verdict: Not testable. See the results at the end.
 
 ## 1. Hypothesis
 After a change of the index, removed stocks earn more than added ones.
@@ -76,3 +76,9 @@ the data, so the first jump cannot be tested.
 - (none)
 
 ## Results (filled in after testing)
+Run of 2026-12-22, commit 8f64f50, 1990-2016, later years sealed.
+
+- Primary test: 1.09% a month, t = 1.82. until 2009: 1.80%, t = 2.59. 2010-2016: −0.47%, t = −0.58.
+- Alpha: 0.91%, t = 1.87. After costs: 0.19% a month, t = 0.36.
+- Verdict: **Not testable.** Only 8 stocks on the smaller side in the median month; the rule asks for 10. This is no evidence either way.
+- Checks failed: enough data; primary hurdle, development; primary hurdle, full sample; validation; not explained by known factors; Fama-MacBeth with controls; deflated Sharpe ratio; bootstrap interval above zero; pays after costs in investable stocks; not a few lucky months; not one lucky year; not a few firms or one industry; survives harsher delisting returns.

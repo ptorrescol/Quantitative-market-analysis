@@ -4,7 +4,7 @@
 > frozen. Corrections go under "Amendments" with a date and a reason.
 
 **Registered:** 2026-12-22
-**Status:** registered, not tested yet.
+**Status:** run on 2026-12-22, not judged: too few complete months after 2016, so the later years stay sealed. See the results at the end.
 
 ## 1. Hypothesis
 With every stock counted equally, so mostly smaller ones, companies with better earnings surprises
@@ -75,3 +75,9 @@ borrowing fees, not modelled; wrong or missing report dates.
 - (none)
 
 ## Results (filled in after testing)
+Run of 2026-12-22, commit 8f64f50, 1990-2016, later years sealed.
+
+- Not judged. The 2017+ years stayed sealed and no result on them was computed.
+- Reason: from March 2022 the share of stocks with this signal was below 75% of its 2015-2016 level, which left 62 complete months. The rule asks for 72.
+- Probable cause, not confirmed: the signal needs three years of quarterly accounts, and the many companies listed in 2020 and 2021 did not have them yet.
+- The mix of 16 (H019) was sealed for the same reason, because this signal is one of its parts.

@@ -4,7 +4,7 @@
 > frozen. Corrections go under "Amendments" with a date and a reason.
 
 **Registered:** 2026-12-22
-**Status:** registered, not tested yet.
+**Status:** tested on 2026-12-22. Verdict: False (not shown). See the results at the end.
 
 ## 1. Hypothesis
 Owning the Nasdaq from the first open to the last close of each week, and cash over the weekend, earns
@@ -74,3 +74,9 @@ Unreliable opening prices; opening prices nobody could trade at in size; one rou
 - (none)
 
 ## Results (filled in after testing)
+Run of 2026-12-22, commit 8f64f50, 1990-2016, later years sealed.
+
+- Primary test: −0.07% a month, t = −0.55. 1992-2009: −0.03%, t = −0.16. 2010-2016: −0.18%, t = −0.98.
+- Alpha: −0.02%, t = −0.22. After costs: −3.11% a month, t = −4.30.
+- Verdict: **False (not shown).** Skipping the weekend did not beat holding all the time. QQQ, second version: -0.15%, t = -1.13. The test starts in mid 1992, the first year with enough opening prices.
+- Checks failed: primary hurdle, development; primary hurdle, full sample; validation; deflated Sharpe ratio; beats shuffled signals; bootstrap interval above zero; pays after costs, against always holding; not a few lucky months; not one lucky year.

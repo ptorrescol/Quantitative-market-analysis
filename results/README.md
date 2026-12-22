@@ -1,7 +1,9 @@
 # Results of the first 16 edges
 
+> Later results: [the second batch, 20 ideas](SECOND_BATCH.md).
+
 US common stocks, January 1990 to December 2016. Run on 22 December 2026 with commit
-`289264c`. Data from 2017 onwards stayed sealed: no edge has been tested on it.
+`289264c`. Data from 2017 onwards stayed sealed for all 16.
 
 **No edge passed.** Fifteen are "not shown" and one has "decayed".
 
@@ -136,5 +138,5 @@ None of these changes a verdict. All three are fixed for the next batch.
 
 - [`scorecard.csv`](scorecard.csv): the numbers in the main table.
 - [`factor_check.csv`](factor_check.csv): the comparison with the published factors.
-- [Registry](../hypotheses/REGISTRY.md): all 36 tests run, including secondary versions.
+- [Registry](../hypotheses/REGISTRY.md): every test run, including secondary versions.
 - `python scripts/make_figures.py` redraws the charts and tables from these files.

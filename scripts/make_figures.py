@@ -4,6 +4,7 @@
 """
 import csv
 import re
+from html import escape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -45,7 +46,7 @@ class Chart:
 
     def text(self, x, y, s, size=13, weight=400, soft=False, anchor="start", color=None):
         self.out.append(f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" font-weight="{weight}" text-anchor="{anchor}" '
-                        f'fill="{color or self.c["soft" if soft else "ink"]}">{s}</text>')
+                        f'fill="{color or self.c["soft" if soft else "ink"]}">{escape(s)}</text>')
 
     def line(self, x1, y1, x2, y2, color, width=1, dash=""):
         self.out.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{color}" '
@@ -80,6 +81,32 @@ def hurdle_chart(rows, theme):
     c.line(c.x(3), c.top - 8, c.x(3), c.bottom, c.c["soft"], 1.5, "6 4")
     c.text(c.x(3), c.top - 14, "Needed: t = 3", soft=True, anchor="middle")
     c.save(f"hurdle-{theme}.svg")
+
+
+def second_hurdle_chart(rows, theme):
+    c = Chart(theme, -2, 6, 1, len(rows), "One new idea passed every check",
+              "t-statistic on 1990–2016 of the 17 ideas tested on those years. Clearing 3 is only the first check.")
+    for i, r in enumerate(rows):
+        v, passed = float(r["t"]), r["verdict"].startswith("Real")
+        name = r["edge"].replace("Monday's open to ", "Monday to ").replace("'s close", "")
+        c.text(LEFT - 14, c.y(i) + 4, name, anchor="end", weight=600 if passed else 400)
+        c.bar(i, v, c.c["b" if passed else "a"])
+        c.text(c.x(v) + (7 if v >= 0 else -7), c.y(i) + 4, num(v) + ("  passed all" if passed else ""),
+               weight=600 if passed else 400, anchor="start" if v >= 0 else "end")
+    c.line(c.x(3), c.top - 8, c.x(3), c.bottom, c.c["soft"], 1.5, "6 4")
+    c.text(c.x(3), c.top - 14, "Needed: t = 3", soft=True, anchor="middle")
+    c.save(f"hurdle2-{theme}.svg")
+
+
+def periods_chart(rows, theme):
+    c = Chart(theme, 0, 1.2, .2, len(rows), "Net operating assets kept working on the locked years",
+              "Average return per month before costs. The t-statistic is in brackets.", "%")
+    for i, r in enumerate(rows):
+        v = float(r["return_pct"])
+        c.text(LEFT - 14, c.y(i) + 4, r["label"], anchor="end")
+        c.bar(i, v, c.c["b" if r["exam"] == "True" else "a"])
+        c.text(c.x(v) + 7, c.y(i) + 4, f"{pct(v)} ({num(r['t'])})")
+    c.save(f"noa-{theme}.svg")
 
 
 def decay_chart(rows, theme):
@@ -117,11 +144,15 @@ def fill(path, name, table):
 
 def main():
     rows = sorted(read("scorecard.csv"), key=lambda r: -float(r["t"]))
+    second = sorted(read("scorecard_second_batch.csv"), key=lambda r: -float(r["t"]))
     for theme in THEMES:
         hurdle_chart(rows, theme)
         decay_chart(rows, theme)
+        second_hurdle_chart(second, theme)
+        periods_chart(read("net_operating_assets.csv"), theme)
     files = {p.name[:4]: p.name for p in (ROOT / "hypotheses").glob("H[0-9]*.md")}
-    label = {"False": "Not shown", "Decayed": "Decayed"}
+    label = {"False": "Not shown", "Decayed": "Decayed", "Fragile": "Lost to costs", "Not testable": "Too little data",
+             "Real and tradable": "**Real and tradable**"}
 
     def link(r, base):
         return f"[{r['edge']}]({base}{files[r['id']]})"
@@ -143,6 +174,30 @@ def main():
         + f"{float(r['diff_pct']):+.3f}%".replace("-", "−") + f" | {'pass' if r['pass'] == 'True' else 'missed'} |" for r in read("factor_check.csv")])
     fill(ROOT / "hypotheses" / "README.md", "index", ["| ID | Edge | t, 1990–2016 | Verdict |", "|---|---|---:|---|"] + [
         f"| {r['id']} | {link(r, '')} | {num(r['t'])} | {label[r['verdict']]} |" for r in sorted(rows, key=lambda r: r["id"])])
+    second_tables(second, files, label, link)
+
+
+def second_tables(second, files, label, link):
+    def value(r, a, b):
+        daily = r["id"] in ("H021", "H035") and a not in ("alpha_pct", "net_investable_pct")
+        v = f"{float(r[a]):.3f}%".replace("-", "−") + " a day" if daily else pct(r[a])
+        return f"{v} ({num(r[b])})"
+
+    fill(ROOT / "README.md", "results2", ["| Edge | Return per month | t | After costs* | Verdict |", "|---|---:|---:|---:|---|"] + [
+        f"| {link(r, 'hypotheses/')} | {value(r, 'return_pct', 't').rsplit(' (', 1)[0]} | {num(r['t'])} | {pct(r['net_investable_pct'])} | {label[r['verdict']]} |"
+        for r in second])
+    fill(RESULTS / "SECOND_BATCH.md", "edges", [
+        "| Edge | To 2016 | To 2009 | 2010–2016 | Alpha | After costs | Verdict |", "|---|" + "---:|" * 5 + "---|"] + [
+        f"| {link(r, '../hypotheses/')} | " + " | ".join(
+            value(r, a, b) for a, b in (("return_pct", "t"), ("return_early_pct", "t_early"), ("return_2010_2016_pct", "t_2010_2016"),
+                                        ("alpha_pct", "alpha_t"), ("net_investable_pct", "net_investable_t")))
+        + f" | {label[r['verdict']]} |" for r in second])
+    other = [("H017", "Net share issuance, every stock counted equally", "1.62 (2017–2025)", "Not supported by new years"),
+             ("H018", "Post-earnings drift, every stock counted equally", "–", "Not judged"),
+             ("H019", "One edge made of all 16", "–", "Not judged")]
+    fill(ROOT / "hypotheses" / "README.md", "index2", ["| ID | Edge | t, to 2016 | Verdict |", "|---|---|---:|---|"] + [
+        f"| {i} | [{name}]({files[i]}) | {t} | {v} |" for i, name, t, v in other] + [
+        f"| {r['id']} | {link(r, '')} | {num(r['t'])} | {label[r['verdict']]} |" for r in sorted(second, key=lambda r: r["id"])])
 
 
 if __name__ == "__main__":

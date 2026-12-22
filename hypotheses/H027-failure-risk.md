@@ -4,7 +4,7 @@
 > frozen. Corrections go under "Amendments" with a date and a reason.
 
 **Registered:** 2026-12-22
-**Status:** registered, not tested yet.
+**Status:** tested on 2026-12-22. Verdict: False (not shown). See the results at the end.
 
 ## 1. Hypothesis
 Companies close to failing earn less, not more.
@@ -71,3 +71,9 @@ Momentum, volatility and profitability combined under another name; missing deli
 - (none)
 
 ## Results (filled in after testing)
+Run of 2026-12-22, commit 8f64f50, 1990-2016, later years sealed.
+
+- Primary test: 0.75% a month, t = 1.53. 1990-2009: 0.98%, t = 1.66. 2010-2016: 0.10%, t = 0.13.
+- Alpha: 0.38%, t = 1.63. After costs: 0.12% a month, t = 0.32.
+- Verdict: **False (not shown).**
+- Checks failed: primary hurdle, development; primary hurdle, full sample; validation; not explained by known factors; deflated Sharpe ratio; bootstrap interval above zero; pays after costs in investable stocks; not a few lucky months; not one lucky year; not a few firms or one industry; survives harsher delisting returns.

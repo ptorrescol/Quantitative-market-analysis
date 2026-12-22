@@ -4,7 +4,7 @@
 > frozen. Corrections go under "Amendments" with a date and a reason.
 
 **Registered:** 2026-12-22
-**Status:** registered, not tested yet.
+**Status:** tested on 2026-12-22. Verdict: False (not shown). See the results at the end.
 
 ## 1. Hypothesis
 The Nasdaq rises more between the open and the close on Mondays than on other days.
@@ -72,3 +72,9 @@ Unreliable Monday opening prices, which would also affect H020; one round trip f
 - (none)
 
 ## Results (filled in after testing)
+Run of 2026-12-22, commit 8f64f50, 1990-2016, later years sealed.
+
+- Primary test: −0.047% a day, t = −1.37. 1992-2009: −0.067%, t = −1.49. 2010-2016: 0.003%, t = 0.09.
+- Alpha: −0.50%, t = −3.46. After costs: −2.96% a month, t = −4.41.
+- Verdict: **False (not shown).** The unit is % a day. Mondays from open to close were no better than other days. QQQ, second version: t = 0.22.
+- Checks failed: primary hurdle, development; primary hurdle, full sample; deflated Sharpe ratio; beats shuffled signals; bootstrap interval above zero; pays after costs, on its own; not a few lucky months; not one lucky year.

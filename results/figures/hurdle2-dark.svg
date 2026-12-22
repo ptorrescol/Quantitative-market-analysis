@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 652" role="img" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="13"><title>One new idea passed every check</title>
+<rect width="820" height="652" rx="8" fill="#0d1117"/>
+<text x="20.0" y="32.0" font-size="17" font-weight="600" text-anchor="start" fill="#efefef">One new idea passed every check</text>
+<text x="20.0" y="54.0" font-size="13" font-weight="400" text-anchor="start" fill="#9c9c9c">t-statistic on 1990–2016 of the 17 ideas tested on those years. Clearing 3 is only the first check.</text>
+<line x1="236.0" y1="92.0" x2="236.0" y2="602.0" stroke="#2b3138" stroke-width="1"/>
+<text x="236.0" y="622.0" font-size="13" font-weight="400" text-anchor="middle" fill="#9c9c9c">−2</text>
+<line x1="304.0" y1="92.0" x2="304.0" y2="602.0" stroke="#2b3138" stroke-width="1"/>
+<text x="304.0" y="622.0" font-size="13" font-weight="400" text-anchor="middle" fill="#9c9c9c">−1</text>
+<line x1="372.0" y1="92.0" x2="372.0" y2="602.0" stroke="#9c9c9c" stroke-width="1"/>
+<text x="372.0" y="622.0" font-size="13" font-weight="400" text-anchor="middle" fill="#9c9c9c">0</text>
+<line x1="440.0" y1="92.0" x2="440.0" y2="602.0" stroke="#2b3138" stroke-width="1"/>
+<text x="440.0" y="622.0" font-size="13" font-weight="400" text-anchor="middle" fill="#9c9c9c">1</text>
+<line x1="508.0" y1="92.0" x2="508.0" y2="602.0" stroke="#2b3138" stroke-width="1"/>
+<text x="508.0" y="622.0" font-size="13" font-weight="400" text-anchor="middle" fill="#9c9c9c">2</text>
+<line x1="576.0" y1="92.0" x2="576.0" y2="602.0" stroke="#2b3138" stroke-width="1"/>
+<text x="576.0" y="622.0" font-size="13" font-weight="400" text-anchor="middle" fill="#9c9c9c">3</text>
+<line x1="644.0" y1="92.0" x2="644.0" y2="602.0" stroke="#2b3138" stroke-width="1"/>
+<text x="644.0" y="622.0" font-size="13" font-weight="400" text-anchor="middle" fill="#9c9c9c">4</text>
+<line x1="712.0" y1="92.0" x2="712.0" y2="602.0" stroke="#2b3138" stroke-width="1"/>
+<text x="712.0" y="622.0" font-size="13" font-weight="400" text-anchor="middle" fill="#9c9c9c">5</text>
+<line x1="780.0" y1="92.0" x2="780.0" y2="602.0" stroke="#2b3138" stroke-width="1"/>
+<text x="780.0" y="622.0" font-size="13" font-weight="400" text-anchor="middle" fill="#9c9c9c">6</text>
+<text x="222.0" y="111.0" font-size="13" font-weight="400" text-anchor="end" fill="#efefef">Industry leaders</text>
+<path fill="#338ced" d="M372.0 99.0H708.0Q712.0 99.0 712.0 103.0V111.0Q712.0 115.0 708.0 115.0H372.0Z"/>
+<text x="719.0" y="111.0" font-size="13" font-weight="400" text-anchor="start" fill="#efefef">5.00</text>
+<text x="222.0" y="141.0" font-size="13" font-weight="400" text-anchor="end" fill="#efefef">Dividend month</text>
+<path fill="#338ced" d="M372.0 129.0H700.1Q704.1 129.0 704.1 133.0V141.0Q704.1 145.0 700.1 145.0H372.0Z"/>
+<text x="711.1" y="141.0" font-size="13" font-weight="400" text-anchor="start" fill="#efefef">4.88</text>
+<text x="222.0" y="171.0" font-size="13" font-weight="600" text-anchor="end" fill="#efefef">Net operating assets</text>
+<path fill="#e76624" d="M372.0 159.0H641.7Q645.7 159.0 645.7 163.0V171.0Q645.7 175.0 641.7 175.0H372.0Z"/>
+<text x="652.7" y="171.0" font-size="13" font-weight="600" text-anchor="start" fill="#efefef">4.02  passed all</text>
+<text x="222.0" y="201.0" font-size="13" font-weight="400" text-anchor="end" fill="#efefef">Unusual trading volume</text>
+<path fill="#338ced" d="M372.0 189.0H593.7Q597.7 189.0 597.7 193.0V201.0Q597.7 205.0 593.7 205.0H372.0Z"/>
+<text x="604.7" y="201.0" font-size="13" font-weight="400" text-anchor="start" fill="#efefef">3.32</text>
+<text x="222.0" y="231.0" font-size="13" font-weight="400" text-anchor="end" fill="#efefef">Cash profitability</text>
+<path fill="#338ced" d="M372.0 219.0H573.3Q577.3 219.0 577.3 223.0V231.0Q577.3 235.0 573.3 235.0H372.0Z"/>
+<text x="584.3" y="231.0" font-size="13" font-weight="400" text-anchor="start" fill="#efefef">3.02</text>
+<text x="222.0" y="261.0" font-size="13" font-weight="400" text-anchor="end" fill="#efefef">Research spending</text>
+<path fill="#338ced" d="M372.0 249.0H526.9Q530.9 249.0 530.9 253.0V261.0Q530.9 265.0 526.9 265.0H372.0Z"/>
+<text x="537.9" y="261.0" font-size="13" font-weight="400" text-anchor="start" fill="#efefef">2.34</text>
+<text x="222.0" y="291.0" font-size="13" font-weight="400" text-anchor="end" fill="#efefef">Turn of the month</text>
+<path fill="#338ced" d="M372.0 279.0H507.1Q511.1 279.0 511.1 283.0V291.0Q511.1 295.0 507.1 295.0H372.0Z"/>
+<text x="518.1" y="291.0" font-size="13" font-weight="400" text-anchor="start" fill="#efefef">2.05</text>
+<text x="222.0" y="321.0" font-size="13" font-weight="400" text-anchor="end" fill="#efefef">S&amp;P 500 changes</text>
+<path fill="#338ced" d="M372.0 309.0H491.6Q495.6 309.0 495.6 313.0V321.0Q495.6 325.0 491.6 325.0H372.0Z"/>
+<text x="502.6" y="321.0" font-size="13" font-weight="400" text-anchor="start" fill="#efefef">1.82</text>
+<text x="222.0" y="351.0" font-size="13" font-weight="400" text-anchor="end" fill="#efefef">Nasdaq: hold it only at night</text>
+<path fill="#338ced" d="M372.0 339.0H484.1Q488.1 339.0 488.1 343.0V351.0Q488.1 355.0 484.1 355.0H372.0Z"/>
+<text x="495.1" y="351.0" font-size="13" font-weight="400" text-anchor="start" fill="#efefef">1.71</text>
+<text x="222.0" y="381.0" font-size="13" font-weight="400" text-anchor="end" fill="#efefef">Risk of failure</text>
+<path fill="#338ced" d="M372.0 369.0H472.2Q476.2 369.0 476.2 373.0V381.0Q476.2 385.0 472.2 385.0H372.0Z"/>
+<text x="483.2" y="381.0" font-size="13" font-weight="400" text-anchor="start" fill="#efefef">1.53</text>
+<text x="222.0" y="411.0" font-size="13" font-weight="400" text-anchor="end" fill="#efefef">Improving companies (F-score)</text>
+<path fill="#338ced" d="M372.0 399.0H449.6Q453.6 399.0 453.6 403.0V411.0Q453.6 415.0 449.6 415.0H372.0Z"/>
+<text x="460.6" y="411.0" font-size="13" font-weight="400" text-anchor="start" fill="#efefef">1.20</text>
+<text x="222.0" y="441.0" font-size="13" font-weight="400" text-anchor="end" fill="#efefef">Hard-to-trade stocks</text>
+<path fill="#338ced" d="M372.0 429.0H449.0Q453.0 429.0 453.0 433.0V441.0Q453.0 445.0 449.0 445.0H372.0Z"/>
+<text x="460.0" y="441.0" font-size="13" font-weight="400" text-anchor="start" fill="#efefef">1.19</text>
+<text x="222.0" y="471.0" font-size="13" font-weight="400" text-anchor="end" fill="#efefef">Long-term reversal</text>
+<path fill="#338ced" d="M372.0 459.0H448.7Q452.7 459.0 452.7 463.0V471.0Q452.7 475.0 448.7 475.0H372.0Z"/>
+<text x="459.7" y="471.0" font-size="13" font-weight="400" text-anchor="start" fill="#efefef">1.19</text>
+<text x="222.0" y="501.0" font-size="13" font-weight="400" text-anchor="end" fill="#efefef">Stock splits</text>
+<path fill="#338ced" d="M372.0 489.0H404.7Q408.7 489.0 408.7 493.0V501.0Q408.7 505.0 404.7 505.0H372.0Z"/>
+<text x="415.7" y="501.0" font-size="13" font-weight="400" text-anchor="start" fill="#efefef">0.54</text>
+<text x="222.0" y="531.0" font-size="13" font-weight="400" text-anchor="end" fill="#efefef">New listings</text>
+<path fill="#338ced" d="M372.0 519.0H386.0Q390.0 519.0 390.0 523.0V531.0Q390.0 535.0 386.0 535.0H372.0Z"/>
+<text x="397.0" y="531.0" font-size="13" font-weight="400" text-anchor="start" fill="#efefef">0.26</text>
+<text x="222.0" y="561.0" font-size="13" font-weight="400" text-anchor="end" fill="#efefef">Nasdaq: Monday to Friday</text>
+<path fill="#338ced" d="M372.0 549.0H338.4Q334.4 549.0 334.4 553.0V561.0Q334.4 565.0 338.4 565.0H372.0Z"/>
+<text x="327.4" y="561.0" font-size="13" font-weight="400" text-anchor="end" fill="#efefef">−0.55</text>
+<text x="222.0" y="591.0" font-size="13" font-weight="400" text-anchor="end" fill="#efefef">Nasdaq: Monday to Monday</text>
+<path fill="#338ced" d="M372.0 579.0H282.6Q278.6 579.0 278.6 583.0V591.0Q278.6 595.0 282.6 595.0H372.0Z"/>
+<text x="271.6" y="591.0" font-size="13" font-weight="400" text-anchor="end" fill="#efefef">−1.37</text>
+<line x1="576.0" y1="84.0" x2="576.0" y2="602.0" stroke="#9c9c9c" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="576.0" y="78.0" font-size="13" font-weight="400" text-anchor="middle" fill="#9c9c9c">Needed: t = 3</text>
+</svg>

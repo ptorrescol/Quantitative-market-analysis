@@ -4,7 +4,7 @@
 > frozen. Corrections go under "Amendments" with a date and a reason.
 
 **Registered:** 2026-12-22
-**Status:** registered, not tested yet.
+**Status:** tested on 2026-12-22. Verdict: Fragile. See the results at the end.
 
 ## 1. Hypothesis
 Small companies follow the big ones of their industry with a delay.
@@ -71,3 +71,9 @@ Industry momentum (H015), which failed; stale prices of small stocks.
 - (none)
 
 ## Results (filled in after testing)
+Run of 2026-12-22, commit 8f64f50, 1990-2016, later years sealed.
+
+- Primary test: 1.07% a month, t = 5.00. 1990-2009: 1.17%, t = 4.24. 2010-2016: 0.80%, t = 3.93.
+- Alpha: 0.85%, t = 2.55. After costs: 0.18% a month, t = 0.25.
+- Verdict: **Fragile.** The strongest edge of the batch before costs and it held up in 2010-2016. It trades about 80% of the portfolio every month, so costs take the gain.
+- Checks failed: deflated Sharpe ratio; pays after costs in investable stocks.

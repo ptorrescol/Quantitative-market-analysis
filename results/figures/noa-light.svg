@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 232" role="img" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="13"><title>Net operating assets kept working on the locked years</title>
+<rect width="820" height="232" rx="8" fill="#ffffff"/>
+<text x="20.0" y="32.0" font-size="17" font-weight="600" text-anchor="start" fill="#191919">Net operating assets kept working on the locked years</text>
+<text x="20.0" y="54.0" font-size="13" font-weight="400" text-anchor="start" fill="#666666">Average return per month before costs. The t-statistic is in brackets.</text>
+<line x1="236.0" y1="92.0" x2="236.0" y2="182.0" stroke="#666666" stroke-width="1"/>
+<text x="236.0" y="202.0" font-size="13" font-weight="400" text-anchor="middle" fill="#666666">0%</text>
+<line x1="326.7" y1="92.0" x2="326.7" y2="182.0" stroke="#e4e4e4" stroke-width="1"/>
+<text x="326.7" y="202.0" font-size="13" font-weight="400" text-anchor="middle" fill="#666666">0.2%</text>
+<line x1="417.3" y1="92.0" x2="417.3" y2="182.0" stroke="#e4e4e4" stroke-width="1"/>
+<text x="417.3" y="202.0" font-size="13" font-weight="400" text-anchor="middle" fill="#666666">0.4%</text>
+<line x1="508.0" y1="92.0" x2="508.0" y2="182.0" stroke="#e4e4e4" stroke-width="1"/>
+<text x="508.0" y="202.0" font-size="13" font-weight="400" text-anchor="middle" fill="#666666">0.6%</text>
+<line x1="598.7" y1="92.0" x2="598.7" y2="182.0" stroke="#e4e4e4" stroke-width="1"/>
+<text x="598.7" y="202.0" font-size="13" font-weight="400" text-anchor="middle" fill="#666666">0.8%</text>
+<line x1="689.3" y1="92.0" x2="689.3" y2="182.0" stroke="#e4e4e4" stroke-width="1"/>
+<text x="689.3" y="202.0" font-size="13" font-weight="400" text-anchor="middle" fill="#666666">1%</text>
+<line x1="780.0" y1="92.0" x2="780.0" y2="182.0" stroke="#e4e4e4" stroke-width="1"/>
+<text x="780.0" y="202.0" font-size="13" font-weight="400" text-anchor="middle" fill="#666666">1.2%</text>
+<text x="222.0" y="111.0" font-size="13" font-weight="400" text-anchor="end" fill="#191919">1990–2009</text>
+<path fill="#257de0" d="M236.0 99.0H611.8Q615.8 99.0 615.8 103.0V111.0Q615.8 115.0 611.8 115.0H236.0Z"/>
+<text x="622.8" y="111.0" font-size="13" font-weight="400" text-anchor="start" fill="#191919">0.84% (3.72)</text>
+<text x="222.0" y="141.0" font-size="13" font-weight="400" text-anchor="end" fill="#191919">2010–2016</text>
+<path fill="#257de0" d="M236.0 129.0H422.2Q426.2 129.0 426.2 133.0V141.0Q426.2 145.0 422.2 145.0H236.0Z"/>
+<text x="433.2" y="141.0" font-size="13" font-weight="400" text-anchor="start" fill="#191919">0.42% (1.74)</text>
+<text x="222.0" y="171.0" font-size="13" font-weight="400" text-anchor="end" fill="#191919">2017–2025 (locked)</text>
+<path fill="#f47230" d="M236.0 159.0H678.9Q682.9 159.0 682.9 163.0V171.0Q682.9 175.0 678.9 175.0H236.0Z"/>
+<text x="689.9" y="171.0" font-size="13" font-weight="400" text-anchor="start" fill="#191919">0.99% (4.23)</text>
+</svg>

@@ -11,21 +11,59 @@ before looking at the results. Every result is published, including the failures
 
 ## What we found so far
 
-**We tested 16 famous edges on 1990–2016. None of them passed.**
+**We tested 36 ideas. One passed every check, including years we had locked away.**
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="results/figures/hurdle-dark.svg">
-  <img alt="Bar chart of the t-statistic of 16 edges. The highest is the earnings-announcement premium at 2.92, below the required 3." src="results/figures/hurdle-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="results/figures/noa-dark.svg">
+  <img alt="Average monthly return of net operating assets: 0.84% in 1990–2009, 0.42% in 2010–2016 and 0.99% in the locked years 2017–2025." src="results/figures/noa-light.svg">
 </picture>
 
-- **Closest to passing:** accruals. Known factors don't explain it and it survives
-  trading costs, but the evidence is not strong enough and it faded after 2009.
-- **Once there, now gone:** the earnings-announcement premium. It was strong in
-  1990–2009 and earned nothing in 2010–2016.
-- **A general pattern:** 12 of the 16 edges earned less in 2010–2016 than before.
+- **The one that passed:** [net operating assets](results/SECOND_BATCH.md#the-one-that-passed). Companies with
+  little tied up in their business beat companies with a lot. After costs it earned 0.90% a month in
+  2017–2025. It leans on technology companies, and real costs are higher than the ones we count.
+- **Good on paper, lost to costs:** industry leaders had the highest score, but trades too much.
+- **Once there, now gone:** the earnings-announcement premium, cash profitability, unusual trading volume and
+  the dividend month faded after 2009.
+- **No luck with the Nasdaq calendar:** buying on Monday and selling on Friday, trading only Mondays and
+  holding only at night all failed.
+- **Still open:** two ideas could not be judged yet, because one signal has too few complete months.
 
 "Not shown" means the evidence is too weak to call the edge real. It does not mean
 the edge is proven to be zero.
+
+### Second batch
+
+<!-- results2 -->
+| Edge | Return per month | t | After costs* | Verdict |
+|---|---:|---:|---:|---|
+| [Industry leaders](hypotheses/H031-industry-leaders.md) | 1.07% | 5.00 | 0.18% | Lost to costs |
+| [Dividend month](hypotheses/H032-dividend-month.md) | 0.29% | 4.88 | −0.28% | Decayed |
+| [Net operating assets](hypotheses/H023-net-operating-assets.md) | 0.73% | 4.02 | 0.61% | **Real and tradable** |
+| [Unusual trading volume](hypotheses/H029-unusual-volume.md) | 0.47% | 3.32 | −0.58% | Decayed |
+| [Cash profitability](hypotheses/H024-cash-profitability.md) | 0.77% | 3.02 | 0.58% | Decayed |
+| [Research spending](hypotheses/H025-research-spending.md) | 0.83% | 2.34 | 0.50% | Not shown |
+| [Turn of the month](hypotheses/H035-turn-of-the-month.md) | 0.064% a day | 2.05 | −0.77% | Not shown |
+| [S&P 500 changes](hypotheses/H036-sp500-changes.md) | 1.09% | 1.82 | 0.19% | Too little data |
+| [Nasdaq: hold it only at night](hypotheses/H022-nasdaq-night.md) | 1.04% | 1.71 | −14.76% | Not shown |
+| [Risk of failure](hypotheses/H027-failure-risk.md) | 0.75% | 1.53 | 0.12% | Not shown |
+| [Improving companies (F-score)](hypotheses/H026-improving-companies.md) | 0.61% | 1.20 | −0.07% | Not shown |
+| [Hard-to-trade stocks](hypotheses/H028-illiquidity.md) | 0.31% | 1.19 | 0.24% | Not shown |
+| [Long-term reversal](hypotheses/H030-long-term-reversal.md) | 0.38% | 1.19 | 0.12% | Not shown |
+| [Stock splits](hypotheses/H033-stock-splits.md) | 0.10% | 0.54 | 0.05% | Not shown |
+| [New listings](hypotheses/H034-new-listings.md) | 0.06% | 0.26 | −0.04% | Not shown |
+| [Nasdaq: Monday's open to Friday's close](hypotheses/H020-nasdaq-week-without-weekend.md) | −0.07% | −0.55 | −3.11% | Not shown |
+| [Nasdaq: Monday's open to Monday's close](hypotheses/H021-nasdaq-monday.md) | −0.047% a day | −1.37 | −2.96% | Not shown |
+<!-- /results2 -->
+
+Three more ideas came from the first batch and can only be judged on 2017 onwards: one was not supported and
+two are waiting. **[Read the second batch results](results/SECOND_BATCH.md)**
+
+### First batch
+
+None of the 16 passed. **[Read the first batch results](results/README.md)**
+
+<details>
+<summary>Show the 16 edges</summary>
 
 <!-- results -->
 | Edge | Return per month | t | After costs* | Verdict |
@@ -48,10 +86,10 @@ the edge is proven to be zero.
 | [Short-term reversal](hypotheses/H005-short-term-reversal.md) | −0.16% | −0.62 | −0.96% | Not shown |
 <!-- /results -->
 
+</details>
+
 \*In stocks large enough to trade. All returns are averages for buying one group of stocks
 and selling the opposite group.
-
-**[Read the full results](results/README.md)**
 
 ## How an edge is tested
 
@@ -71,8 +109,8 @@ flowchart LR
 3. **Try to break it.** Trading costs, known factors, lucky months, single firms and
    industries, failed companies, and one month of delay.
 4. **Lock away the last years.** The code cannot read data from 2017 onwards. An edge that
-   passes everything else gets one try on those years. No edge has earned it yet, so they
-   are still sealed.
+   passes everything else gets one try on those years. So far
+   [two have been opened](hypotheses/UNSEAL_LOG.md).
 
 The exact rules are in the [testing protocol](docs/TESTING_PROTOCOL.md).
 
@@ -90,7 +128,7 @@ The exact rules are in the [testing protocol](docs/TESTING_PROTOCOL.md).
 
 | Folder | What is in it |
 |---|---|
-| [`results/`](results/README.md) | the results of all 16 edges, with charts |
+| [`results/`](results/README.md) | the results of the [first](results/README.md) and [second](results/SECOND_BATCH.md) batch, with charts |
 | [`hypotheses/`](hypotheses/README.md) | one file per edge: the prediction, then the result |
 | [`docs/`](docs/) | the [testing protocol](docs/TESTING_PROTOCOL.md), the [research plan](docs/RESEARCH_PLAN.md) and the [second batch](docs/NEXT_BATCH.md) |
 | [`src/edgetest/`](src/edgetest/README.md) | the testing engine |
@@ -103,8 +141,10 @@ The exact rules are in the [testing protocol](docs/TESTING_PROTOCOL.md).
 - [x] Build the engine and test it on simulated markets
 - [x] Match the published factors
 - [x] Test the first 16 edges
-- [ ] Test a second batch: [20 ideas are registered](docs/NEXT_BATCH.md), including three on the Nasdaq
-- [ ] Give the final exam on 2017 onwards to any edge that qualifies
+- [x] Test a [second batch of 20 ideas](results/SECOND_BATCH.md)
+- [x] Give the final exam on 2017 onwards to the edge that qualified
+- [ ] Judge the two ideas that are waiting
+- [ ] Try harder to break net operating assets
 - [ ] Write the final report
 
 ## Run it yourself

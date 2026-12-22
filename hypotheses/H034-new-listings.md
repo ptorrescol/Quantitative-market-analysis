@@ -4,7 +4,7 @@
 > frozen. Corrections go under "Amendments" with a date and a reason.
 
 **Registered:** 2026-12-22
-**Status:** registered, not tested yet.
+**Status:** tested on 2026-12-22. Verdict: False (not shown). See the results at the end.
 
 ## 1. Hypothesis
 Companies listed less than three years ago earn less than others.
@@ -70,3 +70,9 @@ Spin-offs and moves from smaller markets count as listings; small growth stocks 
 - (none)
 
 ## Results (filled in after testing)
+Run of 2026-12-22, commit 8f64f50, 1990-2016, later years sealed.
+
+- Primary test: 0.06% a month, t = 0.26. 1990-2009: 0.07%, t = 0.25. 2010-2016: 0.02%, t = 0.10.
+- Alpha: −0.17%, t = −1.66. After costs: −0.04% a month, t = −0.19.
+- Verdict: **False (not shown).**
+- Checks failed: primary hurdle, development; primary hurdle, full sample; validation; not explained by known factors; Fama-MacBeth with controls; deflated Sharpe ratio; beats shuffled signals; bootstrap interval above zero; pays after costs in investable stocks; not a few lucky months; not one lucky year; not a few firms or one industry; survives harsher delisting returns.

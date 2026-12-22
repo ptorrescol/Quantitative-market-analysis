@@ -4,7 +4,7 @@
 > frozen. Corrections go under "Amendments" with a date and a reason.
 
 **Registered:** 2026-12-22
-**Status:** registered, not tested yet.
+**Status:** tested on 2026-12-22. Verdict: Decayed. See the results at the end.
 
 ## 1. Hypothesis
 Companies that earn more in cash, for their size, earn higher returns.
@@ -71,3 +71,9 @@ Gross profitability (H006) and accruals (H008) under another name.
 - (none)
 
 ## Results (filled in after testing)
+Run of 2026-12-22, commit 8f64f50, 1990-2016, later years sealed.
+
+- Primary test: 0.77% a month, t = 3.02. 1990-2009: 0.92%, t = 3.05. 2010-2016: 0.35%, t = 0.83.
+- Alpha: 0.64%, t = 4.03. After costs: 0.58% a month, t = 2.56.
+- Verdict: **Decayed.** Cleared the main bar, then fell to less than half in 2010-2016.
+- Checks failed: validation; deflated Sharpe ratio.

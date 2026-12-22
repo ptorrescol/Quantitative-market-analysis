@@ -1,0 +1,4 @@
+label,return_pct,t,after_costs_pct,after_costs_t,exam
+1990–2009,0.8378,3.72,0.70,3.08,False
+2010–2016,0.4195,1.74,0.36,1.61,False
+2017–2025 (locked),0.9859,4.23,0.90,4.29,True

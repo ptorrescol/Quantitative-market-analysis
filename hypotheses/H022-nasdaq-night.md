@@ -4,7 +4,7 @@
 > frozen. Corrections go under "Amendments" with a date and a reason.
 
 **Registered:** 2026-12-22
-**Status:** registered, not tested yet.
+**Status:** tested on 2026-12-22. Verdict: False (not shown). See the results at the end.
 
 ## 1. Hypothesis
 The Nasdaq earns more from the close to the next open than from the open to the close.
@@ -67,3 +67,9 @@ Opening prices that are too high because few shares trade there; one round trip 
 - (none)
 
 ## Results (filled in after testing)
+Run of 2026-12-22, commit 8f64f50, 1990-2016, later years sealed.
+
+- Primary test: 1.04% a month, t = 1.71. 1992-2009: 1.24%, t = 1.48. 2010-2016: 0.54%, t = 1.80.
+- Alpha: 0.62%, t = 2.03. After costs: −14.76% a month, t = −4.14.
+- Verdict: **False (not shown).** Nights did beat days, but not surely enough, and trading twice a day costs far more than the gain. QQQ, second version: 1.73%, t = 2.41, and also a loss after costs.
+- Checks failed: primary hurdle, development; primary hurdle, full sample; validation; deflated Sharpe ratio; bootstrap interval above zero; pays after costs, against always holding; not a few lucky months; not one lucky year.

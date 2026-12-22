@@ -4,7 +4,7 @@
 > frozen. Corrections go under "Amendments" with a date and a reason.
 
 **Registered:** 2026-12-22
-**Status:** registered, not tested yet.
+**Status:** tested on 2026-12-22. Verdict: Decayed. See the results at the end.
 
 ## 1. Hypothesis
 Stocks with a sudden jump in volume earn more the month after.
@@ -68,3 +68,9 @@ Earnings news; last month's return; costs, because it trades a lot.
 - (none)
 
 ## Results (filled in after testing)
+Run of 2026-12-22, commit 8f64f50, 1990-2016, later years sealed.
+
+- Primary test: 0.47% a month, t = 3.32. 1990-2009: 0.66%, t = 4.28. 2010-2016: −0.08%, t = −0.33.
+- Alpha: 0.49%, t = 3.29. After costs: −0.58% a month, t = −2.95.
+- Verdict: **Decayed.** Cleared the main bar, then earned nothing in 2010-2016. It loses money after costs.
+- Checks failed: validation; deflated Sharpe ratio; pays after costs in investable stocks; not a few lucky months.

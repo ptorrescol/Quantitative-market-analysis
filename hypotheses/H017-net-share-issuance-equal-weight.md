@@ -4,7 +4,7 @@
 > frozen. Corrections go under "Amendments" with a date and a reason.
 
 **Registered:** 2026-12-22
-**Status:** registered, not tested yet.
+**Status:** tested on 2026-12-22. Verdict: Not supported by new years. See the results at the end.
 
 ## 1. Hypothesis
 With every stock counted equally, so mostly smaller ones, companies that issue shares earn less
@@ -74,3 +74,9 @@ issuers, which are not modelled; stock-paid mergers; overlap with asset growth.
 - (none)
 
 ## Results (filled in after testing)
+Run of 2026-12-22, commit 8f64f50, 2017-2025 opened once.
+
+- 2017 to 2025, the only years that decide: 1.27% a month, t = 1.62, one-sided p = 0.065. Needed 0.0167 or less.
+- Alpha 1.06%, t = 2.50. After costs in stocks large enough to trade: 0.31%, t = 0.57.
+- The average did not shrink (1.06% in 1990-2016), but it swings too much to tell from luck: about -48% in 2020 and +57% in 2022, adding up monthly returns.
+- Verdict: **Not supported by new years.** Checks failed: the main one, returns after costs, and harsher delisting returns (t = 1.59, needs 2).
