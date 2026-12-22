@@ -69,3 +69,10 @@ Few independent bets; one industry (energy, technology); stock momentum in disgu
 - (none)
 
 ## Results (filled in after testing)
+Run of 2026-12-22, commit 289264c, 1990-2016, holdout sealed.
+
+- Primary test: 0.05% a month, t = 0.22. Development 0.08%, t = 0.30. Validation -0.05%.
+- Alpha (FF5 + momentum): -0.41%, t = -1.70. Net of costs, investable stocks: -0.28%, t = -1.31.
+- Verdict: **False** (hurdle missed: not shown, which is not the same as shown to be zero).
+- Checks failed: primary hurdle, development; primary hurdle, full sample; validation; not explained by known factors; deflated Sharpe ratio; beats shuffled signals; bootstrap interval above zero; pays after costs in investable stocks; not a few lucky months; not one lucky year; not a few firms or one industry; survives harsher delisting returns.
+- "Not a few firms" failed for all 16 edges. It removes the firms that turned out to earn the most, so it lowers any edge. No verdict depends on it.

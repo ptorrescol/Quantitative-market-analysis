@@ -70,3 +70,10 @@ Cash-flow items derived from year-to-date figures; financials; overlap with asse
 - (none)
 
 ## Results (filled in after testing)
+Run of 2026-12-22, commit 289264c, 1990-2016, holdout sealed.
+
+- Primary test: 0.74% a month, t = 2.72. Development 0.89%, t = 2.51. Validation 0.33%.
+- Alpha (FF5 + momentum): 0.94%, t = 3.80. Net of costs, investable stocks: 0.54%, t = 2.32.
+- Verdict: **False** (hurdle missed: not shown, which is not the same as shown to be zero). Closest to surviving: passes the alpha, Fama-MacBeth, delay and cost checks, and misses the primary hurdle and validation.
+- Checks failed: primary hurdle, development; primary hurdle, full sample; validation; deflated Sharpe ratio; not a few firms or one industry.
+- "Not a few firms" failed for all 16 edges. It removes the firms that turned out to earn the most, so it lowers any edge. No verdict depends on it.

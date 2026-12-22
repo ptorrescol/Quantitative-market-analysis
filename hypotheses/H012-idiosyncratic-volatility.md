@@ -71,3 +71,10 @@ Short-term reversal; hard-to-borrow stocks; microcaps; missing delisting returns
 - (none)
 
 ## Results (filled in after testing)
+Run of 2026-12-22, commit 289264c, 1990-2016, holdout sealed.
+
+- Primary test: 0.47% a month, t = 1.03. Development 0.54%, t = 0.90. Validation 0.28%.
+- Alpha (FF5 + momentum): 0.05%, t = 0.22. Net of costs, investable stocks: -0.36%, t = -0.87.
+- Verdict: **False** (hurdle missed: not shown, which is not the same as shown to be zero).
+- Checks failed: primary hurdle, development; primary hurdle, full sample; not explained by known factors; Fama-MacBeth with controls; deflated Sharpe ratio; bootstrap interval above zero; survives a one-month delay; pays after costs in investable stocks; not a few lucky months; not one lucky year; not a few firms or one industry; survives harsher delisting returns.
+- "Not a few firms" failed for all 16 edges. It removes the firms that turned out to earn the most, so it lowers any edge. No verdict depends on it.

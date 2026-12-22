@@ -69,3 +69,10 @@ Many stocks with exactly zero change; stock-paid mergers; overlap with asset gro
 - (none)
 
 ## Results (filled in after testing)
+Run of 2026-12-22, commit 289264c, 1990-2016, holdout sealed.
+
+- Primary test: 0.34% a month, t = 1.56. Development 0.44%, t = 1.58. Validation 0.07%.
+- Alpha (FF5 + momentum): 0.20%, t = 1.40. Net of costs, investable stocks: 0.25%, t = 1.16.
+- Verdict: **False** (hurdle missed: not shown, which is not the same as shown to be zero).
+- Checks failed: primary hurdle, development; primary hurdle, full sample; validation; not explained by known factors; deflated Sharpe ratio; bootstrap interval above zero; pays after costs in investable stocks; not a few lucky months; not one lucky year; not a few firms or one industry; survives harsher delisting returns.
+- "Not a few firms" failed for all 16 edges. It removes the firms that turned out to earn the most, so it lowers any edge. No verdict depends on it.

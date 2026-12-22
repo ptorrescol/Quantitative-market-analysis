@@ -71,3 +71,10 @@ Microcaps; wide spreads; missing delisting returns; January.
 - (none)
 
 ## Results (filled in after testing)
+Run of 2026-12-22, commit 289264c, 1990-2016, holdout sealed.
+
+- Primary test: 0.14% a month, t = 0.47. Development 0.20%, t = 0.52. Validation -0.04%.
+- Alpha (FF5 + momentum): 0.41%, t = 1.59. Net of costs, investable stocks: 0.06%, t = 0.27.
+- Verdict: **False** (hurdle missed: not shown, which is not the same as shown to be zero).
+- Checks failed: primary hurdle, development; primary hurdle, full sample; validation; not explained by known factors; deflated Sharpe ratio; beats shuffled signals; bootstrap interval above zero; pays after costs in investable stocks; not a few lucky months; not one lucky year; not a few firms or one industry; survives harsher delisting returns.
+- "Not a few firms" failed for all 16 edges. It removes the firms that turned out to earn the most, so it lowers any edge. No verdict depends on it.

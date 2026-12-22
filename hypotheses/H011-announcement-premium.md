@@ -73,3 +73,10 @@ Reports moved because of bad news (avoided: last year's month is used); market-w
 - (none)
 
 ## Results (filled in after testing)
+Run of 2026-12-22, commit 289264c, 1990-2016, holdout sealed.
+
+- Primary test: 0.41% a month, t = 2.92. Development 0.57%, t = 3.30. Validation -0.03%.
+- Alpha (FF5 + momentum): 0.34%, t = 2.90. Net of costs, investable stocks: -0.24%, t = -1.58.
+- Verdict: **Decayed**. The only edge to pass the development hurdle. It earned nothing in 2010-2016 and loses money after costs.
+- Checks failed: primary hurdle, full sample; validation; deflated Sharpe ratio; pays after costs in investable stocks; not a few firms or one industry.
+- "Not a few firms" failed for all 16 edges. It removes the firms that turned out to earn the most, so it lowers any edge. No verdict depends on it.

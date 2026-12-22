@@ -69,3 +69,10 @@ Momentum in disguise; crash risk (2009); low-priced losers in the short leg.
 - (none)
 
 ## Results (filled in after testing)
+Run of 2026-12-22, commit 289264c, 1990-2016, holdout sealed.
+
+- Primary test: 0.06% a month, t = 0.10. Development 0.04%, t = 0.06. Validation 0.10%.
+- Alpha (FF5 + momentum): -0.34%, t = -0.94. Net of costs, investable stocks: -0.49%, t = -1.09.
+- Verdict: **False** (hurdle missed: not shown, which is not the same as shown to be zero). In 34 of 324 months the top group was empty because many stocks were exactly at their high. With fifths no month is missing and the result is the same (t = 0.44).
+- Checks failed: primary hurdle, development; primary hurdle, full sample; not explained by known factors; Fama-MacBeth with controls; deflated Sharpe ratio; beats shuffled signals; bootstrap interval above zero; pays after costs in investable stocks; not a few lucky months; not one lucky year; not a few firms or one industry; survives harsher delisting returns.
+- "Not a few firms" failed for all 16 edges. It removes the firms that turned out to earn the most, so it lowers any edge. No verdict depends on it.

@@ -70,3 +70,10 @@ January; high turnover; survivorship (needs three years of history); report mont
 - (none)
 
 ## Results (filled in after testing)
+Run of 2026-12-22, commit 289264c, 1990-2016, holdout sealed.
+
+- Primary test: 0.52% a month, t = 2.05. Development 0.84%, t = 2.83. Validation -0.41%.
+- Alpha (FF5 + momentum): 0.58%, t = 1.90. Net of costs, investable stocks: -0.18%, t = -0.80.
+- Verdict: **False** (hurdle missed: not shown, which is not the same as shown to be zero).
+- Checks failed: primary hurdle, development; primary hurdle, full sample; validation; not explained by known factors; deflated Sharpe ratio; pays after costs in investable stocks; not a few lucky months; not one lucky year; not a few firms or one industry.
+- "Not a few firms" failed for all 16 edges. It removes the firms that turned out to earn the most, so it lowers any edge. No verdict depends on it.

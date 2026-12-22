@@ -73,3 +73,10 @@ Crash risk (2009); high turnover; the short leg; microcaps.
 - (none)
 
 ## Results (filled in after testing)
+Run of 2026-12-22, commit 289264c, 1990-2016, holdout sealed.
+
+- Primary test: 0.83% a month, t = 1.69. Development 0.90%, t = 1.42. Validation 0.62%.
+- Alpha (FF5 + momentum): 1.04%, t = 1.88. Net of costs, investable stocks: 0.52%, t = 1.32.
+- Verdict: **False** (hurdle missed: not shown, which is not the same as shown to be zero).
+- Checks failed: primary hurdle, development; primary hurdle, full sample; not explained by known factors; deflated Sharpe ratio; bootstrap interval above zero; pays after costs in investable stocks; not a few lucky months; not one lucky year; not a few firms or one industry; survives harsher delisting returns.
+- "Not a few firms" failed for all 16 edges. It removes the firms that turned out to earn the most, so it lowers any edge. No verdict depends on it.

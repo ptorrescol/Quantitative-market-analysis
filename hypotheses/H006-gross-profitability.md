@@ -70,3 +70,10 @@ Industry bets (financials have no gross profit); reporting dates; overlap with t
 - (none)
 
 ## Results (filled in after testing)
+Run of 2026-12-22, commit 289264c, 1990-2016, holdout sealed.
+
+- Primary test: 0.47% a month, t = 1.85. Development 0.60%, t = 2.02. Validation 0.10%.
+- Alpha (FF5 + momentum): 0.46%, t = 3.40. Net of costs, investable stocks: 0.34%, t = 1.30.
+- Verdict: **False** (hurdle missed: not shown, which is not the same as shown to be zero).
+- Checks failed: primary hurdle, development; primary hurdle, full sample; validation; deflated Sharpe ratio; pays after costs in investable stocks; not a few lucky months; not one lucky year; not a few firms or one industry; survives harsher delisting returns.
+- "Not a few firms" failed for all 16 edges. It removes the firms that turned out to earn the most, so it lowers any edge. No verdict depends on it.

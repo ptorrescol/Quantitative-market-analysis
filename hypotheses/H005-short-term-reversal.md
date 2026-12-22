@@ -71,3 +71,10 @@ Bid-ask bounce (reduced by trading one day later); costs; microcaps.
 - (none)
 
 ## Results (filled in after testing)
+Run of 2026-12-22, commit 289264c, 1990-2016, holdout sealed.
+
+- Primary test: -0.16% a month, t = -0.62. Development -0.25%, t = -0.80. Validation 0.12%.
+- Alpha (FF5 + momentum): -0.12%, t = -0.41. Net of costs, investable stocks: -0.96%, t = -3.02.
+- Verdict: **False** (hurdle missed: not shown, which is not the same as shown to be zero).
+- Checks failed: primary hurdle, development; primary hurdle, full sample; not explained by known factors; deflated Sharpe ratio; beats shuffled signals; bootstrap interval above zero; pays after costs in investable stocks; not a few lucky months; not one lucky year; not a few firms or one industry; survives harsher delisting returns.
+- "Not a few firms" failed for all 16 edges. It removes the firms that turned out to earn the most, so it lowers any edge. No verdict depends on it.
