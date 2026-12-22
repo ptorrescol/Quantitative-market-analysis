@@ -1,7 +1,7 @@
 # Results of the first 16 edges
 
 US common stocks, January 1990 to December 2016. Run on 22 December 2026 with commit
-`289264c`. Data from 2017 onwards was sealed and has not been looked at.
+`289264c`. Data from 2017 onwards stayed sealed: no edge has been tested on it.
 
 **No edge passed.** Fifteen are "not shown" and one has "decayed".
 
@@ -15,27 +15,27 @@ US common stocks, January 1990 to December 2016. Run on 22 December 2026 with co
 ## All 16 edges
 
 Average return per month from buying the stocks predicted to do well and selling those
-predicted to do badly. The main bar is t ≥ 3 in both 1990–2009 and 1990–2016.
+predicted to do badly, with the t-statistic in brackets. The main bar is t ≥ 3 in both 1990–2009 and 1990–2016.
 
 <!-- edges -->
-| Edge | 1990–2016 | t | 1990–2009 | t | 2010–2016 | t | Alpha | t | After costs | t | Verdict |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| [Earnings-announcement premium](../hypotheses/H011-announcement-premium.md) | 0.41% | 2.92 | 0.57% | 3.30 | −0.03% | −0.18 | 0.34% | 2.90 | −0.24% | −1.58 | Decayed |
-| [Accruals](../hypotheses/H008-accruals.md) | 0.74% | 2.72 | 0.89% | 2.51 | 0.33% | 1.25 | 0.94% | 3.80 | 0.54% | 2.32 | Not shown |
-| [Low beta](../hypotheses/H001-low-beta.md) | 1.01% | 2.09 | 0.47% | 0.80 | 2.56% | 5.61 | −0.31% | −0.89 | 0.76% | 1.66 | Not shown |
-| [Post-earnings drift](../hypotheses/H010-earnings-drift.md) | 0.44% | 2.07 | 0.51% | 1.87 | 0.22% | 1.30 | 0.20% | 1.23 | 0.29% | 1.36 | Not shown |
-| [Return seasonality](../hypotheses/H016-return-seasonality.md) | 0.52% | 2.05 | 0.84% | 2.83 | −0.41% | −1.59 | 0.58% | 1.90 | −0.18% | −0.80 | Not shown |
-| [Gross profitability](../hypotheses/H006-gross-profitability.md) | 0.47% | 1.85 | 0.60% | 2.02 | 0.10% | 0.21 | 0.46% | 3.40 | 0.34% | 1.30 | Not shown |
-| [Momentum 12-1](../hypotheses/H004-momentum.md) | 0.83% | 1.69 | 0.90% | 1.42 | 0.62% | 1.18 | 1.04% | 1.88 | 0.52% | 1.32 | Not shown |
-| [Net share issuance](../hypotheses/H009-net-share-issuance.md) | 0.34% | 1.56 | 0.44% | 1.58 | 0.07% | 0.27 | 0.20% | 1.40 | 0.25% | 1.16 | Not shown |
-| [Idiosyncratic volatility](../hypotheses/H012-idiosyncratic-volatility.md) | 0.47% | 1.03 | 0.54% | 0.90 | 0.28% | 0.68 | 0.05% | 0.22 | −0.36% | −0.87 | Not shown |
-| [Asset growth](../hypotheses/H007-asset-growth.md) | 0.15% | 0.67 | 0.23% | 0.86 | −0.09% | −0.29 | 0.07% | 0.50 | 0.05% | 0.22 | Not shown |
-| [Lottery stocks (MAX)](../hypotheses/H013-max-lottery.md) | 0.29% | 0.66 | 0.30% | 0.51 | 0.27% | 0.83 | 0.03% | 0.15 | −0.40% | −0.86 | Not shown |
-| [Size](../hypotheses/H002-size.md) | 0.14% | 0.47 | 0.20% | 0.53 | −0.04% | −0.11 | 0.41% | 1.59 | 0.06% | 0.27 | Not shown |
-| [Industry momentum](../hypotheses/H015-industry-momentum.md) | 0.05% | 0.22 | 0.08% | 0.30 | −0.05% | −0.15 | −0.41% | −1.70 | −0.28% | −1.31 | Not shown |
-| [52-week high](../hypotheses/H014-52-week-high.md) | 0.06% | 0.10 | 0.04% | 0.06 | 0.10% | 0.15 | −0.34% | −0.94 | −0.49% | −1.09 | Not shown |
-| [Value](../hypotheses/H003-value.md) | −0.01% | −0.02 | −0.05% | −0.10 | 0.12% | 0.19 | −0.03% | −0.09 | −0.21% | −0.58 | Not shown |
-| [Short-term reversal](../hypotheses/H005-short-term-reversal.md) | −0.16% | −0.62 | −0.25% | −0.80 | 0.12% | 0.40 | −0.12% | −0.41 | −0.96% | −3.02 | Not shown |
+| Edge | 1990–2016 | 1990–2009 | 2010–2016 | Alpha | After costs | Verdict |
+|---|---:|---:|---:|---:|---:|---|
+| [Earnings-announcement premium](../hypotheses/H011-announcement-premium.md) | 0.41% (2.92) | 0.57% (3.30) | −0.03% (−0.18) | 0.34% (2.90) | −0.24% (−1.58) | Decayed |
+| [Accruals](../hypotheses/H008-accruals.md) | 0.74% (2.72) | 0.89% (2.51) | 0.33% (1.25) | 0.94% (3.80) | 0.54% (2.32) | Not shown |
+| [Low beta](../hypotheses/H001-low-beta.md) | 1.01% (2.09) | 0.47% (0.80) | 2.56% (5.61) | −0.31% (−0.89) | 0.76% (1.66) | Not shown |
+| [Post-earnings drift](../hypotheses/H010-earnings-drift.md) | 0.44% (2.07) | 0.51% (1.87) | 0.22% (1.30) | 0.20% (1.23) | 0.29% (1.36) | Not shown |
+| [Return seasonality](../hypotheses/H016-return-seasonality.md) | 0.52% (2.05) | 0.84% (2.83) | −0.41% (−1.59) | 0.58% (1.90) | −0.18% (−0.80) | Not shown |
+| [Gross profitability](../hypotheses/H006-gross-profitability.md) | 0.47% (1.85) | 0.60% (2.02) | 0.10% (0.21) | 0.46% (3.40) | 0.34% (1.30) | Not shown |
+| [Momentum 12-1](../hypotheses/H004-momentum.md) | 0.83% (1.69) | 0.90% (1.42) | 0.62% (1.18) | 1.04% (1.88) | 0.52% (1.32) | Not shown |
+| [Net share issuance](../hypotheses/H009-net-share-issuance.md) | 0.34% (1.56) | 0.44% (1.58) | 0.07% (0.27) | 0.20% (1.40) | 0.25% (1.16) | Not shown |
+| [Idiosyncratic volatility](../hypotheses/H012-idiosyncratic-volatility.md) | 0.47% (1.03) | 0.54% (0.90) | 0.28% (0.68) | 0.05% (0.22) | −0.36% (−0.87) | Not shown |
+| [Asset growth](../hypotheses/H007-asset-growth.md) | 0.15% (0.67) | 0.23% (0.86) | −0.09% (−0.29) | 0.07% (0.50) | 0.05% (0.22) | Not shown |
+| [Lottery stocks (MAX)](../hypotheses/H013-max-lottery.md) | 0.29% (0.66) | 0.30% (0.51) | 0.27% (0.83) | 0.03% (0.15) | −0.40% (−0.86) | Not shown |
+| [Size](../hypotheses/H002-size.md) | 0.14% (0.47) | 0.20% (0.53) | −0.04% (−0.11) | 0.41% (1.59) | 0.06% (0.27) | Not shown |
+| [Industry momentum](../hypotheses/H015-industry-momentum.md) | 0.05% (0.22) | 0.08% (0.30) | −0.05% (−0.15) | −0.41% (−1.70) | −0.28% (−1.31) | Not shown |
+| [52-week high](../hypotheses/H014-52-week-high.md) | 0.06% (0.10) | 0.04% (0.06) | 0.10% (0.15) | −0.34% (−0.94) | −0.49% (−1.09) | Not shown |
+| [Value](../hypotheses/H003-value.md) | −0.01% (−0.02) | −0.05% (−0.10) | 0.12% (0.19) | −0.03% (−0.09) | −0.21% (−0.58) | Not shown |
+| [Short-term reversal](../hypotheses/H005-short-term-reversal.md) | −0.16% (−0.62) | −0.25% (−0.80) | 0.12% (0.40) | −0.12% (−0.41) | −0.96% (−3.02) | Not shown |
 <!-- /edges -->
 
 - **t** measures how sure we are that the return is not luck. Higher is surer.

@@ -1,6 +1,6 @@
 # Do stock-market edges survive an honest test?
 
-[![tests](https://github.com/ptorrescol/Quant-analysis/actions/workflows/tests.yml/badge.svg)](https://github.com/ptorrescol/Quant-analysis/actions/workflows/tests.yml)
+[![tests](https://github.com/ptorrescol/Quantitative-market-analysis/actions/workflows/tests.yml/badge.svg)](https://github.com/ptorrescol/Quantitative-market-analysis/actions/workflows/tests.yml)
 
 Finance research has published hundreds of "edges": simple rules, such as buying
 cheap stocks or recent winners, that seem to beat the market. Many of them look good

@@ -130,9 +130,9 @@ def main():
         f"| {link(r, 'hypotheses/')} | {pct(r['return_pct'])} | {num(r['t'])} | {pct(r['net_investable_pct'])} | {label[r['verdict']]} |"
         for r in rows])
     fill(RESULTS / "README.md", "edges", [
-        "| Edge | 1990–2016 | t | 1990–2009 | t | 2010–2016 | t | Alpha | t | After costs | t | Verdict |", "|---|" + "---:|" * 10 + "---|"] + [
+        "| Edge | 1990–2016 | 1990–2009 | 2010–2016 | Alpha | After costs | Verdict |", "|---|" + "---:|" * 5 + "---|"] + [
         f"| {link(r, '../hypotheses/')} | " + " | ".join(
-            pct(r[a]) + " | " + num(r[b]) for a, b in (("return_pct", "t"), ("return_1990_2009_pct", "t_1990_2009"),
+            f"{pct(r[a])} ({num(r[b])})" for a, b in (("return_pct", "t"), ("return_1990_2009_pct", "t_1990_2009"),
                                                       ("return_2010_2016_pct", "t_2010_2016"), ("alpha_pct", "alpha_t"),
                                                       ("net_investable_pct", "net_investable_t"))) + f" | {label[r['verdict']]} |"
         for r in rows])

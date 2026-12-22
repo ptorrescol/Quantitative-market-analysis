@@ -28,6 +28,10 @@ the bottom afterwards.
 "Not shown" is the level called *False* in the protocol: the main test was missed, which is
 not proof that the edge is zero. See the [full results](../results/README.md).
 
+Each file also gives the sample and publication dates of the original paper. Those of H003,
+H006, H007 and H008 have been checked against the papers; the others still need checking. No
+verdict depends on them.
+
 ## Other files
 - [REGISTRY.md](REGISTRY.md): every test ever run on real data, including secondary versions.
   The count matters, because the more you test, the more lucky winners you get.
