@@ -1,0 +1,35 @@
+# The edges
+
+One file per edge. The top part was committed before the test ran: the prediction, the
+reason behind it, the exact test and what would prove it wrong. The result was added at
+the bottom afterwards.
+
+<!-- index -->
+| ID | Edge | t, 1990–2016 | Verdict |
+|---|---|---:|---|
+| H001 | [Low beta](H001-low-beta.md) | 2.09 | Not shown |
+| H002 | [Size](H002-size.md) | 0.47 | Not shown |
+| H003 | [Value](H003-value.md) | −0.02 | Not shown |
+| H004 | [Momentum 12-1](H004-momentum.md) | 1.69 | Not shown |
+| H005 | [Short-term reversal](H005-short-term-reversal.md) | −0.62 | Not shown |
+| H006 | [Gross profitability](H006-gross-profitability.md) | 1.85 | Not shown |
+| H007 | [Asset growth](H007-asset-growth.md) | 0.67 | Not shown |
+| H008 | [Accruals](H008-accruals.md) | 2.72 | Not shown |
+| H009 | [Net share issuance](H009-net-share-issuance.md) | 1.56 | Not shown |
+| H010 | [Post-earnings drift](H010-earnings-drift.md) | 2.07 | Not shown |
+| H011 | [Earnings-announcement premium](H011-announcement-premium.md) | 2.92 | Decayed |
+| H012 | [Idiosyncratic volatility](H012-idiosyncratic-volatility.md) | 1.03 | Not shown |
+| H013 | [Lottery stocks (MAX)](H013-max-lottery.md) | 0.66 | Not shown |
+| H014 | [52-week high](H014-52-week-high.md) | 0.10 | Not shown |
+| H015 | [Industry momentum](H015-industry-momentum.md) | 0.22 | Not shown |
+| H016 | [Return seasonality](H016-return-seasonality.md) | 2.05 | Not shown |
+<!-- /index -->
+
+"Not shown" is the level called *False* in the protocol: the main test was missed, which is
+not proof that the edge is zero. See the [full results](../results/README.md).
+
+## Other files
+- [REGISTRY.md](REGISTRY.md): every test ever run on real data, including secondary versions.
+  The count matters, because the more you test, the more lucky winners you get.
+- [UNSEAL_LOG.md](UNSEAL_LOG.md): every time the data from 2017 onwards was opened.
+- [TEMPLATE.md](TEMPLATE.md): the form for a new edge.

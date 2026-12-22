@@ -4,7 +4,7 @@
 > frozen. Corrections go under "Amendments" with a date and a reason.
 
 **Registered:** 2026-12-21
-**Status:** registered
+**Status:** tested on 2026-12-22. Verdict: False (not shown). See the results at the end.
 
 ## 1. Hypothesis
 Stocks that rose most over the past year, skipping the latest month, keep beating those that fell most.

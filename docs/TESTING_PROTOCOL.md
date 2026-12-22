@@ -9,6 +9,20 @@ The guiding idea: most published anomalies are weaker than reported, and the
 easiest person to fool is yourself. Every step below exists to remove a specific
 way of fooling ourselves.
 
+**In short:** predict first, need t ≥ 3, check that it lasts, try to break it, and use the
+years from 2017 only once. The [front page](../README.md) has a plain summary.
+
+**Contents**
+- [1. The lifecycle of one edge](#1-the-lifecycle-of-one-edge)
+- [2. Sample splits](#2-sample-splits)
+- [3. Data hygiene rules (point-in-time)](#3-data-hygiene-rules-point-in-time)
+- [4. Statistical tests (the fixed battery)](#4-statistical-tests-the-fixed-battery)
+- [5. Falsification and robustness battery](#5-falsification-and-robustness-battery)
+- [6. The registry (counting every trial)](#6-the-registry-counting-every-trial)
+- [7. Verdict scale](#7-verdict-scale)
+- [8. Software quality rules](#8-software-quality-rules)
+- [Changelog](#changelog)
+
 ---
 
 ## 1. The lifecycle of one edge

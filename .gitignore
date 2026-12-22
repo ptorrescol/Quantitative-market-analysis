@@ -4,6 +4,7 @@ data/
 *.duckdb
 *.duckdb.wal
 *.csv
+!results/*.csv
 *.feather
 *.pkl
 *.h5

@@ -4,7 +4,7 @@
 > frozen. Corrections go under "Amendments" with a date and a reason.
 
 **Registered:** 2026-12-21
-**Status:** registered
+**Status:** tested on 2026-12-22. Verdict: Decayed. See the results at the end.
 
 ## 1. Hypothesis
 Stocks expected to report earnings next month beat stocks that are not.

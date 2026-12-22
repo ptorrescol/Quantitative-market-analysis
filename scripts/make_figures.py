@@ -1,0 +1,149 @@
+"""Draw the charts and tables on the results pages from results/*.csv. Standard library only.
+
+    python scripts/make_figures.py
+"""
+import csv
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+RESULTS = ROOT / "results"
+THEMES = {
+    "light": dict(surface="#ffffff", ink="#191919", soft="#666666", grid="#e4e4e4", a="#257de0", b="#f47230"),
+    "dark": dict(surface="#0d1117", ink="#efefef", soft="#9c9c9c", grid="#2b3138", a="#338ced", b="#e76624"),
+}
+WIDTH, LEFT, RIGHT, ROW = 820, 236, 40, 30
+
+
+def read(name):
+    with open(RESULTS / name, encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+class Chart:
+    def __init__(self, theme, lo, hi, step, rows, title, subtitle, unit=""):
+        self.c, self.lo, self.hi = THEMES[theme], lo, hi
+        self.top, self.bottom = 92, 92 + rows * ROW
+        self.height = self.bottom + 50
+        self.out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {self.height}" role="img" '
+                    f'font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="13">'
+                    f'<title>{title}</title>',
+                    f'<rect width="{WIDTH}" height="{self.height}" rx="8" fill="{self.c["surface"]}"/>']
+        self.text(20, 32, title, size=17, weight=600)
+        self.text(20, 54, subtitle, soft=True)
+        n = round((hi - lo) / step)
+        for i in range(n + 1):
+            v = lo + i * step
+            self.line(self.x(v), self.top, self.x(v), self.bottom, self.c["soft"] if abs(v) < 1e-9 else self.c["grid"])
+            self.text(self.x(v), self.bottom + 20, f"{v:g}".replace("-", "−") + unit, soft=True, anchor="middle")
+
+    def x(self, v):
+        return LEFT + (v - self.lo) / (self.hi - self.lo) * (WIDTH - LEFT - RIGHT)
+
+    def y(self, i):
+        return self.top + (i + .5) * ROW
+
+    def text(self, x, y, s, size=13, weight=400, soft=False, anchor="start", color=None):
+        self.out.append(f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" font-weight="{weight}" text-anchor="{anchor}" '
+                        f'fill="{color or self.c["soft" if soft else "ink"]}">{s}</text>')
+
+    def line(self, x1, y1, x2, y2, color, width=1, dash=""):
+        self.out.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{color}" '
+                        f'stroke-width="{width}"' + (f' stroke-dasharray="{dash}"' if dash else "") + "/>")
+
+    def bar(self, i, v, color):
+        """Square at zero, rounded at the value."""
+        x0, x1, h = self.x(0), self.x(v), 16
+        y, s = self.y(i) - h / 2, 1 if v >= 0 else -1
+        r = min(4, abs(x1 - x0))
+        self.out.append(f'<path fill="{color}" d="M{x0:.1f} {y}H{x1 - s * r:.1f}Q{x1:.1f} {y} {x1:.1f} {y + r}'
+                        f'V{y + h - r}Q{x1:.1f} {y + h} {x1 - s * r:.1f} {y + h}H{x0:.1f}Z"/>')
+
+    def dot(self, x, y, color):
+        self.out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="6" fill="{color}" stroke="{self.c["surface"]}" stroke-width="2"/>')
+
+    def save(self, name):
+        (RESULTS / "figures" / name).write_text("\n".join(self.out) + "\n</svg>\n", encoding="utf-8")
+
+
+def hurdle_chart(rows, theme):
+    c = Chart(theme, -1, 4, 1, len(rows), "No edge reaches the bar",
+              "t-statistic of the average monthly return, 1990–2016. An edge needs at least 3.")
+    for i, r in enumerate(rows):
+        v = float(r["t"])
+        c.text(LEFT - 14, c.y(i) + 4, r["edge"], anchor="end")
+        c.bar(i, v, c.c["a"])
+        if v > 2.5:                                  # inside the bar, clear of the line at 3
+            c.text(c.x(v) - 8, c.y(i) + 4, num(v), weight=600, anchor="end", color="#ffffff")
+        else:
+            c.text(c.x(v) + (7 if v >= 0 else -7), c.y(i) + 4, num(v), anchor="start" if v >= 0 else "end")
+    c.line(c.x(3), c.top - 8, c.x(3), c.bottom, c.c["soft"], 1.5, "6 4")
+    c.text(c.x(3), c.top - 14, "Needed: t = 3", soft=True, anchor="middle")
+    c.save(f"hurdle-{theme}.svg")
+
+
+def decay_chart(rows, theme):
+    rows = sorted(rows, key=lambda r: -float(r["return_1990_2009_pct"]))
+    c = Chart(theme, -.5, 3, .5, len(rows), "Most edges earned less after 2009",
+              "Average return per month before costs, in the two periods.", "%")
+    for x, color, label in ((LEFT, "a", "1990–2009"), (LEFT + 110, "b", "2010–2016")):
+        c.dot(x + 6, c.top - 18, c.c[color])
+        c.text(x + 18, c.top - 14, label)
+    for i, r in enumerate(rows):
+        a, b = c.x(float(r["return_1990_2009_pct"])), c.x(float(r["return_2010_2016_pct"]))
+        c.text(LEFT - 14, c.y(i) + 4, r["edge"], anchor="end")
+        c.line(a, c.y(i), b, c.y(i), c.c["soft"], 2)
+        c.dot(a, c.y(i), c.c["a"])
+        c.dot(b, c.y(i), c.c["b"])
+    c.save(f"decay-{theme}.svg")
+
+
+def pct(v):
+    return f"{float(v):.2f}%".replace("-", "−")
+
+
+def num(v):
+    return f"{float(v):.2f}".replace("-", "−")
+
+
+def fill(path, name, table):
+    """Replace what stands between <!-- name --> and <!-- /name -->."""
+    text = path.read_text(encoding="utf-8")
+    new, n = re.subn(f"(<!-- {name} -->\n).*?(<!-- /{name} -->)", lambda m: m[1] + "\n".join(table) + "\n" + m[2], text, flags=re.S)
+    if n != 1:
+        raise SystemExit(f"{path}: marker {name} not found once")
+    path.write_text(new, encoding="utf-8")
+
+
+def main():
+    rows = sorted(read("scorecard.csv"), key=lambda r: -float(r["t"]))
+    for theme in THEMES:
+        hurdle_chart(rows, theme)
+        decay_chart(rows, theme)
+    files = {p.name[:4]: p.name for p in (ROOT / "hypotheses").glob("H[0-9]*.md")}
+    label = {"False": "Not shown", "Decayed": "Decayed"}
+
+    def link(r, base):
+        return f"[{r['edge']}]({base}{files[r['id']]})"
+
+    fill(ROOT / "README.md", "results", ["| Edge | Return per month | t | After costs* | Verdict |", "|---|---:|---:|---:|---|"] + [
+        f"| {link(r, 'hypotheses/')} | {pct(r['return_pct'])} | {num(r['t'])} | {pct(r['net_investable_pct'])} | {label[r['verdict']]} |"
+        for r in rows])
+    fill(RESULTS / "README.md", "edges", [
+        "| Edge | 1990–2016 | t | 1990–2009 | t | 2010–2016 | t | Alpha | t | After costs | t | Verdict |", "|---|" + "---:|" * 10 + "---|"] + [
+        f"| {link(r, '../hypotheses/')} | " + " | ".join(
+            pct(r[a]) + " | " + num(r[b]) for a, b in (("return_pct", "t"), ("return_1990_2009_pct", "t_1990_2009"),
+                                                      ("return_2010_2016_pct", "t_2010_2016"), ("alpha_pct", "alpha_t"),
+                                                      ("net_investable_pct", "net_investable_t"))) + f" | {label[r['verdict']]} |"
+        for r in rows])
+    names = {"MKT": "Market", "SMB": "Size", "HML": "Value", "RMW": "Profitability", "CMA": "Investment", "MOM": "Momentum",
+             "STREV": "Short-term reversal"}
+    fill(RESULTS / "README.md", "factors", ["| Factor | Correlation | Ours | Published | Gap | Result |", "|---|" + "---:|" * 4 + "---|"] + [
+        f"| {names[r['factor']]} | {float(r['corr']):.3f} | {pct(r['ours_pct'])} | {pct(r['published_pct'])} | "
+        + f"{float(r['diff_pct']):+.3f}%".replace("-", "−") + f" | {'pass' if r['pass'] == 'True' else 'missed'} |" for r in read("factor_check.csv")])
+    fill(ROOT / "hypotheses" / "README.md", "index", ["| ID | Edge | t, 1990–2016 | Verdict |", "|---|---|---:|---|"] + [
+        f"| {r['id']} | {link(r, '')} | {num(r['t'])} | {label[r['verdict']]} |" for r in sorted(rows, key=lambda r: r["id"])])
+
+
+if __name__ == "__main__":
+    main()

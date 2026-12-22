@@ -29,50 +29,21 @@ quarterly accounting data.
 
 ## Phases
 
-### Phase 0: Setup
-- Repository structure, test framework, CI on synthetic data.
-- Dedicated Python environment on the cluster (never touching the database's
-  production environments), DuckDB version compatible with the shared file.
+| Phase | What it involves | State |
+|---|---|---|
+| 1. Rules | Write the testing protocol and explore the data to fix its open choices (the exploration is not published) | done |
+| 2. Engine | Build the code and test it on simulated markets with known answers | done |
+| 3. Factor check | Rebuild seven standard factors and compare them with the published ones | done |
+| 4. Testing | One registration per edge, then the test and a verdict | 16 edges done, more to come |
+| 5. Report | Adjust for the number of tests, study decay after publication, write it up | to do |
 
-### Phase 1: Exploratory data analysis (results kept private)
-The EDA answers questions that decide the protocol's open parameters:
-- Coverage: number of securities and firms per year; first and last dates of
-  every table; actual names of SQL objects.
-- Quality: missing returns, negative (quote-based) prices, duplicate keys,
-  extreme returns, gaps in trading days.
-- Delistings: how delisting returns appear in CRSP v2 daily returns, and how
-  many are missing.
-- Fundamentals: RDQ coverage by year, distribution of the lag from period end
-  to report date, coverage of key items (assets, equity, earnings, sales).
-- Linking: share of CRSP common stocks with a Compustat link per year, by link
-  type, and how often one company quarter maps to several securities.
-- Universe: size of the investable universe per year after the default filters.
-
-The EDA is private, code and outputs included. Its conclusions are written into
-the protocol as frozen choices.
-
-### Phase 2: Testing infrastructure
-Point-in-time panel builder, universe filters, portfolio engine, statistics
-library, holdout seal, registry. Built test-first; must pass the synthetic
-planted-edge and synthetic-null checks.
-
-### Phase 3: Calibration on known answers
-Rebuild market, size, value, profitability, investment and momentum factors
-and compare them with published factor returns. Replicate the classic
-anomalies and compare with published t-statistics. Only once this matches do
-we trust the pipeline.
-
-### Phase 4: Testing edges
-One registration per edge, in the order below. Each ends with a verdict.
-
-### Phase 5: Synthesis
-Multiple-testing adjustment across all edges, a scorecard, post-publication
-decay analysis, and a written report.
+The results so far are in [results/](../results/README.md).
 
 ## Candidate edges
 
 Ordered roughly from "calibration" to "contested". Each becomes a registration
-in `hypotheses/` before it is tested.
+in `hypotheses/` before it is tested. **Numbers 1 to 16 have been tested**
+([results](../results/README.md)); 17 to 19 have not.
 
 **Calibration set (expected to replicate; used to validate the pipeline)**
 1. Market beta (the flat security market line / betting-against-beta)
@@ -94,7 +65,7 @@ in `hypotheses/` before it is tested.
 12. Idiosyncratic volatility (Ang, Hodrick, Xing and Zhang 2006)
 13. MAX / lottery stocks (Bali, Cakici and Whitelaw 2011)
 14. 52-week high (George and Hwang 2004)
-15. Industry momentum (Moskowitz and Grinblatt 1999) with GICS history
+15. Industry momentum (Moskowitz and Grinblatt 1999)
 16. Return seasonality (Heston and Sadka 2008)
 
 **Event and calendar edges (likely candidates for *false* or *decayed*)**
@@ -111,8 +82,3 @@ new trials in the multiple-testing correction.
 - A reproducible run (commit, data snapshot, config, seed).
 - The full battery from the protocol, all reported.
 - A verdict from the fixed scale, with a one-paragraph justification.
-
-## Compute etiquette
-All real-data work runs on the university cluster through Slurm batch jobs on
-the CPU partition, with modest requests sized from previous runs, small-sample
-tests first, and read-only access to the shared database.
