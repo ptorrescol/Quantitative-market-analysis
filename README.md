@@ -103,7 +103,7 @@ The exact rules are in the [testing protocol](docs/TESTING_PROTOCOL.md).
 - [x] Build the engine and test it on simulated markets
 - [x] Match the published factors
 - [x] Test the first 16 edges
-- [ ] Test a second batch: [five ideas are planned](docs/NEXT_BATCH.md), including two on the Nasdaq
+- [ ] Test a second batch: [20 ideas are planned](docs/NEXT_BATCH.md), including three on the Nasdaq
 - [ ] Give the final exam on 2017 onwards to any edge that qualifies
 - [ ] Write the final report
 
