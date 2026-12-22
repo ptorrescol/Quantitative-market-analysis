@@ -13,6 +13,10 @@ THEMES = {
     "light": dict(surface="#ffffff", ink="#191919", soft="#666666", grid="#e4e4e4", a="#257de0", b="#f47230"),
     "dark": dict(surface="#0d1117", ink="#efefef", soft="#9c9c9c", grid="#2b3138", a="#338ced", b="#e76624"),
 }
+# Ideas taken from the 1990-2016 results: judged only on the years from 2017.
+LATER_ONLY = [("H017", "Net share issuance, every stock counted equally", "1.62 (2017–2025)", "Not supported by new years"),
+              ("H018", "Post-earnings drift, every stock counted equally", "–", "Not judged"),
+              ("H019", "One edge made of all 16", "–", "Not judged")]
 WIDTH, LEFT, RIGHT, ROW = 820, 236, 40, 30
 
 
@@ -109,6 +113,37 @@ def periods_chart(rows, theme):
     c.save(f"noa-{theme}.svg")
 
 
+def funnel_chart(first, second, theme):
+    """How many edges are left after each step."""
+    early = {r["id"]: float(r.get("t_1990_2009") or r.get("t_early")) for r in first + second}
+    strong = [r for r in first + second if float(r["t"]) >= 3 and early[r["id"]] >= 3]
+    lasted = [r for r in strong if r["verdict"] != "Decayed"]
+    passed = [r for r in lasted if r["verdict"].startswith("Real")]
+    steps = [("Tested on 1990–2016", len(first + second)), ("Strong enough", len(strong)), ("Still there in 2010–2016", len(lasted)),
+             ("Survived costs and stress", len(passed)), ("Held on the locked years", len(passed))]
+    c = Chart(theme, 0, 40, 10, len(steps), "Most edges fail the first step", "Number of edges left after each step.")
+    for i, (name, n) in enumerate(steps):
+        c.text(LEFT - 14, c.y(i) + 4, name, anchor="end")
+        c.bar(i, n, c.c["b" if i == len(steps) - 1 else "a"])
+        c.text(c.x(n) + 8, c.y(i) + 4, str(n), weight=600)
+    c.save(f"funnel-{theme}.svg")
+
+
+def outcomes(rows, files):
+    """One line per verdict, for the front page."""
+    rows = [(r["verdict"], r["id"], r["edge"]) for r in rows] + [(v, i, name) for i, name, _, v in LATER_ONLY]
+    kinds = [("Real and tradable", "**Passed everything**"), ("Fragile", "**Real on paper, lost to costs**"),
+             ("Decayed", "**Worked once, then faded**"), ("False", "**Evidence too weak**"),
+             ("Not supported by new years", "**Did not hold on new years**"),
+             ("Not testable", "**Too little data to say**"), ("Not judged", "**Waiting for the final exam**")]
+    table = ["| Outcome | Edges | Which ones |", "|---|---:|---|"]
+    for verdict, name in kinds:
+        hits = sorted((i, e) for v, i, e in rows if v == verdict)
+        if hits:
+            table.append(f"| {name} | {len(hits)} | " + ", ".join(f"[{e}](hypotheses/{files[i]})" for i, e in hits) + " |")
+    return table
+
+
 def decay_chart(rows, theme):
     rows = sorted(rows, key=lambda r: -float(r["return_1990_2009_pct"]))
     c = Chart(theme, -.5, 3, .5, len(rows), "Most edges earned less after 2009",
@@ -149,6 +184,7 @@ def main():
         hurdle_chart(rows, theme)
         decay_chart(rows, theme)
         second_hurdle_chart(second, theme)
+        funnel_chart(rows, second, theme)
         periods_chart(read("net_operating_assets.csv"), theme)
     files = {p.name[:4]: p.name for p in (ROOT / "hypotheses").glob("H[0-9]*.md")}
     label = {"False": "Not shown", "Decayed": "Decayed", "Fragile": "Lost to costs", "Not testable": "Too little data",
@@ -157,9 +193,7 @@ def main():
     def link(r, base):
         return f"[{r['edge']}]({base}{files[r['id']]})"
 
-    fill(ROOT / "README.md", "results", ["| Edge | Return per month | t | After costs* | Verdict |", "|---|---:|---:|---:|---|"] + [
-        f"| {link(r, 'hypotheses/')} | {pct(r['return_pct'])} | {num(r['t'])} | {pct(r['net_investable_pct'])} | {label[r['verdict']]} |"
-        for r in rows])
+    fill(ROOT / "README.md", "outcomes", outcomes(rows + second, files))
     fill(RESULTS / "README.md", "edges", [
         "| Edge | 1990–2016 | 1990–2009 | 2010–2016 | Alpha | After costs | Verdict |", "|---|" + "---:|" * 5 + "---|"] + [
         f"| {link(r, '../hypotheses/')} | " + " | ".join(
@@ -183,20 +217,14 @@ def second_tables(second, files, label, link):
         v = f"{float(r[a]):.3f}%".replace("-", "−") + " a day" if daily else pct(r[a])
         return f"{v} ({num(r[b])})"
 
-    fill(ROOT / "README.md", "results2", ["| Edge | Return per month | t | After costs* | Verdict |", "|---|---:|---:|---:|---|"] + [
-        f"| {link(r, 'hypotheses/')} | {value(r, 'return_pct', 't').rsplit(' (', 1)[0]} | {num(r['t'])} | {pct(r['net_investable_pct'])} | {label[r['verdict']]} |"
-        for r in second])
     fill(RESULTS / "SECOND_BATCH.md", "edges", [
         "| Edge | To 2016 | To 2009 | 2010–2016 | Alpha | After costs | Verdict |", "|---|" + "---:|" * 5 + "---|"] + [
         f"| {link(r, '../hypotheses/')} | " + " | ".join(
             value(r, a, b) for a, b in (("return_pct", "t"), ("return_early_pct", "t_early"), ("return_2010_2016_pct", "t_2010_2016"),
                                         ("alpha_pct", "alpha_t"), ("net_investable_pct", "net_investable_t")))
         + f" | {label[r['verdict']]} |" for r in second])
-    other = [("H017", "Net share issuance, every stock counted equally", "1.62 (2017–2025)", "Not supported by new years"),
-             ("H018", "Post-earnings drift, every stock counted equally", "–", "Not judged"),
-             ("H019", "One edge made of all 16", "–", "Not judged")]
     fill(ROOT / "hypotheses" / "README.md", "index2", ["| ID | Edge | t, to 2016 | Verdict |", "|---|---|---:|---|"] + [
-        f"| {i} | [{name}]({files[i]}) | {t} | {v} |" for i, name, t, v in other] + [
+        f"| {i} | [{name}]({files[i]}) | {t} | {v} |" for i, name, t, v in LATER_ONLY] + [
         f"| {r['id']} | {link(r, '')} | {num(r['t'])} | {label[r['verdict']]} |" for r in sorted(second, key=lambda r: r["id"])])
 
 
