@@ -32,6 +32,7 @@ holds every fixed number of the protocol.
 | | `inventions.py` | the invention map: companies linked by their patents |
 | | `company_links.py` | which stock an SEC filer had on the day of a filing |
 | | `report_changes.py` | what companies rewrite in their annual reports |
+| | `factory_heat.py` | how hot the furnaces of a company are, seen from space, and whether its sales follow |
 | Rank | `signals.py` | the signals and the control variables |
 | | `portfolios.py` | groups on NYSE breakpoints, returns, turnover and costs |
 | Test | `stats.py`, `regressions.py` | t-statistics, bootstrap, corrections for many tests, Fama–MacBeth |

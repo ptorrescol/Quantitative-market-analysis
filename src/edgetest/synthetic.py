@@ -179,6 +179,7 @@ def write_market(root, seed: int = 1, n_stocks: int = 160, start="1984-01-02", e
 
     write_outside(root, permno, seed, days, poison)
     reports = write_reports(root, permno, seed, days, poison)
+    write_factory_heat(root, permno, seed, days, poison)
 
     q, i = (x.ravel() for x in np.meshgrid(np.arange(Q), np.arange(N), indexing="ij"))
     at = .05 * shares * np.exp(rng.normal(-.5, .6, N)) * np.exp(np.cumsum(rng.normal(.01, .03, (Q, N)), axis=0))
@@ -256,3 +257,19 @@ def write_reports(root: Path, permno: np.ndarray, seed: int, days: pd.DatetimeIn
         f.loc[f["filed"] >= "2017-01-01", ["jaccard", "bad_added"]] = [-1e9, 1e9]
     f.drop(columns="permno").to_parquet(root / "extra" / "report_changes.parquet", index=False)
     return f
+
+
+def write_factory_heat(root: Path, permno: np.ndarray, seed: int, days: pd.DatetimeIndex, poison: bool) -> None:
+    """Images of two factories for every other company, about one a month each, as made by scripts/heat/."""
+    rng, owners = np.random.default_rng(seed + 4000), np.arange(0, len(permno), 2)
+    when = pd.date_range("1994-01-05", days[-1], freq="16D")
+    k, i, plant = (x.ravel() for x in np.meshgrid(np.arange(len(when)), owners, [0, 1], indexing="ij"))
+    seen = rng.random(len(k)) < .5                                          # clouds
+    k, i, plant = k[seen], i[seen], plant[seen]
+    f = pd.DataFrame({"fid": np.char.add(np.char.mod("F%d_", i), plant.astype(str)), "date": when[k], "dh": rng.normal(0, 2, len(k)),
+                      "company": np.array(company_names(len(permno))[1])[i], "cik": permno[i] + 1_000_000,
+                      "sic": np.array(["3312", "2911", "3241"])[(i // 2 + plant) % 3], "share": np.where((i % 5 == 0) & (plant == 1), .1, 1.0)})
+    f["known"] = f["date"] + pd.Timedelta(days=30)
+    if poison:
+        f.loc[f["known"] >= "2017-01-01", "dh"] = 1e9
+    f.to_parquet(root / "extra" / "factory_heat.parquet", index=False)

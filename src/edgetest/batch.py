@@ -4,8 +4,9 @@ An edge states in its registration which factors its data depends on (`needs`).
 If one of those misses its calibration limit, the edge is not run and no number
 about it is produced. This part never sees 2017 or later; `final` does, afterwards.
 
-Three kinds of registration: stocks ranked on a signal (the default), `timing` for
-index strategies, and `mix` for one edge made of others. `judge: later` marks an idea
+Four kinds of registration: stocks ranked on a signal (the default), `timing` for
+index strategies, `mix` for one edge made of others, and `sales` for a check against
+reported sales that uses no returns. `judge: later` marks an idea
 taken from 1990-2016 results: here it only gets its background number.
 """
 from __future__ import annotations
@@ -23,7 +24,7 @@ from pathlib import Path
 import pandas as pd
 import yaml
 
-from . import calibrate, mix, registry, stats, timing
+from . import calibrate, factory_heat, mix, registry, stats, timing
 from .battery import Battery, daily_results, run_battery, write_battery
 from .config import REPO, Protocol, provenance
 from .factors import build_q_factors
@@ -37,6 +38,7 @@ KNOWN = FIELDS | {"edge", "variants", "needs", "own_factor", "timing_specific", 
                   "published_sample", "judge", "coverage", "coverage_among"}
 TIMING = {"edge", "kind", "strategy", "index", "variants", "prior_exposure", "published_sample"}
 MIX = {"edge", "kind", "judge", "families", "needs"}
+SALES = {"edge", "kind"}
 CORE = ["MKT", "SMB"]
 KEEP = ["permno", "month", "ret_month", "cap", "me", "exch", "siccd", "size_q", "investable", "half_spread",
         "fwd_ret_skip", "fwd_ret_skip_hedged", "fwd_assumed", "fwd_assumed_skip", "fwd_ret", "rdq_known"]
@@ -65,7 +67,7 @@ def validate(raw: dict) -> None:
     if kind(raw) == "stocks":
         make_specs(raw)
         return
-    allowed = {"timing": TIMING, "mix": MIX}[kind(raw)]
+    allowed = {"timing": TIMING, "mix": MIX, "sales": SALES}[kind(raw)]
     if set(raw) - allowed:
         raise ValueError(f"unknown fields in the registration: {sorted(set(raw) - allowed)}")
     if kind(raw) == "timing" and (raw["strategy"] not in timing.UNIT or raw["index"] not in INDEXES):
@@ -312,7 +314,7 @@ def run(db, protocol: Protocol, out: Path, data_cfg: dict, hypotheses: dict[str,
     go = [h for h in hypotheses if not blocked[h]]
     status = {h: "to run" if not b else "not run: " + ", ".join(b) + " missed" for h, b in blocked.items()}
     n_trials = len(registry.read(repo)) + sum(trials(hypotheses[h]) for h in go)
-    results, card, recheck, series, errors, rows = [], pd.DataFrame(), pd.DataFrame(), {}, {}, []
+    results, card, recheck, series, errors, rows, checked = [], pd.DataFrame(), pd.DataFrame(), {}, {}, [], []
     if go:
         factors, swapped = alpha_factors(prep)
         factors.rename_axis("month").to_csv(edges / "alpha_factors.csv")
@@ -324,6 +326,14 @@ def run(db, protocol: Protocol, out: Path, data_cfg: dict, hypotheses: dict[str,
                 days = index_data(db, prep.panel, protocol, rf)
             except Exception:
                 errors |= {h: traceback.format_exc() for h in go if kind(hypotheses[h]) == "timing"}
+        for h in (h for h in go if kind(hypotheses[h]) == "sales"):
+            try:
+                first = factory_heat.write_sales_check(db, prep.statements, protocol, edges / h, f"{h} {hypotheses[h]['edge']}")
+                status[h] = f"done, no returns used: {first['verdict']}"
+                checked.append({"id": h, "edge": hypotheses[h]["edge"], "variant": "primary", "sample": "1990-2016", "date": date.today(),
+                                "commit": provenance(protocol)["commit"], "t": f"{first['t']:.2f}", "notes": "sales, not returns"})
+            except Exception:
+                errors[h] = traceback.format_exc()
         panel = prepare(prep, protocol, signals_used(hypotheses, repo) | {"age"})
         del prep.panel, prep.statements
         used = {v.signal for h in go if kind(hypotheses[h]) == "stocks" for spec, more in [make_specs(hypotheses[h])] for v in [spec, *more]}
@@ -333,7 +343,7 @@ def run(db, protocol: Protocol, out: Path, data_cfg: dict, hypotheses: dict[str,
         jobs = {h: {} for h in go if kind(hypotheses[h]) == "stocks" and not is_later(hypotheses[h])}
         results, failed = run_edges(db, panel, factors, jobs, hypotheses, protocol, tmp, edges, meta, n_trials, workers)
         errors |= failed
-        for h in (h for h in go if h not in jobs and h not in errors):
+        for h in (h for h in go if h not in jobs and h not in errors and kind(hypotheses[h]) != "sales"):
             raw = hypotheses[h]
             m = {**meta, "hypothesis": h, "spec": raw}
             try:
@@ -368,6 +378,8 @@ def run(db, protocol: Protocol, out: Path, data_cfg: dict, hypotheses: dict[str,
         ls.rename_axis("month").to_csv(edges / "all_long_short.csv")
         ls.corr().rename_axis("id").to_csv(edges / "correlations.csv")
         rows = registry_rows(results, hypotheses, "1990-2016", protocol)
+    rows += checked
+    if rows:
         pd.DataFrame(rows).to_csv(edges / "registry_rows.csv", index=False)
     table = pd.DataFrame([{"id": h, "edge": hypotheses[h]["edge"], "status": s} for h, s in status.items()])
     text = ["# Edges", "", "Returns 1990 to 2016. Nothing here has seen 2017 or later.", "", md_table(table), ""]

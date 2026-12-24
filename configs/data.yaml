@@ -51,6 +51,11 @@ sources:
     path: report_changes.parquet
     columns: {cik: cik, company: company, sic: sic, filed: filed, period: period, n_new: n_new, n_old: n_old,
               jaccard: jaccard, own_added: own_added, own_removed: own_removed, bad_added: bad_added, bad_removed: bad_removed}
+  factory_heat:                    # made by scripts/heat/, see src/edgetest/factory_heat.py
+    optional: true
+    root: ${EDGETEST_EXTRA_ROOT}
+    path: factory_heat.parquet
+    columns: {fid: fid, date: date, known: known, dh: dh, company: company, cik: cik, sic: sic, share: share}
   company_ids:                     # the SEC number (CIK) of each company, to link reports to stocks
     optional: true
     path: processed/fundamentals.parquet
