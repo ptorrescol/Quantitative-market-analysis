@@ -240,7 +240,7 @@ def analyse(p: pd.DataFrame, spec: SortSpec, factors: pd.DataFrame, protocol: Pr
     answers.append({"question": "Needs short selling?", "result": result, "detail": "long side minus market: " + text})
     fits = 0
     for m in sorted(S["sizes_musd"]):                    # the first size that fails ends it
-        if not pays("size", side="long and short", side_musd=m)[0] != "survives":
+        if pays("size", side="long and short", side_musd=m)[0] != "survives":
             break
         fits = m
     answers.append({"question": "How much money fits in it?", "result": "reported only",
