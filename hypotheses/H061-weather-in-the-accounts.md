@@ -58,7 +58,8 @@ over months, so every fiscal quarter gets the sum of its own three months.
 
 **Signal.** `weather_news` at the end of month t: the company's coefficients times the weather news of the months
 after its last reported fiscal quarter, up to and including t. That is the weather that already happened and is in no
-report yet. Missing if the last reported quarter ended more than 200 days ago, which leaves at most six months.
+report yet. For a report without a date the rule of the protocol applies (90 or 120 days after the quarter), so weather
+that was in fact reported can stay in the signal for some weeks: old news, never early news. Missing if the last reported quarter ended more than 200 days ago, which leaves at most six months.
 `weather_sales`: the same, learned from `saleq`.
 
 **When it was known.** Weather of month t is dated the last day of t. The readings of the last evening are public
@@ -103,8 +104,8 @@ To reach t = 3 the edge needs a yearly Sharpe ratio of about 0.67 in development
 (20 years) and 0.58 in 1990-2016 (27 years). A weaker edge can be real and still
 miss the hurdle: that result will be read as "not shown", not as "shown to be zero".
 
-All companies share the same weather, so the learning has one draw of it per quarter, about 20 in the first model and
-130 in the last, however many companies there are.
+All companies share the same weather, so the learning has one draw of it per quarter, about 7 in the first model
+(December 1986), 19 in the one of December 1989 and 130 in the last, however many companies there are.
 
 ## 8. What would falsify it
 Wrong sign, or no better than shuffled signals: False. Alpha below half the raw
@@ -118,6 +119,8 @@ The weather does not predict profits (section 1b): the explanation is wrong, wha
   predict that they do, so the edge is then a bet on few industries and may fail the check for "one industry".
 - Energy prices move with the weather at once, so part of the effect is in prices within days.
 - Cold winters lift gas prices and energy stocks together: the signal may be momentum of energy stocks (H004, H015).
+- Coefficients are larger for companies with volatile profits, so both extreme groups hold about 2.7 times as volatile companies
+  as the middle one (simulated). It is the same on both sides, so it adds noise and not a direction.
 - Weather is one draw a month for all stocks. The groups are bets on a few industries that turn around with the
   weather, and one winter can make the result.
 - The weights are the population of about 2014 in every year, so growing cities in the South and West count too much
@@ -130,7 +133,8 @@ The weather does not predict profits (section 1b): the explanation is wrong, wha
 - Skill is measured with the weather *news* of the reported quarter, although the learning uses the weather *change*
   on a year ago. Measured with the change, pure noise shows skill: profit changes and weather changes both reverse
   after a year. In eight simulated worlds with random profits and the real weather, the change gave an average rank
-  correlation of 0.08 with t-statistics of 8 to 10, and the news gave 0.00 with t-statistics between -0.6 and 0.2.
+  correlation of 0.08 with t-statistics of 8 to 10, and the news gave 0.00. In 60 more worlds for each of several kinds of
+  random profits, with lasting industry shocks, the news never reached t = 2 (from -3.7 to 1.6).
   The trading signal uses only news and does not have this problem.
 - Weather news, not the change, goes into the signal, because last year's weather is already in last year's report.
 
