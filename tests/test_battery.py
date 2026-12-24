@@ -174,8 +174,15 @@ def test_few_stocks_are_not_evidence_against_an_edge(light):
     B = run_battery(p, SortSpec("signal", weighting="ew", n_bins=3, min_leg=10), light, factors=fake_factors(p))
     c = pd.DataFrame(B.checks).set_index("check")
     assert c.loc["Fama-MacBeth with controls", "result"] == "not run"
+    assert "Fama-MacBeth with controls" in B.not_run() and "holdout" not in B.not_run()
     assert c.loc["not a few firms or one industry", "result"] == "not run" and "too few stocks left: without" in c.loc[
         "not a few firms or one industry", "detail"]
+
+
+def test_other_weighting_stays_sealed_when_only_later_years_are_judged(light):
+    p = with_controls(simulate_panel(light, seed=3, n_stocks=300, months=432))
+    B = run_battery(p, SortSpec("signal", weighting="ew"), light, factors=fake_factors(p), confirm={"earlier_mean": .001, "tests": 3})
+    assert set(B.tables["sorts"]["weighting"]) == {"ew"}
 
 
 def test_later_slopes_of_other_signals_are_not_shown(light):

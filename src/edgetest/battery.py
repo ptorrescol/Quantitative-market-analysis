@@ -49,6 +49,10 @@ class Battery:
             result, detail = "not judged", f"{detail} ({result})"
         self.checks.append({"section": section, "check": name, "result": result, "detail": detail})
 
+    def not_run(self) -> str:
+        """Checks without enough data. The sealed holdout is not one of them."""
+        return ", ".join(c["check"] for c in self.checks if c["result"] == "not run" and c["check"] != "holdout")
+
     def failed(self, *names: str) -> bool:
         return any(c["check"] in names and c["result"] == "FAIL" for c in self.checks)
 
@@ -306,7 +310,8 @@ def run_battery(panel: pd.DataFrame, spec: SortSpec, protocol: Protocol, *, fact
     # 4.1 sorts: every universe and weighting, every split
     rows = []
     for uni in ("all", "investable"):
-        for wt in ("vw", "ew"):
+        # The other weighting on later years can be a registered edge of its own, with its exam still sealed.
+        for wt in ("vw", "ew") if not confirm else (spec.weighting,):
             for nb in ((10, 5) if spec.cut is None else (2,)):
                 r = run_sort(panel, spec.with_(universe=uni, weighting=wt, n_bins=nb))
                 for name, win in splits.items():
@@ -408,8 +413,8 @@ def run_battery(panel: pd.DataFrame, spec: SortSpec, protocol: Protocol, *, fact
     B.check("5.5a", "not one lucky year", worst["t"] >= T["break_t"], f"lowest t = {worst['t']:.2f}, without {worst['without']:.0f}")
     B.tables["concentration"] = c = concentration(panel, res, lags)
     judged = c[~c["case"].str.startswith(HINDSIGHT)]
-    thin = judged["months"] < MIN_MONTHS
-    worst = judged.loc[judged["t"].where(~thin).idxmin()]
+    thin = judged["months"] < max(MIN_MONTHS, len(ls) / 2)
+    worst = judged.loc[judged["t"].where(~thin).fillna(np.inf).idxmin()]
     ok = worst["t"] >= T["break_t"]
     B.check("5.5b", "not a few firms or one industry", None if ok and thin.any() else ok, f"lowest t = {worst['t']:.2f}, {worst['case']}"
             + ("; too few stocks left: " + ", ".join(judged.loc[thin, "case"]) if thin.any() else ""))

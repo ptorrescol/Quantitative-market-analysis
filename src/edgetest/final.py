@@ -56,7 +56,8 @@ def decide(b: Batch, hypotheses: dict[str, dict]) -> pd.DataFrame:
         elif is_later(raw):
             why = "yes: judged on these years from the start"
         elif str(verdict.get(h, "")).startswith("Open: passed so far"):
-            why = "yes: passed every check on 1990-2016"
+            skipped = b.card.set_index("id")["not_run"].get(h, "")
+            why = "yes: passed every check on 1990-2016" + (f", except those not run: {skipped}" if skipped else "")
         else:
             why = f"sealed: {verdict.get(h, 'no verdict')} on 1990-2016"
         rows.append({"id": h, "edge": raw["edge"], "sits": why.startswith("yes"), "why": why})
@@ -234,7 +235,8 @@ def run(open_db, protocol: Protocol, out: Path, data_cfg: dict, hypotheses: dict
         (final / f"{h}_error.txt").write_text(why)
         note[h] = "OPENED, but the tests stopped with an ERROR"
     for r in results:
-        note[r["hyp"]] = "opened: " + r["row"]["suggested_verdict"]
+        skipped = r["row"]["not_run"]
+        note[r["hyp"]] = "opened: " + r["row"]["suggested_verdict"] + (f" (not run: {skipped})" if skipped else "")
     new = registry_rows([r for r in results if r["hyp"] in later], hypotheses, "2017-latest", protocol)
     everything = pd.concat([registry.read(repo), pd.DataFrame([*b.rows, *new], columns=registry.COLUMNS)], ignore_index=True)
     everything["t"] = pd.to_numeric(everything["t"], errors="coerce")

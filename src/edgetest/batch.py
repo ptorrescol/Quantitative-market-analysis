@@ -144,7 +144,7 @@ def summary(hyp: str, raw: dict, B: Battery) -> dict:
         "development_pct": pct("development"), "validation_pct": pct("validation"),
         "alpha_pct": a.get("alpha_pct", nan), "alpha_t": a.get("t", nan),
         "net_investable_pct": 100 * net.get("mean", nan), "net_investable_t": net.get("t", nan),
-        "failed": sum(c["result"] == "FAIL" for c in B.checks), "suggested_verdict": B.verdict}}
+        "failed": sum(c["result"] == "FAIL" for c in B.checks), "not_run": B.not_run(), "suggested_verdict": B.verdict}}
 
 
 INDEXES = ("nasdaq", "market")

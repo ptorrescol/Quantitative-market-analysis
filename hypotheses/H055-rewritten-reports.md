@@ -91,6 +91,6 @@ in development, 60 in validation or 10 stocks on a side: Not testable, which is 
   locked for this edge unless later reports are added in the same format before the run.
 
 ## Amendments
-- 2026-12-24, before any result: reports of an old operating company that keeps filing after a reorganisation no longer wipe out those of its listed parent. Signal, test and bar are unchanged.
+- 2026-12-24, before any result: the links between filers and stocks were corrected, see the [protocol changelog](../docs/TESTING_PROTOCOL.md#changelog). Signal, test and bar are unchanged.
 
 ## Results (filled in after testing)
