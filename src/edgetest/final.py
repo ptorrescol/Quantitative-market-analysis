@@ -19,8 +19,8 @@ import pandas as pd
 
 from . import calibrate, mix, published, registry, stress, timing
 from . import fundamentals as fnd
-from .batch import (Batch, alpha_factors, coverage_by_year, gate, index_data, is_later, kind, make_specs, members_of, pick_indexes,
-                    prepare, read_spec, registry_rows, run_edges, signals_used, summary)
+from .batch import (Batch, alpha_factors, gate, index_data, is_later, kind, make_specs, members_of, pick_indexes, prepare, read_spec,
+                    registry_rows, run_edges, signals_used, summary, write_coverage)
 from .battery import write_battery
 from .config import REPO, Protocol, provenance
 from .extra import add_extra
@@ -143,7 +143,7 @@ def run(open_db, protocol: Protocol, out: Path, data_cfg: dict, hypotheses: dict
             (final / f"{h}_stress_error.txt").write_text(traceback.format_exc())
     used = signals_used({h: hypotheses[h] for h in sits}, repo)
     panel = prepare(prep, protocol, signals_used(hypotheses, repo) | {"age"})
-    coverage_by_year(panel, sorted(s for s in used if s in panel), protocol).to_csv(final / "coverage_by_year.csv", index=False)
+    write_coverage(panel, sorted(s for s in used if s in panel), protocol, final / "coverage_by_year.csv")
     del prep, statements
     before = panel[(panel["ret_month"] >= protocol.date("start")) & (panel["ret_month"] < protocol.date("holdout_start"))]
     window, rows, ends = protocol["final_exam"]["min_months"], [], {}

@@ -16,6 +16,7 @@ import re
 import traceback
 import zipfile
 from concurrent.futures import ProcessPoolExecutor, as_completed
+from concurrent.futures.process import BrokenProcessPool
 from dataclasses import dataclass, field
 from datetime import date
 from multiprocessing import get_context
@@ -230,16 +231,29 @@ def run_edges(db, panel: pd.DataFrame, factors: pd.DataFrame, jobs: dict[str, di
         return results, failed
     workers = workers or min(len(todo), max(1, int(os.environ.get("SLURM_CPUS_PER_TASK") or os.cpu_count() or 1) // 4))
     print(f"testing {len(todo)} edges ({n_trials} trials) with {workers} workers", flush=True)
-    with ProcessPoolExecutor(workers, mp_context=get_context("spawn")) as pool:
-        wait = {pool.submit(_one, h, hypotheses[h], files[h], protocol, n_trials, str(out),
-                            {**meta, "hypothesis": h, "spec": hypotheses[h]}, jobs[h].get("confirm"), jobs[h].get("end")): h for h in todo}
-        for job in as_completed(wait):
-            h = wait[job]
-            try:
-                results.append(job.result())
-            except Exception:
-                failed[h] = traceback.format_exc()
-            print(h, "ERROR" if h in failed else "done", flush=True)
+    def test(ids: list[str], workers: int) -> list[str]:
+        """Returns the edges that were lost because a worker was killed, by themselves or by another edge."""
+        lost = []
+        with ProcessPoolExecutor(workers, mp_context=get_context("spawn")) as pool:
+            wait = {pool.submit(_one, h, hypotheses[h], files[h], protocol, n_trials, str(out),
+                                {**meta, "hypothesis": h, "spec": hypotheses[h]}, jobs[h].get("confirm"), jobs[h].get("end")): h for h in ids}
+            for job in as_completed(wait):
+                h = wait[job]
+                try:
+                    results.append(job.result())
+                    failed.pop(h, None)
+                except BrokenProcessPool:
+                    lost.append(h)
+                    failed[h] = traceback.format_exc()
+                except Exception:
+                    failed[h] = traceback.format_exc()
+                print(h, "ERROR" if h in failed else "done", flush=True)
+        return lost
+
+    # A later year is opened only once, so an edge must not lose its test because another one ran out of memory.
+    for h in sorted(test(todo, workers)):
+        print(h, "again, alone: a worker was killed", flush=True)
+        test([h], 1)
     return results, failed
 
 
@@ -283,6 +297,14 @@ def signals_used(hypotheses: dict[str, dict], repo: Path) -> set[str]:
             spec, variants = make_specs(raw)
             used |= {v.signal for v in [spec, *variants]} | {raw[k] for k in ("coverage", "coverage_among") if raw.get(k)}
     return used
+
+
+def write_coverage(panel: pd.DataFrame, signals: list[str], protocol: Protocol, file: Path) -> None:
+    """The table only explains results, so an error in it must not stop the job."""
+    try:
+        coverage_by_year(panel, signals, protocol).to_csv(file, index=False)
+    except Exception:
+        print("coverage by year could not be written\n" + traceback.format_exc(), flush=True)
 
 
 def coverage_by_year(panel: pd.DataFrame, signals: list[str], protocol: Protocol) -> pd.DataFrame:
@@ -338,7 +360,7 @@ def run(db, protocol: Protocol, out: Path, data_cfg: dict, hypotheses: dict[str,
         panel = prepare(prep, protocol, signals_used(hypotheses, repo) | {"age"})
         del prep.panel, prep.statements
         used = {v.signal for h in go if kind(hypotheses[h]) == "stocks" for spec, more in [make_specs(hypotheses[h])] for v in [spec, *more]}
-        coverage_by_year(panel, sorted(used & set(panel)), protocol).to_csv(edges / "coverage_by_year.csv", index=False)
+        write_coverage(panel, sorted(used & set(panel)), protocol, edges / "coverage_by_year.csv")
         recheck = recheck_first_batch(panel, repo, protocol)
         recheck.to_csv(edges / "first_batch_again.csv", index=False)
         jobs = {h: {} for h in go if kind(hypotheses[h]) == "stocks" and not is_later(hypotheses[h])}

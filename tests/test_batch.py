@@ -1,6 +1,10 @@
 """The complete job, as it runs on the cluster, on simulated files."""
+import os
 import shutil
+import signal
+import time
 import zipfile
+from pathlib import Path
 
 import pandas as pd
 import pytest
@@ -11,7 +15,7 @@ from edgetest.batch import read_spec
 from edgetest.config import REPO, Protocol, load_data_config
 from edgetest.db import Database
 from edgetest.factors import build_factors
-from edgetest.seal import closed
+from edgetest.seal import closed, find_registration
 from edgetest.signals import add_beta_hedge
 
 FILES = sorted((REPO / "hypotheses").glob("H[0-9][0-9][0-9]-*.md"))
@@ -90,3 +94,22 @@ def test_whole_job(market, protocol, tmp_path, monkeypatch):
                 assert "permno" not in z.read(n).decode().splitlines()[0]
     batch.fresh(out)
     assert (out / "previous_1" / "edges").exists() and not (out / "edges").exists()
+
+
+def killed_once(hyp, raw, files, *rest, **more):
+    """Stands in for a full test: the second edge is killed the first time, as when memory runs out."""
+    mark = Path(files["window"]).with_suffix(".seen")
+    if hyp == "H046" and not mark.exists():
+        mark.touch()
+        os.kill(os.getpid(), signal.SIGKILL)
+    time.sleep(.5)
+    return {"hyp": hyp}
+
+
+def test_a_killed_worker_costs_no_edge(protocol, tmp_path, monkeypatch):
+    monkeypatch.setattr(batch, "_one", killed_once)
+    monkeypatch.setattr(batch, "daily_results", lambda *a: (None, pd.DataFrame({"a": [1]})))
+    specs = {h: read_spec(find_registration(h)) for h in ("H045", "H046", "H047")}
+    results, failed = batch.run_edges(None, pd.DataFrame({"ret_month": [1]}), pd.DataFrame({"a": [1]}), {h: {} for h in specs}, specs, protocol,
+                                      tmp_path, tmp_path, {}, 5, 2, close=False)
+    assert sorted(r["hyp"] for r in results) == sorted(specs) and not failed
