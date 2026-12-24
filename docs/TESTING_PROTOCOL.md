@@ -12,6 +12,32 @@ way of fooling ourselves.
 **In short:** predict first, need t ≥ 3, check that it lasts, try to break it, and use the
 years from 2017 only once. The [front page](../README.md) has a plain summary.
 
+## All checks on one page
+
+A summary of the rules below, for an edge judged the normal way. Ideas taken from my own results have
+[their own table](#58-the-final-exam-in-the-same-job-and-ideas-taken-from-our-own-results).
+
+| Check | Passes if | Verdict if it fails | Section |
+|---|---|---|---|
+| Enough data | 120 months to 2009, 60 months in 2010–2016, 10 stocks on each side | Not testable | 7 |
+| Main test, 1990–2009 | t ≥ 3 | False | 2, 4.4 |
+| Shuffled signals | in the top 1% | False | 5.5c |
+| Known factors | alpha at least half the raw return, t ≥ 2 | Subsumed | 4.2, 5.5e |
+| Fama–MacBeth with controls | t ≥ 2 | Subsumed | 4.3 |
+| Does it last, 2010–2016 | at least half the 1990–2009 return | Decayed | 2 |
+| Main test, all years | t ≥ 3 | Fragile | 2, 4.4 |
+| Deflated Sharpe ratio | at least 0.95 | Fragile | 4.4 |
+| Bootstrap interval | the 95% interval is above zero | Fragile | 5.5c |
+| Few lucky months | keeps half its return without its 10 best months | Fragile | 5.5a |
+| One lucky year | t ≥ 2 without any single year | Fragile | 5.5a |
+| Few companies, one industry | t ≥ 2 in every case | Fragile | 5.5b |
+| One month of delay | keeps half its return | Fragile | 5.2 |
+| Harsher delisting returns | t ≥ 2 in every case | Fragile | 3 |
+| Final exam, 2017 onwards | at least half the 1990–2009 return, one-sided p < 0.05 | Decayed | 2 |
+| Costs, in stocks large enough to trade | above zero with t ≥ 2 | Real, not tradable | 5.4 |
+
+Everything else in Sections 4 and 5 is reported but does not decide.
+
 **Contents**
 - [1. The lifecycle of one edge](#1-the-lifecycle-of-one-edge)
 - [2. Sample splits](#2-sample-splits)
@@ -21,30 +47,34 @@ years from 2017 only once. The [front page](../README.md) has a plain summary.
 - [6. The registry (counting every trial)](#6-the-registry-counting-every-trial)
 - [7. Verdict scale](#7-verdict-scale)
 - [8. Software quality rules](#8-software-quality-rules)
+- [9. Where the code differs from this text](#9-where-the-code-differs-from-this-text)
 - [Changelog](#changelog)
 
 ---
 
 ## 1. The lifecycle of one edge
 
-```
- idea ──► pre-registration ──► development sample ──► validation sample
-                (frozen, committed)    (allowed to look)     (one look per variant)
-                                                                   │
-           verdict ◄── robustness + costs ◄── sealed holdout ◄─────┘
-                                              (opened exactly once)
+```mermaid
+flowchart LR
+    A["Registration<br>saved first"] --> B["1990–2009"]
+    B --> C["2010–2016"]
+    C --> D["Stress tests<br>and costs"]
+    D --> E["2017 onwards<br>opened once"]
+    E --> F["Verdict"]
 ```
 
 1. **Pre-registration.** Copy `hypotheses/TEMPLATE.md` to
    `hypotheses/H###-short-name.md`, fill it in, and commit it *before* running
-   anything on real data. The git timestamp is the proof of what we predicted.
+   anything on real data. The record is the commit, together with the
+   time GitHub received it, because a commit date alone can be set by its author.
 2. **Development sample.** Build the signal and look at results. Iteration is
    allowed here, but every variant run is logged (Section 6).
 3. **Validation sample.** The pre-registered primary specification plus at most
    the variants declared in the registration are run once.
-4. **Holdout.** Opened once, for the final specification only, and logged.
-5. **Robustness, costs, verdict.** Fixed battery (Sections 4 and 5), then a
-   verdict from the fixed scale in Section 7.
+4. **Robustness and costs.** The fixed battery (Sections 4 and 5), still on 1990–2016.
+5. **Holdout.** Opened once, for the final specification only, and logged. Only an edge that has passed
+   everything so far gets here (5.8).
+6. **Verdict.** From the fixed scale in Section 7.
 
 ## 2. Sample splits
 
@@ -409,6 +439,22 @@ honest: the number of trials is known, not guessed.
 - Continuous integration runs the full test suite on synthetic data on every push.
 - Real-data runs happen only on the cluster, in batch jobs, after passing on a
   small sample.
+
+## 9. Where the code differs from this text
+
+Found on 24 December 2026 by comparing this page with the code. Nothing here changed a recorded number.
+
+- **Correction for many tests (4.4).** The p-values of the correction across all edges use the normal distribution,
+  not the t distribution of 5.6. The normal one is less strict. Net operating assets passes with either.
+- **Deflated Sharpe ratio (4.4).** It uses the true number of trials, but assumes how much their results vary
+  instead of measuring it.
+- **Data cuts (5.5d).** Sizes are split into micro, small and large, not into thirds. For industries there is only
+  leave-one-out (5.5b) and a version without financials and utilities. There is no split by sector.
+- **Shuffled order (5.5c).** Only drawdowns are checked, not streaks.
+- **Mechanism (5.5f).** The code does not check the predictions. They are compared with the tables by hand, and the word
+  "unexplained" was missing from the verdict of [net operating assets](../results/SECOND_BATCH.md#the-one-that-passed), where one of
+  two predictions failed. The results page now says so.
+- **Property-based tests (8).** There is one, for portfolio weights. The other rules listed there have ordinary tests.
 
 ## Changelog
 - 2026-12-20: first version.
