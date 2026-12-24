@@ -12,7 +12,7 @@ from edgetest.stats import mean_test
 from edgetest.synthetic import simulate_panel
 
 sys.path.insert(0, str(REPO / "scripts"))
-from build_scientists import moves, owners, score, signal_file, traded  # noqa: E402
+from build_scientists import moves, owners, score, signal_file, strangers, traded  # noqa: E402
 
 UNI, LAB, LAB2, RIVAL, STARTUP = 1, 10, 11, 20, 30          # places of work
 COMPANIES = np.array([LAB, LAB2, RIVAL, STARTUP])
@@ -149,6 +149,24 @@ def test_owners_follow_a_sale_and_stay_after_the_last_paper():
     assert at(LAB, 1999) == [F] and at(LAB, 2000) == [300] and at(LAB, 2009) == [300] and at(RIVAL, 1994) == []
     gone = owners(work, papers[(papers["firm"] != 300) | (papers["year"] > 2001)], COMPANIES)
     assert gone[(gone["inst"] == LAB) & (gone["since"] <= 2000) & (gone["until"] > 2000)].empty                # sold to somebody unlisted
+
+
+def test_an_owner_with_another_name_must_win_three_times():
+    """Contract labs and customers write papers with a company for a year. That does not make them its property."""
+    work = people(*crowd(30), *crowd(30, RIVAL, 2000))
+    papers = work[work["author"] % 2 == 0].assign(name=lambda d: np.where(d["inst"] == LAB, "ACME PHARM INC", "OTHER CORP"))
+    papers = papers.assign(firm=papers["inst"].map({LAB: F, RIVAL: G}))[["author", "firm", "year", "name"]]
+    places = pd.DataFrame({"inst": [LAB, RIVAL], "names": [["Acme Pharmaceuticals (United States)"], ["Travel Agency (Spain)"]]})
+    free, strict = owners(work, papers, COMPANIES), owners(work, papers, COMPANIES, places=places)
+    first = lambda o, inst: o.loc[o["inst"] == inst, "since"].min()             # noqa: E731
+    assert first(strict, LAB) == first(free, LAB) and first(strict, RIVAL) == first(free, RIVAL) + 2
+
+
+def test_names_that_belong_together():
+    papers = pd.DataFrame({"firm": [1, 2, 3, 4], "name": ["APPL MAT INC", "INTL BUSINESS MACH CORP", "NOVELL PHARM INC", "PHARM TECH INC"]})
+    places = pd.DataFrame({"inst": [1, 2, 3, 4], "names": [["Applied Materials (Israel)"], ["Big Blue", "IBM"], ["Micro Focus", "Novell"],
+                                                           ["Aptiv (Germany)"]]})
+    assert strangers(places, papers, pd.DataFrame({"inst": [1, 2, 3, 4, 1], "firm": [1, 2, 3, 4, 3]})) == {(4, 4), (1, 3)}
 
 
 def test_small_groups_get_no_score():
