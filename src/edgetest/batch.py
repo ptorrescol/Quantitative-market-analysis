@@ -387,7 +387,7 @@ def pack(out: Path, name: str, folders: list[str]) -> Path:
 
 def fresh(out: Path) -> None:
     """Move results of an earlier job aside, so a pack never mixes two runs."""
-    old = [d for d in ("calibration", "edges", "final") if (Path(out) / d).exists()]
+    old = [d for d in ("calibration", "edges", "final", "stress") if (Path(out) / d).exists()]
     if old:
         k = 1
         while (Path(out) / f"previous_{k}").exists():

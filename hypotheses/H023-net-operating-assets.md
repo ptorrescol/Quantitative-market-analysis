@@ -66,7 +66,7 @@ Asset growth (H007) and accruals (H008) under another name; acquisitions.
 - None.
 
 ## Amendments
-- (none)
+- 2026-12-24: further attempts to break it are [written down](../docs/STRESS_TESTS.md) and wait for the next run. They can lower the verdict, not raise it.
 
 ## Results (filled in after testing)
 Run of 2026-12-22, commit 8f64f50, 1990-2016, then 2017-2025 opened once.

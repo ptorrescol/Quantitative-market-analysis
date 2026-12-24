@@ -84,7 +84,7 @@ def world(tmp_path_factory, protocol):
     return root, light, cfg, rows
 
 
-def run_all(world, name, ids, spoil=None):
+def run_all(world, name, ids, spoil=None, break_ids=()):
     root, light, cfg, rows = world
     out, repo = root / name / "out", root / name / "repo"
     (out / "_tmp").mkdir(parents=True)
@@ -103,7 +103,7 @@ def run_all(world, name, ids, spoil=None):
     b = batch.run(open_db(closed(light)), light, out, cfg, specs, repo=repo, workers=4)
     if spoil:
         spoil(b)
-    table = final.run(open_db, light, out, cfg, specs, b, repo=repo, workers=4).set_index("id")["outcome"]
+    table = final.run(open_db, light, out, cfg, specs, b, repo=repo, workers=4, break_ids=break_ids).set_index("id")["outcome"]
     return out, repo, b, table, opened
 
 
@@ -136,9 +136,26 @@ def test_full_job(world):
 def test_nothing_opens_when_old_results_do_not_come_back(world):
     def spoil(b):
         b.recheck.loc[1, "pass"] = False
-    out, _, _, table, opened = run_all(world, "bad", ["H017"], spoil)
+    out, _, _, table, opened = run_all(world, "bad", ["H017"], spoil, break_ids=("H023",))
     assert opened == [False] and table["H017"].startswith("sealed: the first batch")
     assert not (out / "unseal_log.jsonl").exists() and not (out / "final" / "H017").exists()
+    assert not (out / "stress").exists()
+
+
+def test_waiting_ideas_and_attempts_to_break(world):
+    out, _, _, table, opened = run_all(world, "waiting", ["H018", "H019"], break_ids=("H023",))
+    assert opened == [False, True] and table.str.startswith("opened: ").all()
+    # They keep the limit they were registered with, although only two of the three are left.
+    for h in ("H018", "H019"):
+        assert json.loads((out / "final" / h / "numbers.json").read_text())["p_limit"] == pytest.approx(.05 / 3)
+    assert len(pd.read_csv(out / "final" / "H019_parts_complete_until.csv")) == 16
+    assert set(pd.read_csv(out / "final" / "coverage_by_year.csv")["signal"]) >= {"sue", "season"}
+    a = pd.read_csv(out / "stress" / "H023" / "answers.csv")
+    assert len(a) == 5 and not (out / "stress" / "H023" / "ERROR.txt").exists()
+    s = pd.read_csv(out / "stress" / "H023" / "series_monthly.csv")
+    assert s["month"].min() < "1990-03" and s["month"].max() > "2025-10"
+    # The attempts to break H023 are not a second exam.
+    assert "H023" not in (out / "unseal_log.jsonl").read_text() and not (out / "final" / "H023").exists()
 
 
 def test_an_edge_that_changed_stays_sealed(world):

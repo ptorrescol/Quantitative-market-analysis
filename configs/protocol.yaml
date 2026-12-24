@@ -62,6 +62,23 @@ final_exam:                      # what must hold before 2017+ is opened (protoc
   same_result_gap_pct: 0.01
   first_batch_max_t_gap: 0.25    # the recorded results of the first batch must come out again
 
+  # Two ideas of the second batch that stayed sealed (changelog, 2026-12-24). Their share of stocks with a
+  # signal is measured among stocks listed for at least this many months, the history each signal needs.
+  waiting:
+    ids: [H018, H019]
+    ideas: 3                     # the number of ideas they were registered with, which sets their limit
+    listed_months: {sue: 36, season: 60, beta: 24, inv: 24, gp: 24, accruals: 24, bm: 24, mom: 12, issuance: 12,
+                    report_due: 24, hi52: 12, indmom: 12}
+
+stress:                          # attempts to break H023, see docs/STRESS_TESTS.md
+  sizes_musd: [10, 100, 300, 1000, 3000, 10000]   # million dollars on each side
+  judged_size_musd: 100
+  size_month: 2016-12-31         # the sizes are in dollars of this month, the same share of the market in others
+  impact: 1.0                    # times daily volatility x sqrt(order / daily volume)
+  commission_cents: {1990: 6.0, 2000: 4.0, 2010: 2.0}      # per share, from that year on
+  borrow_fee_pct: [5.0, 1.5, 0.5, 0.35, 0.3]               # a year, by NYSE size fifth, smallest first
+  borrow_fee_hard_pct: [20.0, 4.0, 1.5, 0.75, 0.5]
+
 timing:                          # index strategies (Nasdaq, turn of the month)
   min_open_coverage: 0.90        # share of index value with a usable opening price, for a month to count
   placebo: 1000
