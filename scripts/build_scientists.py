@@ -15,6 +15,7 @@ import time
 import urllib.parse
 import urllib.request
 import zipfile
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -96,11 +97,13 @@ def whole(x: pd.Series) -> pd.Series:
 def institutions(work: Path) -> pd.DataFrame:
     target = work / "institutions.parquet"
     if not target.exists():
-        cols = ["id", "display_name", "type", "country_code", "lineage", "works_count"]
+        cols = ["id", "display_name", "display_name_alternatives", "display_name_acronyms", "type", "lineage"]
         parts = [pq.read_table(io.BytesIO(fetch(BUCKET + k)), columns=cols) for k, _ in files_of("institutions")]
         pq.write_table(pa.concat_tables(parts), target)
     d = pd.read_parquet(target)
     d["inst"] = number(pa.array(d["id"]))
+    lists = zip(d["display_name"], d["display_name_alternatives"], d["display_name_acronyms"])
+    d["names"] = [[n, *(() if a is None else a), *(() if b is None else b)] for n, a, b in lists]
     company = set(d.loc[d["type"] == "company", "id"])
     d["company"] = [t == "company" or bool(company.intersection(x)) for t, x in zip(d["type"], d["lineage"])]
     return d
@@ -150,7 +153,65 @@ def author_files(work: Path, companies: np.ndarray, known: np.ndarray, threads: 
 
 
 # ---- Who owns which place of work ----
-def owners(work: pd.DataFrame, papers: pd.DataFrame, companies: np.ndarray, votes: int = 3) -> pd.DataFrame:
+# Owners that DISCERN or the vote gives and that are wrong: two companies with a similar name (Delphi Information Systems and
+# the car supplier), partners, customers and shareholders. Found by reading every place that makes up a large part of a company
+# and does not carry its name. Place of work: listed companies that do not own it.
+NOT_THE_OWNER = {
+    1283103587: [83332], 66855515: [34833], 164928964: [22752], 4210104304: [61508], 4210149716: [61508], 159548981: [32942],
+    4405265148: [85567], 4210114283: [56899], 34656685: [56899], 4210121266: [56899], 4210140930: [56899], 4210114956: [82261],
+    4210104019: [63125], 4210117535: [84020], 4210135298: [28134], 869633025: [26518], 4210107804: [84040], 2970213756: [25005],
+    4210128269: [25005], 4210143979: [87430, 90532], 4210137162: [78955], 4210136567: [61241], 4210114039: [60687],
+    4210132748: [86368], 185298739: [86368], 4210093910: [91668], 187540659: [18428], 4210145972: [18428], 910623958: [91594],
+    99978038: [26294], 4210090399: [82521], 4210087307: [82521], 4210112894: [83391, 88171], 4405275793: [87793],
+    4210157178: [22103], 4210155686: [22103], 4210148098: [42200], 4210130816: [42200], 4210162681: [88867], 4210159858: [13901],
+    1279686153: [68494], 20720010: [77768], 4210140187: [77768], 4405263775: [18542], 105695857: [52813], 4210147467: [79144],
+    4405260975: [26681], 4210109044: [88458], 9679517: [11600], 4210160130: [90400], 4210101414: [23318], 2802607104: [35051],
+    4405263551: [39087], 4210163239: [81241], 4210089961: [84624], 4210090401: [83383], 4210148785: [77338], 4210111149: [76871],
+    4210105869: [37196], 4210164116: [44329], 4210148507: [78077, 62092], 4210129466: [85685], 193170854: [62092],
+    864413598: [20248], 4210134052: [68161], 4210137866: [92172], 4210123492: [88439, 79799]}
+# Whole companies that DISCERN took for a namesake: Ebix (Delphi), Skye International (Valeo).
+NAMESAKES = {11481, 93791}
+# The first year without a place that the vote keeps too long: Precigen sold Oxitec in January 2020, and AT&T parted with Bell Labs
+# in 1996 (OpenAlex files some of its old papers under Nokia, a later owner).
+SOLD = {(4210134087, 14072): 2020, (72090969, 10401): 1997, (4387152956, 10401): 1997}
+
+
+def words(name: str) -> list[str]:
+    return re.sub(r"[^A-Z0-9 ]", " ", re.sub(r"\(.*?\)", " ", str(name)).upper().replace("'", "")).split()
+
+
+def strangers(places: pd.DataFrame, papers: pd.DataFrame, pairs: pd.DataFrame) -> set:
+    """Pairs (inst, firm) whose names have nothing in common.
+
+    places: inst and names (a list). papers: firm and name, every name under which DISCERN knows a part of the firm. A common
+    word such as PHARM or TECH does not count, nor does the legal form. DISCERN shortens words: APPL MAT is Applied Materials."""
+    called = papers[["firm", "name"]].drop_duplicates()
+    called = called.assign(name=called["name"].map(words)).groupby("firm")["name"].agg(list)
+    listed = places.set_index("inst")["names"].map(lambda x: [words(n) for n in x])
+    often = Counter(w for x in papers["name"].drop_duplicates() for w in set(words(x)))
+    common = {w for w, n in often.items() if n >= 25}
+    often = Counter(w for x in listed for w in set(x[0]))
+    common |= {w for w, n in often.items() if n >= 60} | {"INC", "CO", "CORP", "LTD"}
+
+    def same(a, b):
+        k = min(len(a), len(b))
+        return a == b or (k >= 4 and a[:k] == b[:k])
+
+    def alike(p, q):
+        if any(same(x, y) for x in p for y in q if len(x) > 1 and len(y) > 1 and not {x, y} & common):
+            return True
+        short = [y for y in q if y not in ("INC", "CO", "CORP", "LTD")]
+        if len(short) > 1 and len(p) >= len(short) and all(len(y) > 1 and x.startswith(y) for x, y in zip(p, short)):
+            return True
+        return bool(p) and p == q or any(len(x) > 2 and x == "".join(y[0] for y in q[:len(x)]) for x in p)
+
+    pairs = pairs[["inst", "firm"]].drop_duplicates()
+    return {(i, f) for i, f in zip(pairs["inst"], pairs["firm"])
+            if not any(alike(p, q) for p in listed.get(i, []) for q in called.get(f, []))}
+
+
+def owners(work: pd.DataFrame, papers: pd.DataFrame, companies: np.ndarray, votes: int = 3, places: pd.DataFrame | None = None,
+           years: int = 3) -> pd.DataFrame:
     """Listed owner (`firm`) of every company institution, year by year.
 
     work: author, inst, year from OpenAlex. papers: author, firm, year from DISCERN, which knows who owned which subsidiary
@@ -158,24 +219,34 @@ def owners(work: pd.DataFrame, papers: pd.DataFrame, companies: np.ndarray, vote
     companies splits the vote: OpenAlex often gives one lab two names, so such people cannot be left out. An owner needs
     `votes` people, 60% of the votes and 10% of everybody working there. A place with 20 or more people and nearly no votes
     (under 5%) belongs to nobody we know. In all other cases the last answer stands, and so it does after DISCERN ends.
+
+    A joint project of one year can win such a vote at a customer or a contract lab. With `places` (inst, names) and names in
+    `papers`, an owner that shares no name with the place counts only from the third year (`years`) in which it wins.
     """
     w = work[work["inst"].isin(companies)].drop_duplicates()
     w = w[w["year"] <= papers["year"].max()]
     w = w.assign(part=1 / w.groupby(["author", "year"])["inst"].transform("size"))
     size = w.groupby(["inst", "year"]).size().rename("size")
     v = w.merge(papers[["author", "firm", "year"]].drop_duplicates(), on=["author", "year"])
+    v = v[[f not in NAMESAKES and f not in NOT_THE_OWNER.get(i, ()) for i, f in zip(v["inst"], v["firm"])]]
     v = v.groupby(["inst", "year", "firm"]).agg(n=("part", "size"), part=("part", "sum")).reset_index()
     v["share"] = v["part"] / v.groupby(["inst", "year"])["part"].transform("sum")
     v = v.sort_values(["part", "firm"]).drop_duplicates(["inst", "year"], keep="last").set_index(["inst", "year"])
     d = size.to_frame().join(v).reset_index().sort_values(["inst", "year"])
     n = d["n"].fillna(0)
     found = (n >= votes) & (d["share"] >= .6) & (n >= .1 * d["size"])
+    if places is not None:
+        won = d[found]
+        strange = strangers(places, papers, won)
+        early = won.groupby(["inst", "firm"]).cumcount() + 1 < years
+        found[won.index[early & np.array([x in strange for x in zip(won["inst"], won["firm"])], bool)]] = False
     d["state"] = np.where(found, d["firm"], np.where((d["size"] >= 20) & (n < .05 * d["size"]), -1.0, np.nan))
     d = d.dropna(subset="state")[["inst", "year", "state"]]
     d["until"] = d.groupby("inst")["year"].shift(-1).fillna(9999).astype(int)
     d = d[d["state"] >= 0]
     d = d.assign(firm=d["state"].astype("int64")).rename(columns={"year": "since"})
-    return d[["inst", "firm", "since", "until"]].reset_index(drop=True)
+    d["until"] = np.minimum(d["until"], [SOLD.get(x, 9999) for x in zip(d["inst"], d["firm"])])
+    return d.loc[d["since"] < d["until"], ["inst", "firm", "since", "until"]].reset_index(drop=True)
 
 
 # ---- Moves ----
@@ -305,9 +376,9 @@ def main(folder: str, target: str) -> None:
     work = Path(folder)
     work.mkdir(parents=True, exist_ok=True)
     papers = table(work, "discern.zip", DISCERN, "discern_pub_1980_2021.csv",
-                   usecols=["earliest_pub_date", "permno_adj", "author_id"])
+                   usecols=["earliest_pub_date", "permno_adj", "name_std", "author_id"])
     papers = pd.DataFrame({"author": number(pa.array(papers["author_id"])), "firm": papers["permno_adj"].astype("int64"),
-                           "year": papers["earliest_pub_date"].str[:4].astype(int)}).drop_duplicates()
+                           "year": papers["earliest_pub_date"].str[:4].astype(int), "name": papers["name_std"]}).drop_duplicates()
     places = institutions(work)
     companies = places.loc[places["company"], "inst"].to_numpy()
     known = np.sort(papers["author"].unique())
@@ -318,7 +389,7 @@ def main(folder: str, target: str) -> None:
     people = people.drop_duplicates()
 
     # 2022 is only half covered by DISCERN, so its last year for owners is 2021.
-    own = owners(people, papers[papers["year"] <= 2021], companies)
+    own = owners(people, papers[papers["year"] <= 2021], companies, places=places)
     m = score(pd.concat([moves(people, own, companies, y) for y in YEARS], ignore_index=True))
 
     a = table(work, "discern.zip", DISCERN, "discern_pat_grant_1980_2021.csv",
