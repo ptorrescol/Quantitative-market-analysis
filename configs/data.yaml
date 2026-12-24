@@ -34,6 +34,17 @@ sources:
     optional: true
     path: processed/sp500_membership.parquet
     columns: {permno: permno, start: start_date, end: end_date}
+  # Data from outside CRSP and Compustat, in its own folder. See src/edgetest/extra.py.
+  patents:                         # made by scripts/build_patents.py
+    optional: true
+    root: ${EDGETEST_EXTRA_ROOT}
+    path: patents.parquet
+    columns: {permco: permco, known: known, code: code, n: n}
+  outside_signals:                 # any signal that is already one number per stock and day
+    optional: true
+    root: ${EDGETEST_EXTRA_ROOT}
+    path: signals/*.parquet
+    columns: {permno: permno, known: known, signal: signal, value: value, valid_days: valid_days}
 
 common_stock:
   sharetype: [NS]

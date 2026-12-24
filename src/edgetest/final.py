@@ -23,6 +23,7 @@ from .batch import (Batch, alpha_factors, gate, index_data, is_later, kind, make
                     registry_rows, run_edges, signals_used, summary)
 from .battery import write_battery
 from .config import REPO, Protocol, provenance
+from .extra import add_extra
 from .factors import build_factors
 from .panel import build_panel
 from .portfolios import run_sort
@@ -109,7 +110,7 @@ def run(open_db, protocol: Protocol, out: Path, data_cfg: dict, hypotheses: dict
     db = open_db(Seal(None, "data checks"))
     panel, _ = build_panel(db, protocol)
     statements = fnd.add_ratios(fnd.clean(fnd.load(db), protocol)[0])
-    panel = add_standard(panel, statements, protocol)
+    panel = add_extra(db, add_standard(panel, statements, protocol))
     factors, _ = build_factors(panel, statements)
     factors = factors[factors.index >= protocol.date("start")]
     theirs = published.factor_table(published.load(Path(out) / "published", db.seal))

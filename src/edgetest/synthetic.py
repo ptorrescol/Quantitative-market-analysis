@@ -176,6 +176,8 @@ def write_market(root, seed: int = 1, n_stocks: int = 160, start="1984-01-02", e
     pd.DataFrame(rows_ix, columns=["permno", "start_date", "end_date"]).to_parquet(root / "processed" / "sp500_membership.parquet")
     pd.DataFrame(rows).to_parquet(root / "raw" / "crsp_stkdelists.parquet")
 
+    write_outside(root, permno, seed, days, poison)
+
     q, i = (x.ravel() for x in np.meshgrid(np.arange(Q), np.arange(N), indexing="ij"))
     at = .05 * shares * np.exp(rng.normal(-.5, .6, N)) * np.exp(np.cumsum(rng.normal(.01, .03, (Q, N)), axis=0))
     f = pd.DataFrame({"gvkey": [f"{p:06d}" for p in permno[i]], "permno": permno[i], "datadate": qends[q],
@@ -195,3 +197,24 @@ def write_market(root, seed: int = 1, n_stocks: int = 160, start="1984-01-02", e
     f.drop(columns="rank").to_parquet(root / "processed" / "fundamentals.parquet")
     return {"delistings": pd.DataFrame(truth), "daily": daily, "statements": f,
             "empty": int(empty.sum()), "no_rdq": int((no_rdq & ~empty).sum())}
+
+
+def write_outside(root: Path, permno: np.ndarray, seed: int, days: pd.DatetimeIndex, poison: bool) -> None:
+    """Patents in 40 technology groups of 8 classes, and one ready-made signal. Its own random stream."""
+    rng, N = np.random.default_rng(seed + 2000), len(permno)
+    codes = np.array([f"{c}{g}" for c in ("A61K", "B60K", "C07D", "C08L", "F02D", "G06F", "H01L", "H04L") for g in (1, 5, 9, 17, 21)])
+    home = rng.integers(0, 8, N)
+    rows = []
+    for y in range(1984, days[-1].year + 1):
+        for i in np.flatnonzero(rng.random(N) < .9):
+            field = np.where(rng.random(4) < .7, home[i], rng.integers(0, 8, 4))
+            picked = np.unique(5 * field + rng.integers(0, 5, 4))
+            rows += [(permno[i] + 50000, pd.Timestamp(y, 12, 31), codes[k], float(rng.integers(1, 9)) / 2) for k in picked]
+    f = pd.DataFrame(rows, columns=["permco", "known", "code", "n"])
+    if poison:
+        f.loc[f["known"] >= "2017-01-01", "n"] = 1e9
+    (root / "extra" / "signals").mkdir(parents=True, exist_ok=True)
+    f.to_parquet(root / "extra" / "patents.parquet", index=False)
+    s = pd.DataFrame({"permno": permno[rng.integers(0, N, 4000)], "known": days[rng.integers(0, len(days), 4000)],
+                      "signal": "outside_example", "value": rng.standard_normal(4000), "valid_days": 100})
+    s.drop_duplicates(["permno", "known"]).to_parquet(root / "extra" / "signals" / "example.parquet", index=False)

@@ -12,6 +12,7 @@ from . import fundamentals as fnd
 from . import published
 from .config import Protocol, provenance
 from .costs import cost_table
+from .extra import add_extra
 from .factors import build_factors
 from .panel import build_panel, with_failure_return
 from .portfolios import SortSpec, run_sort
@@ -81,7 +82,7 @@ def run(db, protocol: Protocol, out: Path, published_dir: Path, data_cfg: dict) 
     raw = fnd.load(db)
     statements, cleaning = fnd.clean(raw, protocol)
     statements = fnd.add_ratios(statements)
-    panel = add_standard(panel, statements, protocol)
+    panel = add_extra(db, add_standard(panel, statements, protocol))
     print(f"panel: {len(panel):,} stock-months, {panel['permno'].nunique():,} stocks", flush=True)
     legs: dict = {}
     factors, deciles = build_factors(panel, statements, legs)

@@ -4,6 +4,7 @@ import pytest
 from edgetest import fundamentals as fnd
 from edgetest.config import load_data_config, load_protocol
 from edgetest.db import Database
+from edgetest.extra import add_extra
 from edgetest.panel import build_panel
 from edgetest.seal import closed
 from edgetest.signals import add_standard
@@ -30,7 +31,7 @@ class Market:
         panel, self.delist = build_panel(self.db, protocol)
         clean, self.cleaning = fnd.clean(fnd.load(self.db), protocol)
         self.statements = fnd.add_ratios(clean)
-        self.panel = add_standard(panel, self.statements, protocol)
+        self.panel = add_extra(self.db, add_standard(panel, self.statements, protocol))
 
 
 @pytest.fixture(scope="session")

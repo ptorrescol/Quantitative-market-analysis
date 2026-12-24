@@ -14,9 +14,9 @@ import pandas as pd
 
 from .seal import Seal
 
-DATES = {"date", "start", "end", "datadate", "rdq", "retdate"}
+DATES = {"date", "start", "end", "datadate", "rdq", "retdate", "known"}
 TEXT = {"gvkey", "sharetype", "securitytype", "securitysubtype", "usincflg", "issuertype", "exch",
-        "action", "reason", "ticker"}
+        "action", "reason", "ticker", "code", "signal"}
 IDS = {"permno", "permco"}
 
 
@@ -61,7 +61,7 @@ class Database:
         self._register("security_history", hi.format("start"))
         self._register("delistings", f"date >= {lo} AND {hi.format('coalesce(retdate, date)')}")
         self._register("fundamentals", f"datadate >= {lo} AND {hi.format('datadate')}")
-        for name, date in (("distributions", "date"), ("sp500", "start")):
+        for name, date in (("distributions", "date"), ("sp500", "start"), ("patents", "known"), ("outside_signals", "known")):
             try:
                 self._register(name, hi.format(date))
             except Exception as exc:                # an edge that needs it will fail alone, the rest go on
@@ -84,7 +84,7 @@ class Database:
 
     def _register(self, name: str, where: str) -> None:
         src = self.cfg["sources"][name]
-        path = f"{self.cfg['root'].rstrip('/')}/{src['path']}"
+        path = f"{src.get('root', self.cfg['root']).rstrip('/')}/{src['path']}"
         if not glob.glob(path):
             raise FileNotFoundError(f"{name}: no file matches {path}")
         newest = max(os.path.getmtime(f) for f in glob.glob(path))
@@ -104,8 +104,8 @@ class Database:
     def df(self, sql: str) -> pd.DataFrame:
         return self.con.execute(sql).df()
 
-    def execute(self, sql: str):
-        return self.con.execute(sql)
+    def execute(self, sql: str, values=None):
+        return self.con.execute(sql, values)
 
     def close(self) -> None:
         self.con.close()

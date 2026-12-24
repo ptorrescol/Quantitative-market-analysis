@@ -14,6 +14,9 @@ python -m edgetest full H017 --out results/raw     # the same, then the final ex
                                                    # for the edges that earned it, once per edge
 ```
 
+Outside data (patents, or any ready-made signal) goes in the folder named by `EDGETEST_EXTRA_ROOT`. The format is
+described at the top of [`extra.py`](extra.py).
+
 `configs/data.yaml` maps our names to the column names in the data. `configs/protocol.yaml`
 holds every fixed number of the protocol.
 
@@ -25,6 +28,8 @@ holds every fixed number of the protocol.
 | Prepare | `panel.py` | monthly returns, including companies that were delisted |
 | | `fundamentals.py` | company accounts, dated by when they became public |
 | | `industries.py`, `costs.py` | industries; trading costs by year and company size |
+| | `extra.py` | signals from outside data, dated by when they became public |
+| | `inventions.py` | the invention map: companies linked by their patents |
 | Rank | `signals.py` | the signals and the control variables |
 | | `portfolios.py` | groups on NYSE breakpoints, returns, turnover and costs |
 | Test | `stats.py`, `regressions.py` | t-statistics, bootstrap, corrections for many tests, Fama–MacBeth |

@@ -49,6 +49,10 @@ def load_data_config(path=None, root=None) -> dict:
     if "$" in root:
         raise RuntimeError("Set EDGETEST_DATA_ROOT to the folder that holds the data.")
     raw["root"], raw["sha"] = root, sha
+    for src in raw["sources"].values():             # outside data: its own folder, or extra/ inside the data folder
+        if "root" in src:
+            own = os.path.expandvars(src["root"])
+            src["root"] = f"{root.rstrip('/')}/extra" if "$" in own else own
     return raw
 
 
