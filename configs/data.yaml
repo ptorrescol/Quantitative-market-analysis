@@ -26,6 +26,18 @@ sources:
               saleq: saleq, cogsq: cogsq, xsgaq: xsgaq, xintq: xintq, ibq: ibq, niq: niq,
               dpq: dpq, oancfq: oancfq_derived, cheq: cheq, actq: actq, lctq: lctq, rectq: rectq,
               invtq: invtq, apq: apq, dlttq: dlttq, dlcq: dlcq, xrdq: xrdq}
+  accounts:                        # the same file once more, with every item, for src/edgetest/ratios.py
+    optional: true
+    may_lack_items: true           # an item that the file does not have is empty and stops nothing
+    path: processed/fundamentals.parquet
+    columns: {gvkey: gvkey, permno: permno, datadate: datadate, rdq: rdq, fqtr: fqtr,
+              atq: atq, actq: actq, cheq: cheq, rectq: rectq, invtq: invtq, ppentq: ppentq, ppegtq: ppegtq, intanq: intanq,
+              gdwlq: gdwlq, ltq: ltq, lctq: lctq, apq: apq, txpq: txpq, txditcq: txditcq, dlttq: dlttq, dlcq: dlcq,
+              ceqq: ceqq, seqq: seqq, req: req, pstkq: pstkq, mibq: mibq, saleq: saleq, cogsq: cogsq, xsgaq: xsgaq,
+              oibdpq: oibdpq, oiadpq: oiadpq, dpq: dpq, xintq: xintq, nopiq: nopiq, piq: piq, txtq: txtq, ibq: ibq, niq: niq,
+              dvpq: dvpq, spiq: spiq, xidoq: xidoq, xrdq: xrdq, stkcoq: stkcoq, oancfq: oancfq_derived,
+              capxq: capxq_derived, dpcq: dpcq_derived, prstkcq: prstkcq_derived, sstkq: sstkq_derived,
+              dltisq: dltisq_derived, dltrq: dltrq_derived, dvq: dvq_derived, aqcq: aqcq_derived}
   distributions:                   # splits; only the edges that use it stop if it cannot be read
     optional: true
     path: processed/distributions.parquet

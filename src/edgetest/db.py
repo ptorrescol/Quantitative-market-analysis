@@ -63,7 +63,7 @@ class Database:
         self._register("fundamentals", f"datadate >= {lo} AND {hi.format('datadate')}")
         for name, date in (("distributions", "date"), ("sp500", "start"), ("patents", "known"),
                            ("report_changes", "filed"), ("company_ids", "datadate"), ("security_names", "start"),
-                           ("weather", "known"), ("factory_heat", "known")):
+                           ("weather", "known"), ("factory_heat", "known"), ("accounts", "datadate")):
             try:
                 self._register(name, hi.format(date))
             except Exception as exc:                # an edge that needs it will fail alone, the rest go on
@@ -77,13 +77,14 @@ class Database:
                                  f"WHERE \"end\" < DATE '{last}' AND {hi.format(chr(34) + 'end' + chr(34))}")
         self._register_signal_files(hi.format("known"))
         # A report date after the cutoff is itself future information.
-        if not seal.is_open:
-            self.con.execute("CREATE OR REPLACE VIEW fundamentals AS SELECT * REPLACE (CASE WHEN "
-                             f"{hi.format('rdq')} THEN rdq END AS rdq), rdq IS NOT NULL AND NOT ({hi.format('rdq')}) "
-                             "AS reported_after_cutoff FROM src_fundamentals")
-        else:
-            self.con.execute("CREATE OR REPLACE VIEW fundamentals AS SELECT *, FALSE AS reported_after_cutoff "
-                             "FROM src_fundamentals")
+        for name in ("fundamentals", "accounts"):
+            if f"src_{name}" not in self.reader:
+                continue
+            rdq, late = "", "FALSE"
+            if not seal.is_open:
+                rdq = f"REPLACE (CASE WHEN {hi.format('rdq')} THEN rdq END AS rdq)"
+                late = f"rdq IS NOT NULL AND NOT ({hi.format('rdq')})"
+            self.con.execute(f"CREATE OR REPLACE VIEW {name} AS SELECT * {rdq}, {late} AS reported_after_cutoff FROM src_{name}")
 
     def _path(self, name: str) -> str:
         src = self.cfg["sources"][name]
@@ -110,11 +111,15 @@ class Database:
         reader = f"read_parquet('{path}', union_by_name=true, hive_partitioning=false)"
         actual = {r[0].lower(): (r[0], r[1]) for r in
                   self.con.execute(f"DESCRIBE SELECT * FROM {reader}").fetchall()}
-        missing = [c for c in src["columns"].values() if c.lower() not in actual]
+        lacks = {std: c for std, c in src["columns"].items() if c.lower() not in actual}
+        missing = [c for std, c in lacks.items() if not src.get("may_lack_items") or std in DATES | TEXT | IDS]
         if missing:
             raise KeyError(f"{name}: columns not found: {missing}")
-        cols = [_expr(*(actual[c.lower()][0], std, actual[c.lower()][1])) for std, c in src["columns"].items()]
-        view = view or ("src_fundamentals" if name == "fundamentals" else name)
+        if lacks:
+            print(f"{name}: these items are not in the file and stay empty: {list(lacks.values())}", flush=True)
+        cols = [f'CAST(NULL AS DOUBLE) AS "{std}"' if std in lacks else _expr(actual[c.lower()][0], std, actual[c.lower()][1])
+                for std, c in src["columns"].items()]
+        view = view or (f"src_{name}" if name in ("fundamentals", "accounts") else name)
         self.reader[view] = f"SELECT {', '.join(cols)} FROM {reader}"
         self.con.execute(f"CREATE OR REPLACE VIEW {view} AS SELECT * FROM ({self.reader[view]}) "
                          f"WHERE {where}")
