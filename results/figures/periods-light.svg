@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 172" role="img" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="13"><title>Three sets of years, used in order</title>
+<rect width="820" height="172" rx="8" fill="#ffffff"/>
+<text x="20.0" y="32.0" font-size="17" font-weight="600" text-anchor="start" fill="#191919">Three sets of years, used in order</text>
+<text x="20.0" y="54.0" font-size="13" font-weight="400" text-anchor="start" fill="#666666">The most recent years stay locked in the code until the final exam.</text>
+<rect x="20.0" y="80" width="418.2" height="28" rx="4" fill="#257de0"/>
+<text x="20.0" y="132.0" font-size="13" font-weight="600" text-anchor="start" fill="#191919">1990–2009</text>
+<text x="20.0" y="152.0" font-size="13" font-weight="400" text-anchor="start" fill="#666666">Is it strong?</text>
+<rect x="442.2" y="80" width="143.8" height="28" rx="4" fill="#257de0"/>
+<text x="442.2" y="132.0" font-size="13" font-weight="600" text-anchor="start" fill="#191919">2010–2016</text>
+<text x="442.2" y="152.0" font-size="13" font-weight="400" text-anchor="start" fill="#666666">Does it last?</text>
+<rect x="590.0" y="80" width="186.0" height="28" rx="4" fill="#f47230"/>
+<text x="590.0" y="132.0" font-size="13" font-weight="600" text-anchor="start" fill="#191919">2017–2025, locked</text>
+<text x="590.0" y="152.0" font-size="13" font-weight="400" text-anchor="start" fill="#666666">One final exam</text>
+</svg>

@@ -26,8 +26,8 @@ def read(name):
 
 
 class Chart:
-    def __init__(self, theme, lo, hi, step, rows, title, subtitle, unit=""):
-        self.c, self.lo, self.hi = THEMES[theme], lo, hi
+    def __init__(self, theme, lo, hi, step, rows, title, subtitle, unit="", left=LEFT):
+        self.c, self.lo, self.hi, self.left = THEMES[theme], lo, hi, left
         self.top, self.bottom = 92, 92 + rows * ROW
         self.height = self.bottom + 50
         self.out = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {self.height}" role="img" '
@@ -43,7 +43,7 @@ class Chart:
             self.text(self.x(v), self.bottom + 20, f"{v:g}".replace("-", "−") + unit, soft=True, anchor="middle")
 
     def x(self, v):
-        return LEFT + (v - self.lo) / (self.hi - self.lo) * (WIDTH - LEFT - RIGHT)
+        return self.left + (v - self.lo) / (self.hi - self.lo) * (WIDTH - self.left - RIGHT)
 
     def y(self, i):
         return self.top + (i + .5) * ROW
@@ -111,6 +111,42 @@ def periods_chart(rows, theme):
         c.bar(i, v, c.c["b" if r["exam"] == "True" else "a"])
         c.text(c.x(v) + 7, c.y(i) + 4, f"{pct(v)} ({num(r['t'])})")
     c.save(f"noa-{theme}.svg")
+
+
+def overview_chart(rows, theme):
+    """Every edge as one dot on the t-statistic, for the front page."""
+    c = Chart(theme, -2, 7, 1, 8, "Only one of 33 edges passed every check",
+              "Each dot is one edge. The further right, the harder its 1990–2016 return is to explain by luck.", left=40)
+    base, stacks = c.bottom - 14, {}
+    for x, kind, label in ((20, "soft", "below the bar"), (140, "a", "strong, then failed a later check"), (376, "b", "passed every check")):
+        c.dot(x + 6, 78, c.c[kind])
+        c.text(x + 18, 82, label)
+    c.line(c.x(3), c.top + 14, c.x(3), c.bottom, c.c["soft"], 1.5, "6 4")
+    c.text(c.x(3) - 8, c.top + 26, "Needed: t = 3", soft=True, anchor="end")
+    for i, r in enumerate(sorted(rows, key=lambda r: float(r["t"]))):
+        v, passed = float(r["t"]), r["verdict"].startswith("Real")
+        spot = int((v + 2) / .25)                    # dots closer than a quarter are stacked
+        n = stacks[spot] = stacks.get(spot, 0) + 1
+        x, y = c.x(-2 + (spot + .5) * .25), base - (n - 1) * 15
+        if v >= 3:
+            up = 40 + 28 * (len(rows) - 1 - i)     # one height each, so that the labels do not touch
+            c.line(x, y - 8, x, base - up + 5, c.c["grid"])
+            c.text(x + 4, base - up + 4, f"{r['edge']} {num(v)}", weight=600 if passed else 400)
+        c.dot(x, y, c.c["b" if passed else "a" if v >= 3 else "soft"])
+    c.save(f"overview-{theme}.svg")
+
+
+def periods_figure(theme):
+    """How the years are split, for the front page."""
+    c = Chart(theme, 1990, 2026, 100, 1, "Three sets of years, used in order", "The most recent years stay locked in the code until the final exam.", left=20)
+    c.out = [line for line in c.out if "1990" not in line and "<line" not in line]
+    for start, end, color, title, note in ((1990, 2010, "a", "1990–2009", "Is it strong?"), (2010, 2017, "a", "2010–2016", "Does it last?"),
+                                           (2017, 2026, "b", "2017–2025, locked", "One final exam")):
+        x, w = c.x(start), c.x(end) - c.x(start) - 4
+        c.out.append(f'<rect x="{x:.1f}" y="{c.top - 12}" width="{w:.1f}" height="28" rx="4" fill="{c.c[color]}"/>')
+        c.text(x, c.top + 40, title, weight=600)
+        c.text(x, c.top + 60, note, soft=True)
+    c.save(f"periods-{theme}.svg")
 
 
 def funnel_chart(first, second, theme):
@@ -184,7 +220,9 @@ def main():
         hurdle_chart(rows, theme)
         decay_chart(rows, theme)
         second_hurdle_chart(second, theme)
+        overview_chart(rows + second, theme)
         funnel_chart(rows, second, theme)
+        periods_figure(theme)
         periods_chart(read("net_operating_assets.csv"), theme)
     files = {p.name[:4]: p.name for p in (ROOT / "hypotheses").glob("H[0-9]*.md")}
     label = {"False": "Not shown", "Decayed": "Decayed", "Fragile": "Lost to costs", "Not testable": "Too little data",
