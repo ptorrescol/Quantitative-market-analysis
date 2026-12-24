@@ -9,7 +9,7 @@ winners". Researchers have published hundreds of them. Many look good only becau
 a lot of ideas and showed the best one.
 
 I built a testing engine that gives every idea the same strict exam on US stocks since 1990. The rules are
-written down before each test, and every result is published, including the failures.
+written down before each test, and every verdict is published, including the failures.
 
 **So far I have tested 36 ideas. One passed every check.**
 
@@ -25,25 +25,32 @@ written down before each test, and every result is published, including the fail
 
 ## What I found
 
-1. **Most famous edges are not strong enough to trust.** 26 of the 33, among them value, size and momentum, could
-   be luck by the standard used here. That does not prove they are zero.
+1. **Most famous edges are not strong enough to trust.** 28 of the 33, among them value, size and momentum, missed
+   the bar. That does not prove they are zero.
 2. **Edges fade.** 26 of the 33 earned less in 2010–2016 than in the years before. Four that were strong at first
    had lost more than half of their return.
 3. **Trading costs decide a lot.** Following industry leaders had the strongest evidence of all before costs, but
-   it trades so much that costs take almost all of the gain.
+   it replaces about 80% of its stocks every month, and costs turn its gain into a loss.
 4. **Calendar rules did not work on the Nasdaq.** Owning it only from Monday to Friday, only on Mondays or only
    at night did not pass, and trading costs make all three worse.
-5. **One edge survived: [net operating assets](results/SECOND_BATCH.md#the-one-that-passed).** Companies with
-   little money tied up in their business, for their size, beat companies with a lot.
+5. **One edge survived: [net operating assets](results/SECOND_BATCH.md#the-one-that-passed).** This is what a company
+   uses to run its business, such as stock, factories and unpaid bills from customers, minus what it owes in daily
+   business. Companies with a low figure for their size beat companies with a high one.
 
 | Net operating assets | Return per month | t-statistic |
 |---|---:|---:|
 | 1990–2016, used to test it | 0.73% | 4.02 |
+| 2010–2016 only, to see if it lasts | 0.42% | 1.74 |
 | **2017–2025, locked until the end** | **0.99%** | **4.23** |
-| 2017–2025 after trading costs | 0.90% | 4.29 |
+| 2017–2025 after trading costs, larger stocks only | 0.90% | 4.29 |
 
-It is not a new discovery: it was published in 2004. It also has weak points. Most of the profit comes from
-technology companies, and real costs are higher than the ones I count.
+It is not a new discovery: it was published in 2004. It also has weak points:
+
+- It only just passed the check that it lasts. In 2010–2016 it kept 50.3% of its earlier return, and the rule asks for 50%.
+- Most of the profit comes from technology companies, and it is much weaker lately when small companies count as much
+  as large ones.
+- I predicted two things about why it works, and only one held. So the reason behind it is still open.
+- Real costs are higher than the ones I count.
 
 <details>
 <summary><b>See all 36 edges by outcome</b></summary>
@@ -51,13 +58,13 @@ technology companies, and real costs are higher than the ones I count.
 <!-- outcomes -->
 | Outcome | Edges | Which ones |
 |---|---:|---|
-| **Passed everything** | 1 | [Net operating assets](hypotheses/H023-net-operating-assets.md) |
-| **Real on paper, lost to costs** | 1 | [Industry leaders](hypotheses/H031-industry-leaders.md) |
-| **Worked once, then faded** | 4 | [Earnings-announcement premium](hypotheses/H011-announcement-premium.md), [Cash profitability](hypotheses/H024-cash-profitability.md), [Unusual trading volume](hypotheses/H029-unusual-volume.md), [Dividend month](hypotheses/H032-dividend-month.md) |
-| **Evidence too weak** | 26 | [Low beta](hypotheses/H001-low-beta.md), [Size](hypotheses/H002-size.md), [Value](hypotheses/H003-value.md), [Momentum 12-1](hypotheses/H004-momentum.md), [Short-term reversal](hypotheses/H005-short-term-reversal.md), [Gross profitability](hypotheses/H006-gross-profitability.md), [Asset growth](hypotheses/H007-asset-growth.md), [Accruals](hypotheses/H008-accruals.md), [Net share issuance](hypotheses/H009-net-share-issuance.md), [Post-earnings drift](hypotheses/H010-earnings-drift.md), [Idiosyncratic volatility](hypotheses/H012-idiosyncratic-volatility.md), [Lottery stocks (MAX)](hypotheses/H013-max-lottery.md), [52-week high](hypotheses/H014-52-week-high.md), [Industry momentum](hypotheses/H015-industry-momentum.md), [Return seasonality](hypotheses/H016-return-seasonality.md), [Nasdaq: Monday's open to Friday's close](hypotheses/H020-nasdaq-week-without-weekend.md), [Nasdaq: Monday's open to Monday's close](hypotheses/H021-nasdaq-monday.md), [Nasdaq: hold it only at night](hypotheses/H022-nasdaq-night.md), [Research spending](hypotheses/H025-research-spending.md), [Improving companies (F-score)](hypotheses/H026-improving-companies.md), [Risk of failure](hypotheses/H027-failure-risk.md), [Hard-to-trade stocks](hypotheses/H028-illiquidity.md), [Long-term reversal](hypotheses/H030-long-term-reversal.md), [Stock splits](hypotheses/H033-stock-splits.md), [New listings](hypotheses/H034-new-listings.md), [Turn of the month](hypotheses/H035-turn-of-the-month.md) |
+| **Passed every check** | 1 | [Net operating assets](hypotheses/H023-net-operating-assets.md) |
+| **Lost to costs** | 1 | [Industry leaders](hypotheses/H031-industry-leaders.md) |
+| **Faded** | 4 | [Earnings-announcement premium](hypotheses/H011-announcement-premium.md), [Cash profitability](hypotheses/H024-cash-profitability.md), [Unusual trading volume](hypotheses/H029-unusual-volume.md), [Dividend month](hypotheses/H032-dividend-month.md) |
+| **Too weak** | 26 | [Low beta](hypotheses/H001-low-beta.md), [Size](hypotheses/H002-size.md), [Value](hypotheses/H003-value.md), [Momentum 12-1](hypotheses/H004-momentum.md), [Short-term reversal](hypotheses/H005-short-term-reversal.md), [Gross profitability](hypotheses/H006-gross-profitability.md), [Asset growth](hypotheses/H007-asset-growth.md), [Accruals](hypotheses/H008-accruals.md), [Net share issuance](hypotheses/H009-net-share-issuance.md), [Post-earnings drift](hypotheses/H010-earnings-drift.md), [Idiosyncratic volatility](hypotheses/H012-idiosyncratic-volatility.md), [Lottery stocks (MAX)](hypotheses/H013-max-lottery.md), [52-week high](hypotheses/H014-52-week-high.md), [Industry momentum](hypotheses/H015-industry-momentum.md), [Return seasonality](hypotheses/H016-return-seasonality.md), [Nasdaq: Monday's open to Friday's close](hypotheses/H020-nasdaq-week-without-weekend.md), [Nasdaq: Monday's open to Monday's close](hypotheses/H021-nasdaq-monday.md), [Nasdaq: hold it only at night](hypotheses/H022-nasdaq-night.md), [Research spending](hypotheses/H025-research-spending.md), [Improving companies (F-score)](hypotheses/H026-improving-companies.md), [Risk of failure](hypotheses/H027-failure-risk.md), [Hard-to-trade stocks](hypotheses/H028-illiquidity.md), [Long-term reversal](hypotheses/H030-long-term-reversal.md), [Stock splits](hypotheses/H033-stock-splits.md), [New listings](hypotheses/H034-new-listings.md), [Turn of the month](hypotheses/H035-turn-of-the-month.md) |
 | **Did not hold on new years** | 1 | [Net share issuance, every stock counted equally](hypotheses/H017-net-share-issuance-equal-weight.md) |
-| **Too little data to say** | 1 | [S&P 500 changes](hypotheses/H036-sp500-changes.md) |
-| **Waiting for the final exam** | 2 | [Post-earnings drift, every stock counted equally](hypotheses/H018-earnings-drift-equal-weight.md), [One edge made of all 16](hypotheses/H019-combined-edge.md) |
+| **Too little data** | 1 | [S&P 500 changes](hypotheses/H036-sp500-changes.md) |
+| **Waiting for its exam** | 2 | [Post-earnings drift, every stock counted equally](hypotheses/H018-earnings-drift-equal-weight.md), [One edge made of all 16](hypotheses/H019-combined-edge.md) |
 <!-- /outcomes -->
 
 </details>
@@ -81,6 +88,8 @@ every month, and measures the difference.
    a month late, and check that known effects do not already explain it.
 5. **Give one final exam.** The code keeps the years from 2017 locked. An edge that passes everything else gets
    one try on them, and [every opening is recorded](hypotheses/UNSEAL_LOG.md).
+   For the calendar ideas and the S&P 500 changes I had already seen some averages from those years, so they would also
+   have to hold on data from 2026.
 
 The exact rules are in the [testing protocol](docs/TESTING_PROTOCOL.md).
 
@@ -91,13 +100,14 @@ The exact rules are in the [testing protocol](docs/TESTING_PROTOCOL.md).
 - **It is tested on fake markets** where the right answer is known. It finds the edges planted there, and its false
   alarms are as rare as they should be.
 - **It does not peek.** Company accounts are used only after they were public.
-- **Every test counts.** All tests, including secondary versions, are in a [public list](hypotheses/REGISTRY.md),
+- **Every test counts.** All main tests and the secondary versions announced in advance are in a [public list](hypotheses/REGISTRY.md),
   and the more there are, the harder it gets to pass.
 - **Changes are on record.** When a rule changes, the date and reason go in the
   [changelog](docs/TESTING_PROTOCOL.md#changelog), including changes made after seeing a result.
 
-**What it cannot tell you:** the costs leave out commissions, the effect of large orders on prices and the
-fee for borrowing stocks, and an edge that worked until 2025 can still stop working.
+**What it cannot tell you:** the locked years were locked in my code, but other researchers had already published on
+some of them. The costs leave out commissions, the effect of large orders on prices and the
+fee for borrowing stocks. And an edge that worked until 2025 can still stop working.
 
 ## What I built
 
@@ -132,12 +142,15 @@ flowchart LR
 
 ## Run it yourself
 
-The tests of the code use simulated data, so anyone can run them:
+No licensed data is needed for this. The demo puts one planted edge and one useless one through the full exam on a
+simulated market, in under a minute. The tests take about five.
 
 ```
 git clone https://github.com/ptorrescol/Quantitative-market-analysis.git
 cd Quantitative-market-analysis
+python -m venv .venv && source .venv/bin/activate     # on Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
+python scripts/demo.py
 pytest
 ```
 

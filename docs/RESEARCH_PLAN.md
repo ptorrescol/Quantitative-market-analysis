@@ -10,11 +10,10 @@ fundamentals, as first reported).
 
 ## Why this is worth doing
 
-The literature disagrees. Hou, Xue and Zhang (2020) find that most of 452
-anomalies fail once microcaps are handled properly; Jensen, Kelly and Pedersen
-(2023) argue most do replicate; McLean and Pontiff (2016) find returns fall by
-about half after publication. This project tests a curated set of edges with one
-protocol and reports every result, including the failures.
+Researchers disagree. Hou, Xue and Zhang (2020) find that most of 452 published edges fail once the
+smallest companies stop dominating the test. Jensen, Kelly and Pedersen (2023) find that most do hold up.
+McLean and Pontiff (2016) find that returns fall by about half after an edge is published. This project puts
+a chosen set of edges through one strict exam and reports every verdict, including the failures.
 
 ## What the data can and cannot test
 
@@ -41,7 +40,7 @@ The results so far are in [results/](../results/README.md).
 
 ## Candidate edges
 
-This is the list the project started from, ordered roughly from "calibration" to "contested".
+This is the list the project started from, from the best known to the most disputed.
 
 - **1 to 16** were the [first batch](../results/FIRST_BATCH.md).
 - **17 and 19** were partly covered in the [second batch](../results/SECOND_BATCH.md), which added other ideas
@@ -49,7 +48,7 @@ This is the list the project started from, ordered roughly from "calibration" to
 - **18** has not been tested.
 - What comes next is in the [third batch](THIRD_BATCH.md).
 
-**Calibration set (expected to replicate; used to validate the pipeline)**
+**Well-known edges, tested first**
 1. Market beta (the flat security market line / betting-against-beta)
 2. Size (Banz 1981): a good candidate for *decayed*
 3. Value: book-to-market, earnings-to-price, cash-flow-to-price
@@ -77,9 +76,8 @@ This is the list the project started from, ordered roughly from "calibration" to
 18. Dividend initiations and ex-dividend day behaviour
 19. January effect, turn-of-the-month, day-of-the-week
 
-**Later: own ideas.** Once the pipeline is proven, new ideas go through exactly
-the same registration and hurdles, with the extra penalty that they count as
-new trials in the multiple-testing correction.
+**Own ideas.** New ideas go through exactly the same registration and exam. They also count as new
+tests, which raises the bar for all of them.
 
 ## What "done" looks like for each edge
 - A frozen registration committed before testing.
