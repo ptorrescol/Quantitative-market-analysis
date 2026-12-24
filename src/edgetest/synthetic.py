@@ -218,3 +218,20 @@ def write_outside(root: Path, permno: np.ndarray, seed: int, days: pd.DatetimeIn
     s = pd.DataFrame({"permno": permno[rng.integers(0, N, 4000)], "known": days[rng.integers(0, len(days), 4000)],
                       "signal": "outside_example", "value": rng.standard_normal(4000), "valid_days": 100})
     s.drop_duplicates(["permno", "known"]).to_parquet(root / "extra" / "signals" / "example.parquet", index=False)
+    simulate_weather(seed, days[-1], poison).to_parquet(root / "extra" / "weather.parquet", index=False)
+
+
+def simulate_weather(seed: int, end, poison: bool = False) -> pd.DataFrame:
+    """Cold and warm seasons in four regions, with random months. Its own random stream."""
+    rng = np.random.default_rng(seed + 3000)
+    months = pd.date_range("1966-01-31", pd.Timestamp(end) + pd.offsets.MonthEnd(0), freq="ME")
+    parts = []
+    for k, region in enumerate(("Midwest", "Northeast", "South", "West")):
+        t = 12 - 13 * np.cos(2 * np.pi * (months.month - 1) / 12) + 2 * rng.standard_normal(len(months)) + 2 * (k == 2)
+        wet = 80 * np.exp(.4 * rng.standard_normal(len(months)))
+        parts.append(pd.DataFrame({"known": months, "region": region, "hdd": 30 * np.logaddexp(0, 18.3 - t), "cdd": 30 * np.logaddexp(0, t - 18.3),
+                                   "prcp": wet, "snow": wet / (1 + np.exp(t)), "pop": 1e6 * (k + 1)}))
+    f = pd.concat(parts, ignore_index=True)
+    if poison:
+        f.loc[f["known"] >= "2017-01-01", ["hdd", "cdd", "prcp", "snow"]] = 1e9
+    return f
