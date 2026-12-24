@@ -57,7 +57,8 @@ def main(argv=None) -> None:
             print(b.card.to_string(index=False) if len(b.card) else "no edge was tested", flush=True)
             if a.command == "full":
                 try:
-                    print(final.run(open_db, protocol, out, data, specs, b, workers=a.workers, break_ids=tuple(a.break_ids)).to_string(index=False), flush=True)
+                    table = final.run(open_db, protocol, out, data, specs, b, workers=a.workers, break_ids=tuple(a.break_ids))
+                    print(table.to_string(index=False), flush=True)
                 except Exception:                 # the first part is finished and must be kept
                     (out / "final").mkdir(exist_ok=True)
                     (out / "final" / "ERROR.txt").write_text(traceback.format_exc())

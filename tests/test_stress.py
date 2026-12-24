@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from edgetest import cli, final, stress
+from edgetest import batch, cli, final, stress
 from edgetest.portfolios import SortSpec, run_sort
 from edgetest.synthetic import simulate_panel
 
@@ -122,5 +122,5 @@ def test_waiting_ideas_count_only_stocks_that_are_old_enough(protocol):
     # Data that is really missing still ends the exam.
     p.loc[(p["month"] >= "2023-01-01") & (p["stock"] < 40), "sue"] = np.nan
     assert final.last_good_month(final.old_enough(p, "sue", protocol), "sue", protocol) < pd.Timestamp("2023-06-01")
-    c = final.coverage_by_year(p, ["sue"], protocol)
+    c = batch.coverage_by_year(p, ["sue"], protocol)
     assert c.query("listed == 'all' and year == 2016")["share"].item() == 1 and "under 1 year" in set(c["listed"])

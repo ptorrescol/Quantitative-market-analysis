@@ -19,7 +19,8 @@ import pandas as pd
 
 from . import calibrate, mix, published, registry, stress, timing
 from . import fundamentals as fnd
-from .batch import (Batch, alpha_factors, gate, index_data, is_later, kind, make_specs, members_of, pick_indexes, prepare, read_spec,
+from .batch import (Batch, alpha_factors, coverage_by_year, gate, index_data, is_later, kind, make_specs, members_of, pick_indexes,
+                    prepare, read_spec,
                     registry_rows, run_edges, signals_used, summary)
 from .battery import write_battery
 from .config import REPO, Protocol, provenance
@@ -78,21 +79,6 @@ def last_good_month(panel: pd.DataFrame, column: str, protocol: Protocol, among:
 def old_enough(panel: pd.DataFrame, signal: str, protocol: Protocol) -> pd.DataFrame:
     """Only stocks listed long enough to have the signal (waiting ideas, see configs/protocol.yaml)."""
     return panel[panel["age"] >= protocol["final_exam"]["waiting"]["listed_months"].get(signal, 0)]
-
-
-def coverage_by_year(panel: pd.DataFrame, signals: list[str], protocol: Protocol) -> pd.DataFrame:
-    """Share of stocks with each signal, by year and time since listing. No returns: this only explains
-    why an exam ended early or stayed sealed."""
-    p = panel[panel["ret_month"] >= protocol.date("start")]
-    band = pd.cut(p["age"].fillna(-1), [-2, 11, 23, 35, 59, 1e9], labels=["under 1 year", "1 to 2", "2 to 3", "3 to 5", "over 5 years"])
-    p = p.assign(year=p["ret_month"].dt.year, listed=band.astype(str))
-    rows = []
-    for name in signals:
-        p["has"] = p[name].notna()
-        everyone = p.groupby("year")["has"].agg(["mean", "size"]).reset_index().assign(listed="all")
-        rows.append(pd.concat([everyone, p.groupby(["year", "listed"])["has"].agg(["mean", "size"]).reset_index()]).assign(signal=name))
-    return pd.concat(rows, ignore_index=True).rename(columns={"mean": "share", "size": "stock_months"})[
-        ["signal", "listed", "year", "share", "stock_months"]]
 
 
 def same_before(old: pd.Series, new: pd.Series, protocol: Protocol) -> tuple[bool, str]:
