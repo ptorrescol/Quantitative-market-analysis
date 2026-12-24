@@ -106,7 +106,7 @@ development: Decayed. Any stress test in protocol 5.5 failed: Fragile.
 - The signal is trained to predict exactly the coming month, and charts change completely within three. So the one-month-delay check is reported but is not a pass rule (`timing_specific`). This makes the test easier to pass, so the delayed number should be read with the verdict.
 - The paper's test years, 2001-2019, overlap our development, validation and holdout. For this edge no year before 2020 is clean of published research, and 1990-2016 all lies before publication.
 - Months from 1984 to 1989 only teach the model. No return before January 1990 is reported.
-- The log shows, for every fit up to 2016, the rank correlation of prediction and outcome in the year after it, for returns completed before 2017.
+- The log shows the chosen ridge strength of every fit up to 2016, and nothing about how well the predictions did.
 - Nasdaq volume was counted differently until January 2004. The scaling removes this except in windows that contain a change (early 2001, 2002 and 2004).
 
 ## Amendments

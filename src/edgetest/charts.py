@@ -264,27 +264,12 @@ def scores(db, panel: pd.DataFrame, bank: list[Group]) -> tuple[pd.Series, dict]
     return out, models
 
 
-def diagnostics(panel: pd.DataFrame, score: pd.Series, models: dict) -> pd.DataFrame:
-    """One line per refit. Only returns that were complete before the sealed years are ever used here, even when the
-    later years are open, and refits that learned from sealed years are not shown."""
-    p = load_protocol()
-    holdout = p.date("holdout_start")
-    d = pd.DataFrame({"month": panel["month"], "s": score, "r": panel["fwd_ret_skip"], "inv": panel["investable"]}).dropna()
-    # The return of month t ends on the first trading day of t+2.
-    d = d[(d["month"] + pd.offsets.MonthEnd(2) < holdout) & (d["month"] + pd.offsets.MonthEnd(1) >= p.date("start"))]
-
-    def average(x: pd.DataFrame) -> float:
-        r = x.groupby("month")[["s", "r"]].rank()
-        return r["s"].groupby(x["month"]).corr(r["r"]).mean() if len(x) else np.nan
-
-    rows = []
-    for y, (_, strength, months) in models.items():
-        if y >= holdout.year:
-            continue
-        x = d[(d["month"] >= f"{y}-12-01") & (d["month"] < f"{y + 1}-12-01")]
-        rows.append({"refit": f"{y}-12", "ridge": strength, "training_months": months, "months_after": x["month"].nunique(),
-                     "rank_corr": average(x), "rank_corr_investable": average(x[x["inv"]])})
-    return pd.DataFrame(rows)
+def diagnostics(models: dict) -> pd.DataFrame:
+    """One line per refit, for the log. It says nothing about how well the scores did: that is for the tests, and only if
+    the factor check passed. Refits that learned from sealed years are never shown."""
+    last = load_protocol().date("holdout_start").year - 1
+    return pd.DataFrame([{"refit": f"{y}-12", "ridge": strength, "training_months": months}
+                         for y, (_, strength, months) in models.items() if y <= last])
 
 
 def add(db, panel: pd.DataFrame) -> pd.DataFrame:
@@ -294,7 +279,7 @@ def add(db, panel: pd.DataFrame) -> pd.DataFrame:
     at = pd.MultiIndex.from_arrays([panel["permno"], month.year * 12 + month.month])
     known = pd.Series(score.to_numpy(), at)
     past = [known.reindex(pd.MultiIndex.from_arrays([panel["permno"], at.get_level_values(1) - k])).to_numpy() for k in range(3)]
-    table = diagnostics(panel, score, models)
+    table = diagnostics(models)
     text = f"{sum(len(g.bias) for g in bank)} detectors, {len(models)} refits, {score.notna().sum()} scores\n"
     text += table.to_string(index=False, float_format="%.4g") if len(table) else "no refit"
     print("\n".join("[chart reader] " + x for x in text.splitlines()), flush=True)
