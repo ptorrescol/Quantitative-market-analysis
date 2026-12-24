@@ -52,7 +52,7 @@ The other three ideas came from our own earlier results, so only the years from 
 <!-- /outcomes -->
 
 Click an edge to see what we predicted, how we tested it and what came out. The full numbers are in the results of the
-[first 16 edges](results/README.md) and the [next 20](results/SECOND_BATCH.md).
+[first 16 edges](results/FIRST_BATCH.md) and the [next 20](results/SECOND_BATCH.md).
 
 ## How we test
 
@@ -99,7 +99,7 @@ fee for borrowing stocks, and an edge that worked until 2025 can still stop work
 
 | If you want | Go to |
 |---|---|
-| all the numbers and charts | [first 16 edges](results/README.md), [next 20 ideas](results/SECOND_BATCH.md) |
+| all the numbers and charts | [first 16 edges](results/FIRST_BATCH.md), [next 20 ideas](results/SECOND_BATCH.md) |
 | one edge in detail | [`hypotheses/`](hypotheses/README.md), one file per edge |
 | the rules | [testing protocol](docs/TESTING_PROTOCOL.md) |
 | the plan and what comes next | [research plan](docs/RESEARCH_PLAN.md), [next batch](docs/THIRD_BATCH.md) |

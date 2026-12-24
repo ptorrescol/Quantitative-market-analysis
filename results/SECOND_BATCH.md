@@ -1,7 +1,9 @@
-# Results of the second batch: 20 ideas
+# Second batch: 20 ideas
+
+> [All results](README.md) · [First batch](FIRST_BATCH.md)
 
 US common stocks. Run on 22 December 2026 with commit `8f64f50`. The rules for each idea and for
-opening the years from 2017 were [committed before the run](../docs/NEXT_BATCH.md).
+opening the years from 2017 were [committed before the run](../docs/SECOND_BATCH_PLAN.md).
 
 **One idea passed everything: net operating assets.** Of the others, 16 did not pass, one had too
 little data, and two could not be judged yet.
@@ -71,7 +73,7 @@ and up to 2016. The Nasdaq ideas start in 1992, when our opening prices do.
 | [Nasdaq: Monday's open to Monday's close](../hypotheses/H021-nasdaq-monday.md) | −0.047% a day (−1.37) | −0.067% a day (−1.49) | 0.003% a day (0.09) | −0.50% (−3.46) | −2.96% (−4.41) | Not shown |
 <!-- /edges -->
 
-The columns mean the same as in the [first batch](README.md#all-16-edges). "Lost to costs" is the level
+The columns mean the same as in the [first batch](FIRST_BATCH.md#all-16-edges). "Lost to costs" is the level
 *Fragile* in the protocol: a strong result that fails a stress test, here trading costs.
 
 ## What stands out

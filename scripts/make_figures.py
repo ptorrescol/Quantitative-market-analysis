@@ -232,7 +232,7 @@ def main():
         return f"[{r['edge']}]({base}{files[r['id']]})"
 
     fill(ROOT / "README.md", "outcomes", outcomes(rows + second, files))
-    fill(RESULTS / "README.md", "edges", [
+    fill(RESULTS / "FIRST_BATCH.md", "edges", [
         "| Edge | 1990–2016 | 1990–2009 | 2010–2016 | Alpha | After costs | Verdict |", "|---|" + "---:|" * 5 + "---|"] + [
         f"| {link(r, '../hypotheses/')} | " + " | ".join(
             f"{pct(r[a])} ({num(r[b])})" for a, b in (("return_pct", "t"), ("return_1990_2009_pct", "t_1990_2009"),
@@ -241,7 +241,7 @@ def main():
         for r in rows])
     names = {"MKT": "Market", "SMB": "Size", "HML": "Value", "RMW": "Profitability", "CMA": "Investment", "MOM": "Momentum",
              "STREV": "Short-term reversal"}
-    fill(RESULTS / "README.md", "factors", ["| Factor | Correlation | Ours | Published | Gap | Result |", "|---|" + "---:|" * 4 + "---|"] + [
+    fill(RESULTS / "FIRST_BATCH.md", "factors", ["| Factor | Correlation | Ours | Published | Gap | Result |", "|---|" + "---:|" * 4 + "---|"] + [
         f"| {names[r['factor']]} | {float(r['corr']):.3f} | {pct(r['ours_pct'])} | {pct(r['published_pct'])} | "
         + f"{float(r['diff_pct']):+.3f}%".replace("-", "−") + f" | {'pass' if r['pass'] == 'True' else 'missed'} |" for r in read("factor_check.csv")])
     fill(ROOT / "hypotheses" / "README.md", "index", ["| ID | Edge | t, 1990–2016 | Verdict |", "|---|---|---:|---|"] + [

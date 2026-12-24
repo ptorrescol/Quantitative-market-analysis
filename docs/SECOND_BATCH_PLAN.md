@@ -1,4 +1,4 @@
-# The second batch: 20 ideas
+# Plan of the second batch: 20 ideas
 
 > **Tested on 22 December 2026: [see the results](../results/SECOND_BATCH.md).** This page is the plan as it
 > was written before the run. Each idea has its own file with the exact rules. Click an idea to read it. Ideas 1 to 20 are H017 to H036.
@@ -59,7 +59,7 @@ correction. It would have been about 3.2 after the first batch.
 ## How each group is judged
 
 **Group A: ideas that came from our own results.** They were chosen because of what we saw in
-[1990–2016](../results/README.md), so those years cannot confirm them. The fair test is 2017
+[1990–2016](../results/FIRST_BATCH.md), so those years cannot confirm them. The fair test is 2017
 onwards, opened once. With three ideas in this group, each needs a t of about 2.4 on those
 years. The best verdict is "Supported", a new level: it held up on new years, but they
 are too few to call it real. The [protocol](TESTING_PROTOCOL.md) was changed for this, with a
