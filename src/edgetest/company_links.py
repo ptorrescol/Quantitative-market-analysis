@@ -24,7 +24,7 @@ from .config import load_protocol
 
 MAX_PERIOD_GAP = 100            # days between the report period and the Compustat quarter
 BEFORE_LISTING = 180            # a report filed this long before the FIRST trading day still belongs to the company
-STILL_FILING = {True: 500, False: 300}      # days after which a silent filer may be replaced (found by accounts, by name)
+STILL_FILING = {True: 500, False: 430}      # longer than a year between two annual reports. Days after which a silent filer may be replaced (found by accounts, by name)
 
 DROP = {"INC", "INCORPORATED", "CORP", "CORPORATION", "CO", "COMPANY", "COMPANIES", "COS", "LTD", "LIMITED", "PLC", "LP", "LLC", "NV", "SA",
         "AG", "THE", "NEW", "DE", "MD", "NY", "COM", "TRUST", "TR", "REIT", "HOLDINGS", "HOLDING", "HLDGS", "HLDG", "GROUP", "GRP", "AND", "OF", "COR", "DEL"}
@@ -90,12 +90,13 @@ def one_per_name(names: pd.DataFrame) -> pd.DataFrame:
     return out[~split | (out["company"].str.strip(" /").str.len() > 3)].drop_duplicates(["row", "company"], ignore_index=True)
 
 
-def by_name(filings: pd.DataFrame, names: pd.DataFrame) -> pd.DataFrame:
+def by_name(filings: pd.DataFrame, names: pd.DataFrame, sealed_from: pd.Timestamp | None = None) -> pd.DataFrame:
     """`filings`: row, company, filed, sic. `names`: permco, name, start, end, siccd. Returns row, permco, same.
 
     `same`: 2 the full name is the same, 1 the same words, 0 the same words with some shortened."""
     left, right = one_per_name(filings.dropna(subset=["company"])), names.dropna(subset=["name"])
     left = left.assign(key=left["company"].map(tokens), full=letters(left["company"]))
+    right = right.assign(begins=right["start"])
     first = right.groupby("permco")["start"].transform("min")
     # A later name must not be seen before the change, so only the first day of trading gets the allowance.
     right = right.assign(key=right["name"].map(tokens), full=letters(right["name"]),
@@ -115,6 +116,8 @@ def by_name(filings: pd.DataFrame, names: pd.DataFrame) -> pd.DataFrame:
     m = left.merge(pd.DataFrame(pairs, columns=["key", "key_r", "same"]), on="key")
     m = m.merge(right.rename(columns={"key": "key_r", "full": "full_r"}), on="key_r")
     m = m[(m["filed"] >= m["start"]) & (m["filed"] <= m["end"])]
+    if sealed_from is not None:                                             # see by_accounts
+        m = m[(m["begins"] < sealed_from) | (m["filed"] >= sealed_from)]
     m.loc[m["full"] == m["full_r"], "same"] = 2
     industry = pd.to_numeric(m["sic"], errors="coerce") // 100 == pd.to_numeric(m["siccd"], errors="coerce") // 100
     m = m[(m["same"] == 2) | industry | ((m["same"] == 1) & (m["key"].map(len) >= 2))]
@@ -145,7 +148,7 @@ def one_filer(f: pd.DataFrame) -> pd.Series:
 def by_accounts(filings: pd.DataFrame, accounts: pd.DataFrame, permco: pd.Series, sealed_from: pd.Timestamp | None = None) -> pd.DataFrame:
     """`accounts`: gvkey, cik, datadate, permno. Returns row, permco.
 
-    A CIK that shows up in the accounts only after `sealed_from` is not used for filings before that day. Otherwise
+    Accounts dated `sealed_from` or later, and a CIK first seen in them, are not used for filings before that day. Otherwise
     opening the later years would change the links, and so the results, of the years before."""
     a = accounts.assign(cik=pd.to_numeric(accounts["cik"], errors="coerce"), permco=accounts["permno"].map(permco))
     ids = a[a["cik"].notna()].groupby(["cik", "gvkey"], as_index=False)["datadate"].min().rename(columns={"datadate": "first"})
@@ -153,6 +156,8 @@ def by_accounts(filings: pd.DataFrame, accounts: pd.DataFrame, permco: pd.Series
     if sealed_from is not None:
         m = m[(m["first"] < sealed_from) | (m["filed"] >= sealed_from)]
     m = m.drop(columns="first").merge(a[["gvkey", "datadate", "permco"]].dropna().drop_duplicates(), on="gvkey")
+    if sealed_from is not None:
+        m = m[(m["datadate"] < sealed_from) | (m["filed"] >= sealed_from)]
     m["gap"] = (m["period"] - m["datadate"]).dt.days.abs()
     m = m[m["gap"] <= MAX_PERIOD_GAP]
     m = m[m["gap"] == m.groupby("row")["gap"].transform("min")].drop_duplicates(["row", "permco"])
@@ -170,10 +175,11 @@ def link(db, filings: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     f["row"], f["cik"] = np.arange(len(f)), pd.to_numeric(f["cik"], errors="coerce")
     for c in ("filed", "period"):
         f[c] = f[c].astype("datetime64[us]")
+    sealed_from = load_protocol().date("holdout_start")
     accounts = db.df("SELECT gvkey, cik, datadate, permno FROM company_ids WHERE permno IS NOT NULL")
     accounts["datadate"] = accounts["datadate"].astype("datetime64[us]")
-    a = f["row"].map(by_accounts(f, accounts, permco, load_protocol().date("holdout_start")).set_index("row")["permco"])
-    found = by_name(f, names.dropna(subset=["permco"])).set_index("row")
+    a = f["row"].map(by_accounts(f, accounts, permco, sealed_from).set_index("row")["permco"])
+    found = by_name(f, names.dropna(subset=["permco"]), sealed_from).set_index("row")
     n = f["row"].map(found["permco"])
     clash = a.notna() & n.notna() & (a != n)
     f["permco"] = a.fillna(n).mask(clash)

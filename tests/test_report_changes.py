@@ -222,3 +222,22 @@ def test_an_old_filer_does_not_wipe_out_its_new_parent(market):
     company = linked.loc[linked["cik"] == cik, "permco"].iloc[0]
     got = got[(got["permco"] == company) & (got["filed"] > change + pd.Timedelta(days=5))]
     assert len(got) and (got["cik"] == 99_000_000).all() and got["linked"].all()
+
+
+def test_later_listings_and_accounts_do_not_change_the_years_before():
+    day = pd.Timestamp
+    n = names([(1, "GOLDEN APPLE INC", "1990-01-01", "2020-12-31", 1000), (2, "GOLDEN APPLE INC", "2017-02-01", "2020-12-31", 1000)])
+    assert by_name(filing("Golden Apple Inc", "2016-11-01"), n).empty
+    assert by_name(filing("Golden Apple Inc", "2016-11-01"), n, day("2017-01-01"))["permco"].tolist() == [1]
+    f = pd.DataFrame({"row": [0], "cik": [7], "filed": [day("2016-12-31")], "period": [day("2016-12-31")]})
+    a = pd.DataFrame({"gvkey": "a", "cik": "7", "datadate": [day("2016-10-31"), day("2017-01-31")], "permno": [1, 2]})
+    permco = pd.Series({1: 50, 2: 60})
+    assert by_accounts(f, a, permco)["permco"].tolist() == [60] and by_accounts(f, a, permco, day("2017-01-01"))["permco"].tolist() == [50]
+
+
+def test_a_yearly_filer_keeps_its_company():
+    """Found by name only. Another filer with the same words comes a few days earlier every year."""
+    day = pd.to_datetime
+    f = pd.DataFrame([(1, 10, day("2010-03-01"), False, 1), (1, 11, day("2011-02-20"), False, 1), (1, 10, day("2011-03-01"), False, 1)],
+                     columns=["permco", "cik", "filed", "accounts", "same"])
+    assert one_filer(f).tolist() == [True, False, True]
