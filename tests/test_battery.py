@@ -4,6 +4,7 @@ import pandas as pd
 import pytest
 
 from edgetest import registry
+from edgetest.batch import summary
 from edgetest.battery import concentration, run_battery, write_battery
 from edgetest.config import Protocol
 from edgetest.portfolios import SortSpec, run_sort
@@ -149,3 +150,18 @@ def test_concentration_keeps_broad_edges_and_catches_a_few_firms(protocol):
     few.loc[lucky, ["fwd_ret", "fwd_ret_skip"]] += .15
     assert mean_test(run_sort(few, SortSpec("signal", weighting="ew")).ls, lags)["t"] > 3
     assert lowest_t(few) < 2
+
+
+def test_a_variant_without_data_does_not_cost_the_edge(protocol):
+    """One variant never has a signal and one starts late: the edge and the full variant are judged as if they were not there."""
+    p = simulate_panel(protocol, seed=5, n_stocks=200, months=300, premium=.01)
+    p["empty"], p["late"] = np.nan, p["signal"].where(p["month"] >= "2012-01-01")
+    light = Protocol({**protocol.raw, "tests": {**protocol["tests"], "permutations": 50, "bootstrap": 200}}, "test")
+    ew = SortSpec("signal", weighting="ew", label="equal weight")
+    B = run_battery(p, SortSpec("signal"), light, variants=[SortSpec("empty", label="empty"), SortSpec("late", label="late"), ew])
+    v = B.tables["variants"].set_index("variant")
+    assert v.loc["primary", "months"] == v.loc["equal weight", "months"] == 300
+    assert v.loc["empty", "months"] == 0 and np.isnan(v.loc["empty", "t"]) and 0 < v.loc["late", "months"] < 100
+    assert v["romano_wolf_p"].notna().tolist() == [True, False, False, True]
+    s = summary("H999", {"edge": "x"}, B)
+    assert s["t_all"]["primary"] == B.numbers["full"]["t"]

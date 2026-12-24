@@ -237,7 +237,7 @@ def run(open_db, protocol: Protocol, out: Path, data_cfg: dict, hypotheses: dict
         note[r["hyp"]] = "opened: " + r["row"]["suggested_verdict"]
     new = registry_rows([r for r in results if r["hyp"] in later], hypotheses, "2017-latest", protocol)
     everything = pd.concat([registry.read(repo), pd.DataFrame([*b.rows, *new], columns=registry.COLUMNS)], ignore_index=True)
-    everything["t"] = pd.to_numeric(everything["t"])
+    everything["t"] = pd.to_numeric(everything["t"], errors="coerce")
     return _report(final, plan, note, results, new, registry.adjusted(everything))
 
 

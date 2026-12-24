@@ -344,13 +344,16 @@ def run_battery(panel: pd.DataFrame, spec: SortSpec, protocol: Protocol, *, fact
     B.check("4.4", "deflated Sharpe ratio", B.numbers["deflated_sharpe"] >= 0.95,
             f"{B.numbers['deflated_sharpe']:.3f} with {trials} trials, needs 0.95")
     if variants:
-        X = pd.concat([ls] + [run_sort(panel, v).ls for v in variants], axis=1, join="inner").dropna()
-        names = ["primary"] + [v.label or f"variant {i + 1}" for i, v in enumerate(variants)]
-        X.columns = names
-        rw = stats.romano_wolf(X, T["bootstrap"], T["bootstrap_block"], rng)
-        B.tables["variants"] = pd.DataFrame([{**_row(X[c], lags, variant=c), "romano_wolf_p": p} for c, p in zip(names, rw)])
+        names = [v.label or f"variant {i + 1}" for i, v in enumerate(variants)]
+        other = {n: run_sort(panel, v).ls for n, v in zip(names, variants)}
+        # A version that hardly ever has enough stocks must not shorten the comparison of the others.
+        thin = [n for n in names if ls.index.intersection(other[n].dropna().index).size < max(24, len(ls) / 2)]
+        X = pd.concat({"primary": ls, **{n: other[n] for n in names if n not in thin}}, axis=1, join="inner").dropna()
+        rw = dict(zip(X, stats.romano_wolf(X, T["bootstrap"], T["bootstrap_block"], rng)))
+        B.tables["variants"] = pd.DataFrame([{**_row(X[n] if n in X else other[n], lags, variant=n), "romano_wolf_p": rw.get(n, np.nan)}
+                                             for n in ["primary", *names]])
         B.numbers |= {"spa_p": stats.spa_test(X, T["bootstrap"], T["bootstrap_block"], rng),
-                      "backtest_overfitting": stats.backtest_overfitting(X)}
+                      "backtest_overfitting": stats.backtest_overfitting(X) if X.shape[1] > 1 else None}
 
     # 5.2 placebo and timing
     fake = permutation_placebo(panel, spec, T["permutations"], rng)

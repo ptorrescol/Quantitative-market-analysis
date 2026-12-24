@@ -143,7 +143,9 @@ def test_nothing_opens_when_old_results_do_not_come_back(world):
 
 
 def test_waiting_ideas_and_attempts_to_break(world):
-    out, _, _, table, opened = run_all(world, "waiting", ["H018", "H019"], break_ids=("H023",))
+    def spoil(b):                                                             # an edge with too little data has no t-statistic
+        b.rows.append({**dict.fromkeys(registry.COLUMNS, "x"), "id": "H061", "t": "nan"})
+    out, _, _, table, opened = run_all(world, "waiting", ["H018", "H019"], spoil, break_ids=("H023",))
     assert opened == [False, True] and table.str.startswith("opened: ").all()
     # They keep the limit they were registered with, although only two of the three are left.
     for h in ("H018", "H019"):

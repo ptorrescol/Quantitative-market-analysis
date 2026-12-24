@@ -137,7 +137,8 @@ def summary(hyp: str, raw: dict, B: Battery) -> dict:
     t = B.tables["variants"]["t"].tolist() if "variants" in B.tables else [full.get("t", nan)]
     names = B.tables["variants"]["variant"].tolist() if "variants" in B.tables else ["primary"]
     pct = lambda k: 100 * (n.get(k) or {}).get("mean", nan)                 # noqa: E731
-    return {"hyp": hyp, "t_all": dict(zip(names, t)), "row": {
+    t_all = {**dict(zip(names, t)), names[0]: full.get("t", nan)}           # the deciding test counts with all its months
+    return {"hyp": hyp, "t_all": t_all, "row": {
         "id": hyp, "edge": raw["edge"], "mean_pct": 100 * full.get("mean", nan), "t": full.get("t", nan),
         "development_pct": pct("development"), "validation_pct": pct("validation"),
         "alpha_pct": a.get("alpha_pct", nan), "alpha_t": a.get("t", nan),
