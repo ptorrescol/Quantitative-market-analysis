@@ -20,7 +20,7 @@ import traceback
 import numpy as np
 import pandas as pd
 
-from . import inventions, report_changes
+from . import charts, inventions, report_changes, weather
 
 
 def as_of_value(panel: pd.DataFrame, s: pd.DataFrame) -> np.ndarray:
@@ -48,7 +48,7 @@ def add_signal_file(db, panel: pd.DataFrame, view: str) -> pd.DataFrame:
     return panel.assign(**{name: as_of_value(panel, g) for name, g in s.groupby("signal")})
 
 
-MODULES = [inventions.add, report_changes.add]
+MODULES = [inventions.add, report_changes.add, weather.add, charts.add]
 
 
 def add_extra(db, panel: pd.DataFrame) -> pd.DataFrame:

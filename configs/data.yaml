@@ -45,6 +45,11 @@ sources:
     root: ${EDGETEST_EXTRA_ROOT}
     path: signals/*.parquet
     columns: {permno: permno, known: known, signal: signal, value: value, valid_days: valid_days}
+  weather:                         # made by scripts/build_weather.py; known on the last day of the month
+    optional: true
+    root: ${EDGETEST_EXTRA_ROOT}
+    path: weather.parquet
+    columns: {known: known, region: region, hdd: hdd, cdd: cdd, prcp: prcp, snow: snow, pop: pop}
   report_changes:                  # made by scripts/reports/, see src/edgetest/report_changes.py
     optional: true
     root: ${EDGETEST_EXTRA_ROOT}

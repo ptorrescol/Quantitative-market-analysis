@@ -112,6 +112,7 @@ def test_a_missing_or_broken_file_only_costs_its_own_edge(protocol, tmp_path, ca
     write_market(tmp_path, n_stocks=60)
     (tmp_path / "extra" / "patents.parquet").unlink()
     folder = tmp_path / "extra" / "signals"
+    (folder / "scientists.parquet").unlink()
     good = pd.read_parquet(folder / "example.parquet").assign(signal="good")
     good.to_parquet(folder / "good.parquet")
     pd.concat([good.assign(signal="double")] * 2).to_parquet(folder / "double.parquet")            # two values on one day
