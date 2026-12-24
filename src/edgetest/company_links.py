@@ -20,6 +20,8 @@ import re
 import numpy as np
 import pandas as pd
 
+from .config import load_protocol
+
 MAX_PERIOD_GAP = 100            # days between the report period and the Compustat quarter
 BEFORE_LISTING = 180            # a report filed this long before the FIRST trading day still belongs to the company
 STILL_FILING = {True: 500, False: 300}      # days after which a silent filer may be replaced (found by accounts, by name)
@@ -81,11 +83,18 @@ def letters(names: pd.Series) -> pd.Series:
     return names.str.upper().str.split(";").str[0].str.replace(r"[^A-Z0-9]", "", regex=True)
 
 
+def one_per_name(names: pd.DataFrame) -> pd.DataFrame:
+    """"SUN CO INC / SUNOCO INC" is two names of one company. "/DE/" at the end is a state, not a name."""
+    out = names.assign(company=names["company"].str.split(" / ", regex=False)).explode("company")
+    split = out["row"].duplicated(keep=False)
+    return out[~split | (out["company"].str.strip(" /").str.len() > 3)].drop_duplicates(["row", "company"], ignore_index=True)
+
+
 def by_name(filings: pd.DataFrame, names: pd.DataFrame) -> pd.DataFrame:
     """`filings`: row, company, filed, sic. `names`: permco, name, start, end, siccd. Returns row, permco, same.
 
     `same`: 2 the full name is the same, 1 the same words, 0 the same words with some shortened."""
-    left, right = filings.dropna(subset=["company"]), names.dropna(subset=["name"])
+    left, right = one_per_name(filings.dropna(subset=["company"])), names.dropna(subset=["name"])
     left = left.assign(key=left["company"].map(tokens), full=letters(left["company"]))
     first = right.groupby("permco")["start"].transform("min")
     # A later name must not be seen before the change, so only the first day of trading gets the allowance.
@@ -109,7 +118,8 @@ def by_name(filings: pd.DataFrame, names: pd.DataFrame) -> pd.DataFrame:
     m.loc[m["full"] == m["full_r"], "same"] = 2
     industry = pd.to_numeric(m["sic"], errors="coerce") // 100 == pd.to_numeric(m["siccd"], errors="coerce") // 100
     m = m[(m["same"] == 2) | industry | ((m["same"] == 1) & (m["key"].map(len) >= 2))]
-    m = m[m["same"] == m.groupby("row")["same"].transform("max")].drop_duplicates(["row", "permco"])
+    m = m[m["same"] == m.groupby(["row", "company"])["same"].transform("max")]
+    m = m.sort_values("same", ascending=False, kind="stable").drop_duplicates(["row", "permco"])
     return m.loc[~m.duplicated("row", keep=False), ["row", "permco", "same"]]
 
 
@@ -132,11 +142,17 @@ def one_filer(f: pd.DataFrame) -> pd.Series:
     return keep
 
 
-def by_accounts(filings: pd.DataFrame, accounts: pd.DataFrame, permco: pd.Series) -> pd.DataFrame:
-    """`accounts`: gvkey, cik, datadate, permno. Returns row, permco."""
+def by_accounts(filings: pd.DataFrame, accounts: pd.DataFrame, permco: pd.Series, sealed_from: pd.Timestamp | None = None) -> pd.DataFrame:
+    """`accounts`: gvkey, cik, datadate, permno. Returns row, permco.
+
+    A CIK that shows up in the accounts only after `sealed_from` is not used for filings before that day. Otherwise
+    opening the later years would change the links, and so the results, of the years before."""
     a = accounts.assign(cik=pd.to_numeric(accounts["cik"], errors="coerce"), permco=accounts["permno"].map(permco))
-    ids = a.loc[a["cik"].notna(), ["cik", "gvkey"]].drop_duplicates()
-    m = filings.merge(ids, on="cik").merge(a[["gvkey", "datadate", "permco"]].dropna().drop_duplicates(), on="gvkey")
+    ids = a[a["cik"].notna()].groupby(["cik", "gvkey"], as_index=False)["datadate"].min().rename(columns={"datadate": "first"})
+    m = filings.merge(ids, on="cik")
+    if sealed_from is not None:
+        m = m[(m["first"] < sealed_from) | (m["filed"] >= sealed_from)]
+    m = m.drop(columns="first").merge(a[["gvkey", "datadate", "permco"]].dropna().drop_duplicates(), on="gvkey")
     m["gap"] = (m["period"] - m["datadate"]).dt.days.abs()
     m = m[m["gap"] <= MAX_PERIOD_GAP]
     m = m[m["gap"] == m.groupby("row")["gap"].transform("min")].drop_duplicates(["row", "permco"])
@@ -156,7 +172,7 @@ def link(db, filings: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
         f[c] = f[c].astype("datetime64[us]")
     accounts = db.df("SELECT gvkey, cik, datadate, permno FROM company_ids WHERE permno IS NOT NULL")
     accounts["datadate"] = accounts["datadate"].astype("datetime64[us]")
-    a = f["row"].map(by_accounts(f, accounts, permco).set_index("row")["permco"])
+    a = f["row"].map(by_accounts(f, accounts, permco, load_protocol().date("holdout_start")).set_index("row")["permco"])
     found = by_name(f, names.dropna(subset=["permco"])).set_index("row")
     n = f["row"].map(found["permco"])
     clash = a.notna() & n.notna() & (a != n)
@@ -171,4 +187,9 @@ def link(db, filings: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     f["linked"] = f["permco"].notna()
     before = f["permco"].groupby(f["cik"]).ffill().where(f["route"].isin(["none", "disagree"]))
     f["permco"] = f["permco"].fillna(before)
+    # But not when another filer has taken the company over: after a reorganisation the old operating company often keeps
+    # filing as an unlisted subsidiary, and its reports must not wipe out those of the listed parent.
+    f = f.sort_values(["filed", "linked"], ascending=[True, False], kind="stable")
+    holder = f["cik"].where(f["linked"]).groupby(f["permco"]).ffill()
+    f = f[f["linked"] | (holder == f["cik"])]
     return f.dropna(subset=["permco"]).astype({"permco": "int64"}).sort_values("row").drop(columns="row"), report
