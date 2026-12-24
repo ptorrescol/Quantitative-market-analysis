@@ -243,8 +243,10 @@ def analyse(p: pd.DataFrame, spec: SortSpec, factors: pd.DataFrame, protocol: Pr
         if pays("size", side="long and short", side_musd=m)[0] != "survives":
             break
         fits = m
+    first = pays("size", side="long and short", side_musd=min(S["sizes_musd"]))[0]
     answers.append({"question": "How much money fits in it?", "result": "reported only",
-                    "detail": f"still passes the cost rule with {fits} million dollars on each side" if fits else "fails the cost rule at the smallest size"})
+                    "detail": f"still passes the cost rule with {fits} million dollars on each side" if fits else
+                    NO_ANSWER if first == NO_ANSWER else "fails the cost rule at the smallest size"})
     return T, pd.DataFrame(answers)
 
 

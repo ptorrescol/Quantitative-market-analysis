@@ -30,7 +30,7 @@ for 2017–2025, and rule A asks for 0.49%. So the first question will most like
 "Fragile". The rules were written before anybody did this calculation, and they stay as they are.
 
 **Too little data is no answer.** A version with less than 80% of the months of the registered one, over all years or in
-2017–latest, gets "cannot be judged" instead of a pass or a failure. Months with fewer than 10 stocks on a side do not count.
+2017–latest, gets "cannot be judged" instead of a pass or a failure. In the versions ranked again or with companies left out, months with fewer than 10 stocks on a side do not count.
 
 ## The assumed costs
 
