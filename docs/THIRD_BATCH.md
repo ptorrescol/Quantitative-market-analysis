@@ -25,6 +25,7 @@ We built the data behind most of these ourselves, from public sources.
 | [Quiet rewriting](../hypotheses/H058-quiet-rewriting.md) | the same as rewriting, only the part the numbers do not explain |
 | [Chart reader](../hypotheses/H060-chart-reader.md) | a model that learned from past charts picks better stocks |
 | [Weather in the accounts](../hypotheses/H061-weather-in-the-accounts.md) | companies that the season's weather helped do better |
+| [Earnings echo](../hypotheses/H063-earnings-echo.md) | stocks slowly follow the reports of the companies they usually move with |
 
 ## 2. Try to break net operating assets
 It [passed every check](../results/SECOND_BATCH.md#the-one-that-passed), so now we look for reasons to

@@ -29,7 +29,7 @@ from . import stats
 from .config import load_protocol
 
 YEARS = 5                   # of days behind each table of links
-FIRST_FIT = 1986            # December; the reactions of 1987 give the first weights, for signals from 1988
+FIRST_FIT = 1986            # December; the reactions of 1987 give the first weights, used in 1988
 MIN_DAYS = 250              # ordinary days with a return, to be on the map
 CUT = 5.0                   # units; a larger move counts as this
 LARGEST = .25               # daily return that enters the averages
@@ -190,9 +190,8 @@ def echoes(d: Days, panel: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, pd
         flat = [np.where(free, x, 0).astype(float) for x in (*e, z)]
         A += [[(p * q).sum() for q in flat[:2]] for p in flat[:2]]
         v += [(p * flat[2]).sum() for p in flat[:2]]
-        if not w.any():                                                     # nothing learned yet: no signal
-            continue
-        e = np.tensordot(w.astype("float32"), e, axes=1)
+        use = w if w.any() else np.array([1.0, 0.0])                        # nothing learned: the more exact table alone
+        e = np.tensordot(use.astype("float32"), e, axes=1)
         fits.append(pd.DataFrame({"date": d.days[b:c], "fit": daily_fit(e, z, free)}))
         weights.append({"year": year + 1, "everyday": w[0], "report_days": w[1], "stocks": len(links.col)})
         for m in range(12 * (year + 1), 12 * (year + 2)):
@@ -206,6 +205,8 @@ def echoes(d: Days, panel: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, pd
             open_ = np.cumsum(reported[::-1], axis=0)[::-1] == 0            # days after the stock's own last report
             x, f = np.where(open_, e[t][:, k], 0).astype(float), free[t][:, k]
             total = x.sum(axis=0)
+            if not total.any():                                             # nobody reported
+                continue
             size = (x ** 2 * f).sum(axis=0)
             share = (x * z[t][:, k] * f).sum(axis=0) / np.where(size > 0, size, np.nan)     # 1: reacted as usual
             late = share < np.nanmedian(share) if np.isfinite(share).any() else np.zeros(len(r), bool)

@@ -156,13 +156,13 @@ def test_signal_by_hand(slow_world):
 def test_planted_echo_is_found(slow_world):
     (panel, _, _), (_, signals, fit, weights) = slow_world
     assert spread(panel, signals, "echo")["t"] > 5 and spread(panel, signals, "echo_missing")["t"] > 3
-    assert fit["fit"].mean() > .05 and (weights["everyday"] > 0).all()
+    assert fit["fit"].mean() > .05 and (weights["everyday"][1:] > 0).all()
 
 
 def test_links_seen_only_on_report_days_are_learned(protocol):
     w = world(protocol, now=.6, later=.6)
     _, signals, fit, weights = solve(w)
-    assert (weights["report_days"] > 0).all() and spread(w[0], signals, "echo")["t"] > 4
+    assert (weights["report_days"][1:] > 0).all() and spread(w[0], signals, "echo")["t"] > 4
 
 
 @pytest.mark.parametrize("case", [{}, {"now": .4, "shared": .3}, {"now": .4, "shared": .3, "reversal": .3}])
@@ -172,10 +172,8 @@ def test_no_slow_echo_no_edge(protocol, case):
     for seed in range(3):
         w = world(protocol, seed=seed, **case)
         _, signals, _, _ = solve(w)
-        for name in echo.SIGNALS:
-            if signals[name].notna().sum() > 5000:
-                t.append(spread(w[0], signals, name)["t"])
-    assert not t or (abs(np.mean(t)) < 1.5 and np.max(np.abs(t)) < 3.5)
+        t += [spread(w[0], signals, name)["t"] for name in echo.SIGNALS]
+    assert abs(np.mean(t)) < 1.5 and np.max(np.abs(t)) < 3.5
 
 
 def test_signal_does_not_contain_the_own_return(slow_world):
@@ -227,6 +225,14 @@ def test_sealed_equals_open_in_the_real_pipeline(protocol, tmp_path, capsys):
     np.testing.assert_allclose(sealed[echo.SIGNALS], past[echo.SIGNALS], atol=1e-5)
     lines = [x for x in capsys.readouterr().out.splitlines() if x.startswith("[echo]")]
     assert len(lines) == 2 and lines[0] == lines[1] and "1990-2016" in lines[0]
+
+
+def test_a_month_without_reports_has_no_signal(protocol, slow_world):
+    (panel, ret, reports), (_, signals, _, _) = slow_world
+    quiet = reports[~reports["rdq"].between("1994-04-25", "1994-05-31")]
+    got = solve((panel, ret, quiet))[1]
+    may = panel["month"] == "1994-05-31"
+    assert signals.loc[may, "echo"].notna().all() and got.loc[may].isna().all(axis=None)
 
 
 def test_missing_input_stops_only_this_edge(slow_world, capsys):
