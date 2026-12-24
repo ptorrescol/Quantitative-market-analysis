@@ -60,7 +60,7 @@ def test_whole_job(market, protocol, tmp_path, monkeypatch):
     (out / "_tmp").mkdir(parents=True)
     write_published(out / "published", *build_factors(market.panel, market.statements))      # reversal has the wrong sign
     db = Database(load_data_config(root=market.root), closed(protocol), protocol.date("history_start"))
-    chosen = {f.name[:4]: read_spec(f) for f in FILES if f.name[:4] in ("H001", "H005", "H010", "H011")}
+    chosen = {f.name[:4]: read_spec(f) for f in FILES if f.name[:4] in ("H001", "H005", "H010", "H011", "H040", "H041")}
     chosen["H099"] = {"edge": "broken", "signal": "mom", "own_factor": "MOM", "published_sample": ["bad", "date"]}
     chosen["H098"] = {"edge": "broken daily data", "signal": "size"}
     real = batch.daily_results
@@ -72,12 +72,13 @@ def test_whole_job(market, protocol, tmp_path, monkeypatch):
 
     monkeypatch.setattr(batch, "daily_results", daily_results)
     card = batch.run(db, light, out, load_data_config(root="x"), chosen, repo=repo, workers=2).card
-    assert card["id"].tolist() == ["H001", "H010", "H011"]
+    assert card["id"].tolist() == ["H001", "H010", "H011", "H040"]
     text = (out / "edges" / "SCORECARD.md").read_text()
+    assert "no returns used: " in text and (out / "edges" / "H041" / "sales.csv").exists() and (out / "edges" / "H041" / "SUMMARY.md").exists()
     assert "not run: STREV missed" in text and not (out / "edges" / "H005").exists()
     assert text.count("ERROR") == 2 and (out / "edges" / "H099_error.txt").exists()
     assert "no daily data" in (out / "edges" / "H098_error.txt").read_text()
-    assert len(pd.read_csv(out / "edges" / "registry_rows.csv")) == 2 + 3 + 2                         # primaries and variants, all counted
+    assert len(pd.read_csv(out / "edges" / "registry_rows.csv")) == 2 + 3 + 2 + 3 + 1                         # primaries and variants, all counted
     s = pd.read_csv(out / "edges" / "H010" / "series_monthly.csv")
     assert s["month"].min() >= "1990-01" and s["month"].max() < "2017"
     assert pd.read_csv(out / "edges" / "H010" / "series_daily.csv")["date"].max() < "2017"
