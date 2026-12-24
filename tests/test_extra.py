@@ -104,19 +104,24 @@ def test_outside_data_is_sealed(protocol, tmp_path):
     cfg = load_data_config(root=tmp_path)
     for seal, last in ((closed(protocol), 2016), (Seal(None), 2017)):
         db = Database(cfg, seal, protocol.date("history_start"))
-        for name in ("patents", "outside_signals"):
+        for name in ("patents", "outside_signals_example"):
             assert db.df(f"SELECT max(known) AS d FROM {name}")["d"].iloc[0].year == last
 
 
 def test_a_missing_or_broken_file_only_costs_its_own_edge(protocol, tmp_path, capsys):
     write_market(tmp_path, n_stocks=60)
     (tmp_path / "extra" / "patents.parquet").unlink()
-    f = tmp_path / "extra" / "signals" / "example.parquet"
-    pd.concat([pd.read_parquet(f)] * 2).to_parquet(f)                       # two values on one day
+    folder = tmp_path / "extra" / "signals"
+    good = pd.read_parquet(folder / "example.parquet").assign(signal="good")
+    good.to_parquet(folder / "good.parquet")
+    pd.concat([good.assign(signal="double")] * 2).to_parquet(folder / "double.parquet")            # two values on one day
+    good.drop(columns="valid_days").to_parquet(folder / "column.parquet")
+    (folder / "broken.parquet").write_text("not a table")
     db = Database(load_data_config(root=tmp_path), closed(protocol), protocol.date("history_start"))
     panel = pd.DataFrame({"permno": [1], "month": [MONTH]})
-    assert list(add_extra(db, panel)) == ["permno", "month"]
-    assert "two values on one day" in capsys.readouterr().out
+    assert list(add_extra(db, panel)) == ["permno", "month", "outside_example", "good"]
+    said = capsys.readouterr().out
+    assert "two values on one day" in said and "column.parquet" in said and "broken.parquet" in said
 
 
 @pytest.mark.parametrize("strength", [0.0, 0.5])
@@ -142,3 +147,29 @@ def test_finds_a_planted_edge_and_nothing_else(protocol, strength):
         assert got["t"] > 6 and .035 < got["mean"] < .085
     else:
         assert abs(got["t"]) < 3
+
+
+def test_unknown_industries_are_never_called_other_industries(market):
+    p, f = market.panel[market.panel["month"] == MONTH].copy(), patent_table(market.root)
+    some = p.index[p["tech_peers"].notna()][:3]
+    for code in (np.nan, 0, 9999):
+        p.loc[some, "siccd"] = code
+        got = inventions.peer_signals(p, f)
+        assert got.loc[some, "tech_peers_outside"].isna().all() and got.loc[some, "tech_peers"].notna().all()
+
+
+def test_no_map_when_last_years_patents_are_missing(market):
+    f = patent_table(market.root)
+    got = inventions.peer_signals(market.panel, f[f["year"] <= 2004])["tech_peers"].notna().groupby(market.panel["month"].dt.year).any()
+    assert got[2005] and not got[2006]
+
+
+def test_coverage_counts_only_the_named_group(protocol):
+    """New companies that cannot have the signal must not end the exam."""
+    months = pd.date_range("2015-01-31", "2020-12-31", freq="ME")
+    old = pd.DataFrame([(m, 1.0 if i < 50 else np.nan, True) for m in months for i in range(100)], columns=["ret_month", "x", "old"])
+    new = pd.DataFrame([(m, np.nan, False) for m in months[months >= "2019-01-01"] for i in range(80)], columns=["ret_month", "x", "old"])
+    p = pd.concat([old, new], ignore_index=True).assign(fwd_ret_skip=0.0)
+    from edgetest.final import last_good_month
+    assert last_good_month(p, "x", protocol, "old") == months[-1]
+    assert last_good_month(p, "x", protocol) < pd.Timestamp("2019-06-01")

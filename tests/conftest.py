@@ -1,3 +1,5 @@
+import os
+
 import numpy as np
 import pytest
 
@@ -9,6 +11,9 @@ from edgetest.panel import build_panel
 from edgetest.seal import closed
 from edgetest.signals import add_standard
 from edgetest.synthetic import write_market
+
+
+os.environ.pop("EDGETEST_EXTRA_ROOT", None)           # tests never read the real outside data
 
 
 @pytest.fixture(scope="session")

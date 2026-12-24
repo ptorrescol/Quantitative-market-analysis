@@ -52,7 +52,7 @@ def load_data_config(path=None, root=None) -> dict:
     for src in raw["sources"].values():             # outside data: its own folder, or extra/ inside the data folder
         if "root" in src:
             own = os.path.expandvars(src["root"])
-            src["root"] = f"{root.rstrip('/')}/extra" if "$" in own else own
+            src["root"] = own if own and "$" not in own else f"{root.rstrip('/')}/extra"
     return raw
 
 

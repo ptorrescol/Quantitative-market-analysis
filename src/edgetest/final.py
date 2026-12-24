@@ -58,8 +58,10 @@ def decide(b: Batch, hypotheses: dict[str, dict]) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def last_good_month(panel: pd.DataFrame, column: str, protocol: Protocol) -> pd.Timestamp:
-    """Last return month before the share of stocks with a value falls too far below its 2015-2016 level."""
+def last_good_month(panel: pd.DataFrame, column: str, protocol: Protocol, among: str | None = None) -> pd.Timestamp:
+    """Last return month before the share of stocks with a value falls too far below its 2015-2016 level.
+    `among`: a yes/no column; only stocks with a yes are counted, for signals that many stocks can never have."""
+    panel = panel[panel[among].astype(bool)] if among else panel
     share = panel[column].notna().groupby(panel["ret_month"]).mean()
     share = share[panel.groupby("ret_month")["fwd_ret_skip"].count() > 0]
     usual = share["2015-01-01":"2016-12-31"].mean()
@@ -140,7 +142,7 @@ def run(open_db, protocol: Protocol, out: Path, data_cfg: dict, hypotheses: dict
                 end = min(last_good_month(panel, s.signal, protocol) for s in members.values())
             else:
                 again = run_sort(before, make_specs(raw)[0]).ls
-                end = last_good_month(panel, raw.get("coverage") or raw["signal"], protocol)
+                end = last_good_month(panel, raw.get("coverage") or raw["signal"], protocol, raw.get("coverage_among"))
             same, text = same_before(b.series[h], again, protocol)
             months = (end.year - 2017) * 12 + end.month
             ok = same and not missed and months >= window

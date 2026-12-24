@@ -147,3 +147,14 @@ def test_an_edge_that_changed_stays_sealed(world):
     out, _, _, table, opened = run_all(world, "moved", ["H017"], spoil)
     assert opened == [False, True] and "did not come out the same" in table["H017"]
     assert not (out / "unseal_log.jsonl").exists() and not (out / "final" / "H017").exists()
+
+
+def test_edges_from_outside_data_go_through_the_whole_job(world):
+    def spoil(b):                                                             # as if two of them had passed 1990-2016
+        assert b.card["id"].tolist() == ["H045", "H046", "H047", "H048"]
+        b.card.loc[b.card["id"].isin(["H046", "H048"]), "suggested_verdict"] = "Open: passed so far, holdout still sealed"
+    out, _, _, table, _ = run_all(world, "outside", ["H045", "H046", "H047", "H048"], spoil)
+    assert table["H046"].startswith("opened: ") and table["H048"].startswith("opened: ")
+    assert table["H045"].startswith("sealed") and table["H047"].startswith("sealed")
+    checks = pd.read_csv(out / "final" / "data_checks.csv")
+    assert checks["same_1990_2016"].all() and (checks["months"] >= 100).all()

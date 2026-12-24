@@ -6,7 +6,7 @@ drawn at the end of December is used for the twelve months that follow.
 
     tech_peers          last month's return of the other companies, weighted by closeness (broad classes)
     tech_peers_fine     the same on a much finer map, where rare technologies count more
-    tech_peers_outside  like tech_peers, only with companies of other industries
+    tech_peers_outside  like tech_peers, only with companies of other industries (both industries known)
     tech_peers_year     like tech_peers, with the peers' return over the last year, latest month left out
 
 Source `patents`: one row per company, year and technology group (a CPC main group such as G06F17), made by
@@ -55,10 +55,14 @@ def peer_average(S: np.ndarray, x: np.ndarray) -> np.ndarray:
         return np.where(peers >= MIN_PEERS, S @ np.where(ok, x, 0) / weight, np.nan)
 
 
+def eligible(panel: pd.DataFrame) -> pd.Series:
+    return ~panel["siccd"].between(6000, 6999) & (panel["prc"] >= MIN_PRICE)
+
+
 def companies(panel: pd.DataFrame) -> pd.DataFrame:
     """One row per company and month: returns over its share classes, weighted by size at the start of the month.
     Financial companies and shares under $1 are left out, as in Lee, Sun, Wang and Zhang (2019)."""
-    p = panel[~panel["siccd"].between(6000, 6999) & (panel["prc"] >= MIN_PRICE)]
+    p = panel.loc[eligible(panel), ["month", "permco", "siccd", "cap", "retx", "ret", "mom"]]
     w = p["cap"] / (1 + p["retx"].fillna(0)).clip(lower=1e-6)
     key = [p["month"], p["permco"]]
     out = {}
@@ -66,7 +70,8 @@ def companies(panel: pd.DataFrame) -> pd.DataFrame:
         ok = p[c].notna()
         out[c] = (w * p[c]).where(ok).groupby(key).sum(min_count=1) / w.where(ok).groupby(key).sum(min_count=1)
     big = p.sort_values("cap", ascending=False).drop_duplicates(["month", "permco"]).set_index(["month", "permco"])
-    out["industry"] = (big["siccd"] // 100).fillna(-1)
+    known = big["siccd"].between(100, 9899)            # 0 and 9900-9999 mean "not classified"
+    out["industry"] = (big["siccd"] // 100).where(known)
     return pd.DataFrame(out)
 
 
@@ -77,7 +82,7 @@ def peer_signals(panel: pd.DataFrame, patents: pd.DataFrame) -> pd.DataFrame:
     for month, g in c.groupby(level="month"):
         if month.year != year:
             year = month.year
-            maps = (closeness(patents, year, False), closeness(patents, year, True)) if (patents["year"] < year).any() else None
+            maps = (closeness(patents, year, False), closeness(patents, year, True)) if (patents["year"] == year - 1).any() else None
         if maps is None:
             continue
         g = g.droplevel("month")
@@ -87,18 +92,18 @@ def peer_signals(panel: pd.DataFrame, patents: pd.DataFrame) -> pd.DataFrame:
         if not len(k):
             continue
         broad, fine = broad[np.ix_(k, k)], fine[np.ix_(k, k)]
-        ret, ind = g["ret"].to_numpy(float), g["industry"].to_numpy()
+        ret, ind = g["ret"].to_numpy(float), g["industry"].to_numpy(float)
+        elsewhere = (ind[:, None] != ind[None, :]) & np.isfinite(ind)[:, None] & np.isfinite(ind)[None, :]
         parts.append(pd.DataFrame({"month": month, "permco": g.index, "tech_peers": peer_average(broad, ret),
                                    "tech_peers_fine": peer_average(fine, ret),
-                                   "tech_peers_outside": peer_average(np.where(ind[:, None] == ind[None, :], 0, broad), ret),
+                                   "tech_peers_outside": peer_average(np.where(elsewhere, broad, 0), ret),
                                    "tech_peers_year": peer_average(broad, g["mom"].to_numpy(float))}))
     if not parts:
         return pd.DataFrame(np.nan, panel.index, SIGNALS)
     s = pd.concat(parts, ignore_index=True)
     s["month"] = s["month"].astype(panel["month"].dtype)
     out = panel[["month", "permco"]].merge(s, on=["month", "permco"], how="left")[SIGNALS].set_index(panel.index)
-    keep = ~panel["siccd"].between(6000, 6999) & (panel["prc"] >= MIN_PRICE)
-    return out.where(keep)
+    return out.where(eligible(panel))
 
 
 def add(db, panel: pd.DataFrame) -> pd.DataFrame:
@@ -106,4 +111,5 @@ def add(db, panel: pd.DataFrame) -> pd.DataFrame:
         return panel
     patents = db.df("SELECT permco, year(known) AS year, code, n FROM patents")
     db.seal.check(db.df("SELECT max(known) AS d FROM patents")["d"])
-    return panel.join(peer_signals(panel, patents))
+    # For the coverage rule of the final exam: companies that have had five years to fill the patent window.
+    return panel.join(peer_signals(panel, patents)).assign(tech_eligible=eligible(panel) & (panel["age"] >= 12 * YEARS))

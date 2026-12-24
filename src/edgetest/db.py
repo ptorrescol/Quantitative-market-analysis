@@ -61,7 +61,7 @@ class Database:
         self._register("security_history", hi.format("start"))
         self._register("delistings", f"date >= {lo} AND {hi.format('coalesce(retdate, date)')}")
         self._register("fundamentals", f"datadate >= {lo} AND {hi.format('datadate')}")
-        for name, date in (("distributions", "date"), ("sp500", "start"), ("patents", "known"), ("outside_signals", "known")):
+        for name, date in (("distributions", "date"), ("sp500", "start"), ("patents", "known")):
             try:
                 self._register(name, hi.format(date))
             except Exception as exc:                # an edge that needs it will fail alone, the rest go on
@@ -73,6 +73,7 @@ class Database:
                 last = self.execute(f"SELECT max(\"end\") FROM ({self.reader['sp500']})").fetchone()[0]
                 self.con.execute(f"CREATE OR REPLACE VIEW sp500_ended AS SELECT permno, \"end\" FROM ({self.reader['sp500']}) "
                                  f"WHERE \"end\" < DATE '{last}' AND {hi.format(chr(34) + 'end' + chr(34))}")
+        self._register_signal_files(hi.format("known"))
         # A report date after the cutoff is itself future information.
         if not seal.is_open:
             self.con.execute("CREATE OR REPLACE VIEW fundamentals AS SELECT * REPLACE (CASE WHEN "
@@ -82,13 +83,28 @@ class Database:
             self.con.execute("CREATE OR REPLACE VIEW fundamentals AS SELECT *, FALSE AS reported_after_cutoff "
                              "FROM src_fundamentals")
 
-    def _register(self, name: str, where: str) -> None:
+    def _path(self, name: str) -> str:
         src = self.cfg["sources"][name]
-        path = f"{src.get('root', self.cfg['root']).rstrip('/')}/{src['path']}"
+        return f"{src.get('root', self.cfg['root']).rstrip('/')}/{src['path']}"
+
+    def _register_signal_files(self, where: str) -> None:
+        """One view per file, so a broken file costs only the edges that use it."""
+        src = self.cfg["sources"].get("outside_signals")
+        for path in sorted(glob.glob(self._path("outside_signals"))) if src else []:
+            view = "outside_signals_" + re.sub(r"\W", "_", os.path.basename(path).removesuffix(".parquet"))
+            try:
+                self._register("outside_signals", where, path, view)
+            except Exception as exc:
+                if not src.get("optional"):
+                    raise
+                print(f"{path} is not available: {exc!r}", flush=True)
+
+    def _register(self, name: str, where: str, path: str | None = None, view: str | None = None) -> None:
+        src, path = self.cfg["sources"][name], path or self._path(name)
         if not glob.glob(path):
             raise FileNotFoundError(f"{name}: no file matches {path}")
         newest = max(os.path.getmtime(f) for f in glob.glob(path))
-        self.snapshot[name] = str(pd.Timestamp(newest, unit="s").date())
+        self.snapshot[view or name] = str(pd.Timestamp(newest, unit="s").date())
         reader = f"read_parquet('{path}', union_by_name=true, hive_partitioning=false)"
         actual = {r[0].lower(): (r[0], r[1]) for r in
                   self.con.execute(f"DESCRIBE SELECT * FROM {reader}").fetchall()}
@@ -96,9 +112,9 @@ class Database:
         if missing:
             raise KeyError(f"{name}: columns not found: {missing}")
         cols = [_expr(*(actual[c.lower()][0], std, actual[c.lower()][1])) for std, c in src["columns"].items()]
-        view = "src_fundamentals" if name == "fundamentals" else name
-        self.reader[name] = f"SELECT {', '.join(cols)} FROM {reader}"
-        self.con.execute(f"CREATE OR REPLACE VIEW {view} AS SELECT * FROM ({self.reader[name]}) "
+        view = view or ("src_fundamentals" if name == "fundamentals" else name)
+        self.reader[view] = f"SELECT {', '.join(cols)} FROM {reader}"
+        self.con.execute(f"CREATE OR REPLACE VIEW {view} AS SELECT * FROM ({self.reader[view]}) "
                          f"WHERE {where}")
 
     def df(self, sql: str) -> pd.DataFrame:

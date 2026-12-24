@@ -34,7 +34,7 @@ from .signals import CONTROLS, add_beta_hedge
 
 FIELDS = {"signal", "direction", "n_bins", "weighting", "universe", "label", "cut", "ret", "breakpoints", "min_leg"}
 KNOWN = FIELDS | {"edge", "variants", "needs", "own_factor", "timing_specific", "uses_accounts", "prior_exposure",
-                  "published_sample", "judge", "coverage"}
+                  "published_sample", "judge", "coverage", "coverage_among"}
 TIMING = {"edge", "kind", "strategy", "index", "variants", "prior_exposure", "published_sample"}
 MIX = {"edge", "kind", "judge", "families", "needs"}
 CORE = ["MKT", "SMB"]
@@ -278,7 +278,7 @@ def signals_used(hypotheses: dict[str, dict], repo: Path) -> set[str]:
     for raw in hypotheses.values():
         if kind(raw) == "stocks":
             spec, variants = make_specs(raw)
-            used |= {v.signal for v in [spec, *variants]} | ({raw["coverage"]} if raw.get("coverage") else set())
+            used |= {v.signal for v in [spec, *variants]} | {raw[k] for k in ("coverage", "coverage_among") if raw.get(k)}
     return used
 
 
