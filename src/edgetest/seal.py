@@ -53,16 +53,20 @@ def find_registration(hypothesis: str, repo: Path = REPO) -> Path:
     return files[0]
 
 
+def opened(repo: Path = REPO) -> set[str]:
+    """Hypotheses whose holdout was opened in an earlier, recorded run."""
+    md = repo / "hypotheses" / "UNSEAL_LOG.md"
+    return set(re.findall(r"^\|[^|]*\|\s*(H\d{3})\s*\|", md.read_text(encoding="utf-8"), re.M)) if md.exists() else set()
+
+
 def unseal(protocol: Protocol, hypothesis: str, state_dir: Path, repo: Path = REPO) -> Seal:
     """Open the holdout once for one registered hypothesis."""
     find_registration(hypothesis, repo)
     log = Path(state_dir) / "unseal_log.jsonl"
     md = repo / "hypotheses" / "UNSEAL_LOG.md"
-    used = set()
+    used = opened(repo)
     if log.exists():
         used |= {json.loads(x)["hypothesis"] for x in log.read_text().splitlines() if x.strip()}
-    if md.exists():
-        used |= set(re.findall(r"^\|[^|]*\|\s*(H\d{3})\s*\|", md.read_text(encoding="utf-8"), re.M))
     if hypothesis in used:
         raise SealError(f"The holdout was already opened for {hypothesis}; a second look is a protocol violation")
     now = datetime.now(timezone.utc)

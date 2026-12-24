@@ -72,7 +72,7 @@ borrowing fees, not modelled; wrong or missing report dates.
 - None.
 
 ## Amendments
-- (none)
+- 2026-12-24, before the later years were opened: the coverage rule counts only stocks listed for at least 36 months, because the earnings surprise needs three years of accounts. Reason and limits are in the [protocol changelog](../docs/TESTING_PROTOCOL.md#changelog). Signal, test and bar are unchanged.
 
 ## Results (filled in after testing)
 Run of 2026-12-22, commit 8f64f50, 1990-2016, later years sealed.

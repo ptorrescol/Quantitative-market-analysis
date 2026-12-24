@@ -17,9 +17,10 @@ from pathlib import Path
 
 import pandas as pd
 
-from . import calibrate, mix, published, registry, timing
+from . import calibrate, mix, published, registry, stress, timing
 from . import fundamentals as fnd
-from .batch import (Batch, alpha_factors, gate, index_data, is_later, kind, make_specs, members_of, pick_indexes, prepare,
+from .batch import (Batch, alpha_factors, coverage_by_year, gate, index_data, is_later, kind, make_specs, members_of, pick_indexes,
+                    prepare, read_spec,
                     registry_rows, run_edges, signals_used, summary)
 from .battery import write_battery
 from .config import REPO, Protocol, provenance
@@ -28,24 +29,29 @@ from .factors import build_factors
 from .panel import build_panel
 from .portfolios import run_sort
 from .report import md_table
-from .seal import Seal, SealError, unseal
+from .seal import Seal, SealError, find_registration, unseal
 from .signals import add_standard
 
 BY_ACCOUNTS = ["SMB", "HML", "RMW", "CMA"]
 
 
+def nothing_opens(b: Batch) -> str | None:
+    """The reason why no later year may be opened for any edge, or None."""
+    core = gate(b.checks, [])
+    if core:
+        return "sealed: the factor check failed for " + ", ".join(core)
+    broken = b.recheck.loc[b.recheck["pass"] == False, "id"].tolist() if len(b.recheck) else ["nothing to compare"]     # noqa: E712
+    return "sealed: the first batch did not come out again: " + ", ".join(broken) if broken else None
+
+
 def decide(b: Batch, hypotheses: dict[str, dict]) -> pd.DataFrame:
     """Who may sit the exam. Uses nothing dated 2017 or later."""
-    core = gate(b.checks, [])
-    again = b.recheck["pass"] if len(b.recheck) else pd.Series(dtype=object)
-    broken = b.recheck.loc[again == False, "id"].tolist() if len(b.recheck) else ["nothing to compare"]     # noqa: E712
+    closed_for_all = nothing_opens(b)
     verdict = b.card.set_index("id")["suggested_verdict"] if len(b.card) else pd.Series(dtype=object)
     rows = []
     for h, raw in hypotheses.items():
-        if core:
-            why = "sealed: the factor check failed for " + ", ".join(core)
-        elif broken:
-            why = "sealed: the first batch did not come out again: " + ", ".join(broken)
+        if closed_for_all:
+            why = closed_for_all
         elif h not in b.series:
             why = "sealed: no result for 1990-2016"
         elif is_later(raw):
@@ -68,6 +74,11 @@ def last_good_month(panel: pd.DataFrame, column: str, protocol: Protocol, among:
     later = share[share.index >= protocol.date("holdout_start")].rolling(3, min_periods=1).mean()
     bad = later[later < protocol["final_exam"]["min_coverage"] * usual]
     return bad.index[0] - pd.offsets.MonthEnd(1) if len(bad) else share.index[-1]
+
+
+def old_enough(panel: pd.DataFrame, signal: str, protocol: Protocol) -> pd.DataFrame:
+    """Only stocks listed long enough to have the signal (waiting ideas, see configs/protocol.yaml)."""
+    return panel[panel["age"] >= protocol["final_exam"]["waiting"]["listed_months"].get(signal, 0)]
 
 
 def same_before(old: pd.Series, new: pd.Series, protocol: Protocol) -> tuple[bool, str]:
@@ -96,8 +107,9 @@ def factor_check(factors: pd.DataFrame, theirs: pd.DataFrame, end_accounts: pd.T
 
 
 def run(open_db, protocol: Protocol, out: Path, data_cfg: dict, hypotheses: dict[str, dict], b: Batch, repo: Path = REPO,
-        workers: int | None = None) -> pd.DataFrame:
-    """`open_db`: function that opens the database with a given seal. Returns one line per hypothesis."""
+        workers: int | None = None, break_ids: tuple[str, ...] = ()) -> pd.DataFrame:
+    """`open_db`: function that opens the database with a given seal. Returns one line per hypothesis.
+    `break_ids`: edges whose exam is spent and that get the attempts to break them (`stress`)."""
     final, tmp = Path(out) / "final", Path(out) / "_tmp"
     final.mkdir(parents=True, exist_ok=True)
     plan = decide(b, hypotheses)
@@ -105,7 +117,8 @@ def run(open_db, protocol: Protocol, out: Path, data_cfg: dict, hypotheses: dict
     print(plan.to_string(index=False), flush=True)
     sits = plan.loc[plan["sits"], "id"].tolist()
     note = dict(zip(plan["id"], plan["why"]))
-    if not sits:
+    break_ids = () if nothing_opens(b) else tuple(break_ids)
+    if not sits and not break_ids:
         return _report(final, plan, note, [], [])
 
     # ---- data checks: no edge result on the later years is computed in this block
@@ -124,10 +137,19 @@ def run(open_db, protocol: Protocol, out: Path, data_cfg: dict, hypotheses: dict
     days = {}
     if any(kind(hypotheses[h]) == "timing" for h in sits):
         days = index_data(db, panel, protocol, theirs["RF"])
-    panel = prepare(prep, protocol, signals_used(hypotheses, repo))
+    for h in break_ids:
+        try:
+            stress.prepare(db, panel, statements, protocol).to_parquet(tmp / f"{h}_stress.parquet")
+        except Exception:
+            (final / f"{h}_stress_error.txt").write_text(traceback.format_exc())
+    used = signals_used({h: hypotheses[h] for h in sits}, repo)
+    panel = prepare(prep, protocol, signals_used(hypotheses, repo) | {"age"})
+    coverage_by_year(panel, sorted(s for s in used if s in panel), protocol).to_csv(final / "coverage_by_year.csv", index=False)
     del prep, statements
     before = panel[(panel["ret_month"] >= protocol.date("start")) & (panel["ret_month"] < protocol.date("holdout_start"))]
     window, rows, ends = protocol["final_exam"]["min_months"], [], {}
+    waiting = protocol["final_exam"]["waiting"]
+    good = lambda h, s: last_good_month(old_enough(panel, s, protocol) if h in waiting["ids"] else panel, s, protocol)     # noqa: E731
     for h in sits:
         raw = hypotheses[h]
         try:
@@ -139,10 +161,13 @@ def run(open_db, protocol: Protocol, out: Path, data_cfg: dict, hypotheses: dict
             elif kind(raw) == "mix":
                 members = members_of(raw, repo)
                 again = mix.combine(*mix.member_returns(before, members), raw["families"], protocol["mix"]["risk_months"])["net"]
-                end = min(last_good_month(panel, s.signal, protocol) for s in members.values())
+                each = {m: good(h, s.signal) for m, s in members.items()}
+                pd.Series(each, name="complete_until").rename_axis("member").to_csv(final / f"{h}_parts_complete_until.csv")
+                end = min(each.values())
             else:
                 again = run_sort(before, make_specs(raw)[0]).ls
-                end = last_good_month(panel, raw.get("coverage") or raw["signal"], protocol, raw.get("coverage_among"))
+                end = good(h, raw["signal"]) if h in waiting["ids"] else last_good_month(
+                    panel, raw.get("coverage") or raw["signal"], protocol, raw.get("coverage_among"))
             same, text = same_before(b.series[h], again, protocol)
             months = (end.year - 2017) * 12 + end.month
             ok = same and not missed and months >= window
@@ -156,20 +181,22 @@ def run(open_db, protocol: Protocol, out: Path, data_cfg: dict, hypotheses: dict
             (final / f"{h}_error.txt").write_text(traceback.format_exc())
             rows.append({"id": h, "pass": False, "detail": "ERROR"})
             note[h] = "sealed: ERROR in the data checks"
-    ready = pd.DataFrame(rows)
+    ready = pd.DataFrame(rows, columns=["id", "same_1990_2016", "detail", "factors_missed", "exam_ends", "months", "pass"])
     ready.to_csv(final / "data_checks.csv", index=False)
     print(checks.to_string(index=False), ready.to_string(index=False), sep="\n", flush=True)
 
     # ---- the exam
     go = []
-    for h in ready.loc[ready["pass"], "id"]:
+    for h in ready.loc[ready["pass"].astype(bool), "id"]:
         try:
             unseal(protocol, h, Path(out), repo)              # written down before anything is computed
             go.append(h)
         except SealError as exc:
             note[h] = f"sealed: {exc}"
     later = [h for h in hypotheses if is_later(hypotheses[h])]             # the count is fixed by the registrations
-    confirm = {h: {"earlier_mean": float(b.series[h].mean()), "tests": len(later)} for h in go if h in later}
+    fresh = sum(h not in waiting["ids"] for h in later)
+    confirm = {h: {"earlier_mean": float(b.series[h].mean()), "tests": waiting["ideas"] if h in waiting["ids"] else fresh}
+               for h in go if h in later}
     meta = provenance(protocol, data_cfg, data_snapshot=db.snapshot, trials=b.n_trials, published_factors_used=swapped)
     jobs = {h: {"confirm": confirm.get(h), "end": ends[h]} for h in go if kind(hypotheses[h]) == "stocks"}
     results, errors = [], {}
@@ -198,6 +225,12 @@ def run(open_db, protocol: Protocol, out: Path, data_cfg: dict, hypotheses: dict
         except Exception:
             errors[h] = traceback.format_exc()
         print(h, "ERROR" if h in errors else "done", flush=True)
+    for h in break_ids:
+        if (tmp / f"{h}_stress.parquet").exists():
+            old = registry.read(repo).query("id == @h and variant == 'primary'")["t"]
+            stress.run(pd.read_parquet(tmp / f"{h}_stress.parquet"), h, make_specs(read_spec(find_registration(h, repo)))[0], alphas, protocol, out,
+                       float(old.iloc[0]) if len(old) else float("nan"))
+            print(h, "stress tests finished", flush=True)
     for h, why in errors.items():
         (final / f"{h}_error.txt").write_text(why)
         note[h] = "OPENED, but the tests stopped with an ERROR"

@@ -282,6 +282,21 @@ def signals_used(hypotheses: dict[str, dict], repo: Path) -> set[str]:
     return used
 
 
+def coverage_by_year(panel: pd.DataFrame, signals: list[str], protocol: Protocol) -> pd.DataFrame:
+    """Share of stocks with each signal, by year and time since listing. No returns: this only explains
+    why an edge had too little data, or why its exam ended early or stayed sealed."""
+    p = panel[panel["ret_month"] >= protocol.date("start")]
+    band = pd.cut(p["age"].fillna(-1), [-2, 11, 23, 35, 59, 1e9], labels=["under 1 year", "1 to 2", "2 to 3", "3 to 5", "over 5 years"])
+    p = p.assign(year=p["ret_month"].dt.year, listed=band.astype(str))
+    rows = [pd.DataFrame(columns=["year", "listed", "mean", "size", "signal"])] if not signals else []
+    for name in signals:
+        p["has"] = p[name].notna()
+        everyone = p.groupby("year")["has"].agg(["mean", "size"]).reset_index().assign(listed="all")
+        rows.append(pd.concat([everyone, p.groupby(["year", "listed"])["has"].agg(["mean", "size"]).reset_index()]).assign(signal=name))
+    return pd.concat(rows, ignore_index=True).rename(columns={"mean": "share", "size": "stock_months"})[
+        ["signal", "listed", "year", "share", "stock_months"]]
+
+
 def run(db, protocol: Protocol, out: Path, data_cfg: dict, hypotheses: dict[str, dict], repo: Path = REPO,
         workers: int | None = None) -> Batch:
     out = Path(out)
@@ -309,8 +324,10 @@ def run(db, protocol: Protocol, out: Path, data_cfg: dict, hypotheses: dict[str,
                 days = index_data(db, prep.panel, protocol, rf)
             except Exception:
                 errors |= {h: traceback.format_exc() for h in go if kind(hypotheses[h]) == "timing"}
-        panel = prepare(prep, protocol, signals_used(hypotheses, repo))
+        panel = prepare(prep, protocol, signals_used(hypotheses, repo) | {"age"})
         del prep.panel, prep.statements
+        used = {v.signal for h in go if kind(hypotheses[h]) == "stocks" for spec, more in [make_specs(hypotheses[h])] for v in [spec, *more]}
+        coverage_by_year(panel, sorted(used & set(panel)), protocol).to_csv(edges / "coverage_by_year.csv", index=False)
         recheck = recheck_first_batch(panel, repo, protocol)
         recheck.to_csv(edges / "first_batch_again.csv", index=False)
         jobs = {h: {} for h in go if kind(hypotheses[h]) == "stocks" and not is_later(hypotheses[h])}
@@ -387,7 +404,7 @@ def pack(out: Path, name: str, folders: list[str]) -> Path:
 
 def fresh(out: Path) -> None:
     """Move results of an earlier job aside, so a pack never mixes two runs."""
-    old = [d for d in ("calibration", "edges", "final") if (Path(out) / d).exists()]
+    old = [d for d in ("calibration", "edges", "final", "stress") if (Path(out) / d).exists()]
     if old:
         k = 1
         while (Path(out) / f"previous_{k}").exists():

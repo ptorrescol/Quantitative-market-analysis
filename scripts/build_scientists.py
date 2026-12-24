@@ -179,22 +179,13 @@ def owners(work: pd.DataFrame, papers: pd.DataFrame, companies: np.ndarray, vote
 
 
 # ---- Moves ----
-def moves(work: pd.DataFrame, own: pd.DataFrame, companies: np.ndarray, year: int, window: int = 3, block: float = .25,
-          least: int = 5) -> pd.DataFrame:
-    """Scientists who joined and left each firm in `year`: firm, staff, joined, left. Later years are never looked at.
+def group_moves(work: pd.DataFrame, companies: np.ndarray, year: int, window: int, block: float, least: int) -> pd.DataFrame:
+    """People who changed places as a group in `year`: author, inst_from, inst_to.
 
-    A firm is everything it owns in `year`, also in the years before. A lab that is bought or sold therefore brings no
-    moves: its people did not change their place of work. When many people (at least `least`) go from one place to the same
-    new place in one year, and they are a share of `block` or more of the active people of the old place or of everybody at
-    the new one, that is a reorganisation, a spin-off or a new name, not a choice, and those people are not counted.
-    """
-    work = work[work["year"] <= year]
-    firm_of = own[(own["since"] <= year) & (own["until"] > year)].set_index("inst")["firm"]
-    now = work.loc[work["year"] == year, ["author", "inst"]].drop_duplicates()
-    past = work.loc[work["year"] < year, ["author", "inst", "year"]]
-    past = past[past["author"].isin(now["author"]) | past["inst"].isin(firm_of.index)]
-    recent = past.loc[past["year"] >= year - window, ["author", "inst"]].drop_duplicates()
-
+    Many people (at least `least`) went from one place to the same new place, and they are a share of `block` or more of
+    the active people of the old place or of everybody at the new one: a reorganisation, a spin-off or a new name."""
+    now = work.loc[work["year"] == year, ["author", "inst"]]
+    recent = work.loc[work["year"].between(year - window, year - 1), ["author", "inst"]].drop_duplicates()
     pair = recent.merge(now, on="author", suffixes=("_from", "_to"))
     active = pair.drop_duplicates(["author", "inst_from"]).groupby("inst_from").size()
     pair = pair[pair["inst_from"] != pair["inst_to"]]
@@ -205,25 +196,56 @@ def moves(work: pd.DataFrame, own: pd.DataFrame, companies: np.ndarray, year: in
     # count of them would know the future.
     old = pair["inst_from"].map(active).where(pair["inst_from"].isin(companies))
     new = pair["inst_to"].map(now.groupby("inst").size()).where(pair["inst_to"].isin(companies))
-    pair = pair[(n >= least) & (n >= block * np.fmin(old, new))]
+    return pair[(n >= least) & (n >= block * np.fmin(old, new))]
 
-    def at_firm(d: pd.DataFrame) -> pd.DataFrame:
-        d = d.assign(firm=d["inst"].map(firm_of)).dropna(subset="firm")
-        return d.astype({"firm": "int64"})
 
-    def without(d: pd.DataFrame, gone: pd.DataFrame) -> pd.DataFrame:
-        d = d[["author", "firm"]].drop_duplicates().merge(gone[["author", "firm"]].drop_duplicates(), how="left", indicator=True)
-        return d[d.pop("_merge") == "left_only"]
+def moves(work: pd.DataFrame, own: pd.DataFrame, companies: np.ndarray, year: int, window: int = 3, block: float = .25,
+          least: int = 5) -> pd.DataFrame:
+    """Scientists who joined and left each firm in `year`: firm, staff, joined, left. Later years are never looked at.
 
-    here, staff = at_firm(now), at_firm(recent)
-    joined = without(here[here["author"].isin(past["author"])], at_firm(past))         # worked before, but never here
-    joined = without(joined, at_firm(pair.rename(columns={"inst_to": "inst"})))
-    left = without(staff[staff["author"].isin(now["author"])], here)                   # was here, now has papers only elsewhere
-    left = without(left, at_firm(pair.rename(columns={"inst_from": "inst"})))
-    out = pd.DataFrame({"staff": staff.drop_duplicates(["author", "firm"]).groupby("firm").size()})
-    for name, d in (("joined", joined), ("left", left)):
-        out[name] = d.groupby("firm").size().reindex(out.index, fill_value=0)
+    Many names on a firm's papers are professors and guests who also sign with their university. A person belongs to a firm
+    only from the first year in which the firm is the only place on that year's papers. That is the year of joining, if the
+    person was seen elsewhere before. Leaving is the first year with papers in which the firm is on none of them, at most
+    `window` years after the last one with the firm. So everybody joins once, and leaves once per stay.
+
+    A firm is everything it owns in `year`, also in the years before. A lab that is bought or sold therefore brings no
+    moves: its people did not change their place of work. People who changed places as a group, in this year or the
+    `window` years before, are not counted either.
+    """
+    work = work.loc[work["year"] <= year, ["author", "inst", "year"]].drop_duplicates()
+    firm_of = own[(own["since"] <= year) & (own["until"] > year)].set_index("inst")["firm"]
+    work = work.assign(firm=work["inst"].map(firm_of))
+    work = work[work["author"].isin(work.loc[work["firm"].notna(), "author"])]          # people who were at a firm by now
+    d = work.assign(firm=work["firm"].fillna(-1).astype("int64")).drop_duplicates(["author", "year", "firm"])
+    only = d[~d.duplicated(["author", "year"], keep=False) & (d["firm"] >= 0)]
+    member = only.groupby(["author", "firm"])["year"].min().rename("since").reset_index()
+    at = d[d["firm"] >= 0].merge(member, on=["author", "firm"])                          # every year with the firm, guests left out
+    before = at[at["year"] < year].groupby(["author", "firm"])["year"].max().rename("last").reset_index()
+    staff = before[before["last"] >= year - window].merge(member[member["since"] < year], on=["author", "firm"])
+
+    past = d[d["year"] < year]
+    elsewhere = past[["author", "firm"]].drop_duplicates().rename(columns={"firm": "other"})
+    new = member[member["since"] == year].merge(elsewhere, on="author")
+    joined = new.loc[new["other"] != new["firm"], ["author", "firm"]].drop_duplicates()
+    seen = past.groupby("author")["year"].max().rename("seen").reset_index()
+    gone = staff.merge(seen, on="author")
+    gone = gone[(gone["seen"] == gone["last"]) & gone["author"].isin(d.loc[d["year"] == year, "author"])]
+    left = without(gone, d.loc[d["year"] == year, ["author", "firm"]])
+
+    group = [group_moves(work, companies, y, window, block, least) for y in range(year - window, year + 1)]
+    group = pd.concat(group, ignore_index=True)
+    joined = without(joined, pd.DataFrame({"author": group["author"], "firm": group["inst_to"].map(firm_of)}).dropna())
+    left = without(left, pd.DataFrame({"author": group["author"], "firm": group["inst_from"].map(firm_of)}).dropna())
+    out = pd.DataFrame({"staff": staff.groupby("firm").size()})
+    for name, x in (("joined", joined), ("left", left)):
+        out[name] = x.groupby("firm").size().reindex(out.index, fill_value=0)
     return out.rename_axis("firm").reset_index().assign(year=year)
+
+
+def without(d: pd.DataFrame, others: pd.DataFrame) -> pd.DataFrame:
+    """Pairs of author and firm that are not in `others`."""
+    d = d[["author", "firm"]].drop_duplicates().merge(others.astype("int64").drop_duplicates(), how="left", indicator=True)
+    return d[d.pop("_merge") == "left_only"]
 
 
 def score(m: pd.DataFrame, least: int = 10) -> pd.DataFrame:
@@ -233,6 +255,12 @@ def score(m: pd.DataFrame, least: int = 10) -> pd.DataFrame:
 
 
 # ---- From DISCERN's firm number to the stock that traded ----
+# Shared patents that point to another company, a subsidiary or a partner. Found by reading the owners' names on the
+# patents of every pair that the rule below proposes.
+NOT_THE_SAME = {(10460, 90978), (11081, 81055), (11081, 92257), (13035, 16145), (13047, 24272), (21338, 17209), (26542, 92640),
+                (56899, 87446), (61508, 89475), (90520, 54579), (90849, 59555), (91579, 81621)}
+
+
 def traded(firms: pd.DataFrame, patents: pd.DataFrame, last: pd.Series, votes: int = 3) -> pd.DataFrame:
     """CRSP permno of each (firm, year), for a value that is used in the year after.
 
@@ -246,6 +274,7 @@ def traded(firms: pd.DataFrame, patents: pd.DataFrame, last: pd.Series, votes: i
     n["share"] = n["n"] / n.groupby(["firm", "year"])["n"].transform("sum")
     n = n[(n["n"] >= votes) & (n["share"] > .5) & (n["permno"] != n["firm"])]
     n = n[n["year"] > n["firm"].map(last).fillna(0)]
+    n = n[[x not in NOT_THE_SAME for x in zip(n["firm"], n["permno"])]]
     out = firms.assign(after=firms["year"] + 1).sort_values("after")
     out = pd.merge_asof(out, n[["firm", "year", "permno"]].rename(columns={"year": "after"}).sort_values("after"),
                         on="after", by="firm")

@@ -88,12 +88,13 @@ def reports(statements: pd.DataFrame, panel: pd.DataFrame, item: str) -> pd.Data
                         "industry": (panel["siccd"] // 100).fillna(-1).astype(int)}).sort_values("seen", kind="stable")
     f = pd.merge_asof(f.assign(permno=f["permno"].astype("int64")), sic, left_on="avail", right_on="seen", by="permno")
     f = f.dropna(subset=["industry"]).sort_values(["gvkey", "datadate", "permno"]).drop_duplicates(["gvkey", "datadate"])
-    g = f.groupby("gvkey", sort=False)
-    old = g[["datadate", "atq", item, "avail"]].shift(4)
+    f["month"] = number(f["datadate"])
+    f = f.drop_duplicates(["gvkey", "month"], keep="last").reset_index(drop=True)
+    # The same quarter a year earlier, found by its date: a missing quarter must not shift the ones after it.
+    old = f[["gvkey", "month"]].merge(f.assign(month=f["month"] + 12)[["gvkey", "month", "datadate", "atq", item, "avail"]], how="left")
     f["y"] = ((f[item] - old[item]) / old["atq"]).where((old["atq"] > 0) & (f["datadate"] - old["datadate"]).dt.days.between(350, 380))
     f["public"] = f["avail"].where(f["avail"] >= old["avail"], old["avail"])
     f = f[np.isfinite(f["y"])]
-    f["month"] = number(f["datadate"])
     return f[["gvkey", "industry", "month", "public", "y"]].reset_index(drop=True)
 
 

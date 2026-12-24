@@ -28,7 +28,8 @@ def test_every_registration_can_run(market):
         rare = raw.get("coverage") or raw["signal"] == "research"          # signals that only some stocks can have
         for s in [spec, *variants]:
             assert s.signal in panel and s.ret in panel, f.name
-            assert panel.loc[panel["month"] >= "1990-01-01", s.signal].notna().mean() > (.004 if rare else .3), (f.name, s.signal)
+            few = rare or s.signal == "rewrite_fresh"                      # three months of the year
+            assert panel.loc[panel["month"] >= "1990-01-01", s.signal].notna().mean() > (.004 if few else .3), (f.name, s.signal)
         assert raw.get("coverage", "size") in panel
 
 

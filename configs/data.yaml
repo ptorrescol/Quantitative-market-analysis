@@ -50,6 +50,20 @@ sources:
     root: ${EDGETEST_EXTRA_ROOT}
     path: weather.parquet
     columns: {known: known, region: region, hdd: hdd, cdd: cdd, prcp: prcp, snow: snow, pop: pop}
+  report_changes:                  # made by scripts/reports/, see src/edgetest/report_changes.py
+    optional: true
+    root: ${EDGETEST_EXTRA_ROOT}
+    path: report_changes.parquet
+    columns: {cik: cik, company: company, sic: sic, filed: filed, period: period, n_new: n_new, n_old: n_old,
+              jaccard: jaccard, own_added: own_added, own_removed: own_removed, bad_added: bad_added, bad_removed: bad_removed}
+  company_ids:                     # the SEC number (CIK) of each company, to link reports to stocks
+    optional: true
+    path: processed/fundamentals.parquet
+    columns: {gvkey: gvkey, permno: permno, datadate: datadate, cik: cik}
+  security_names:                  # the names CRSP used, with dates
+    optional: true
+    path: processed/security_history.parquet
+    columns: {permno: permno, start: secinfostartdt, end: secinfoenddt, name: securitynm, siccd: siccd}
 
 common_stock:
   sharetype: [NS]
