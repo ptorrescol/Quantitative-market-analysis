@@ -76,6 +76,30 @@ def test_a_whole_group_that_changes_its_name_does_not_count():
     assert m.loc[F, "left"] == 4 and m.loc[G, "joined"] == 4
 
 
+def test_a_group_does_not_count_as_leavers_in_later_years_either():
+    group = people(*crowd(12), *crowd(20, RIVAL, 2000),
+                   *[career(3000 + i, (LAB, [1998, 1999]), (RIVAL, range(2000, 2005))) for i in range(12)])
+    for y in (2000, 2001, 2002, 2003):
+        m = one(group, year=y)
+        assert m.loc[F, "left"] == 0 and m.loc[G, "joined"] == 0
+
+
+def test_everybody_joins_once_and_leaves_once():
+    work = people(*crowd(), *crowd(20, RIVAL, 2000), career(1, (UNI, [1995]), (LAB, [1997, 1998]), (UNI, [2000, 2001, 2002])))
+    got = {y: one(work, year=y).loc[F, ["joined", "left"]].tolist() for y in range(1996, 2003)}
+    assert got == {1996: [0, 0], 1997: [1, 0], 1998: [0, 0], 1999: [0, 0], 2000: [0, 1], 2001: [0, 0], 2002: [0, 0]}
+
+
+def test_guests_who_never_had_only_the_company_do_not_count():
+    """A professor who signs with the university and the lab is no staff, no arrival and no departure."""
+    guest = career(1, (UNI, range(1994, 2003)), (LAB, [1998, 1999]))
+    for y in (1998, 1999, 2000, 2001):
+        assert one(people(*crowd(), guest), year=y).loc[F, ["staff", "joined", "left"]].tolist() == [20, 0, 0]
+    hired = career(1, (UNI, range(1994, 2000)), (LAB, range(1998, 2003)))           # signs with both, then only with the lab
+    got = [one(people(*crowd(), hired), year=y).loc[F, "joined"] for y in range(1998, 2003)]
+    assert got == [0, 0, 1, 0, 0]
+
+
 def random_careers(seed=0):
     rng = np.random.default_rng(seed)
     rows = [(a, int(inst), y) for a in range(400) for y in range(1990, 2010) if rng.random() < .3
@@ -139,6 +163,12 @@ def test_new_stock_number_after_a_bankruptcy():
                            + [(G, F, y) for y in range(2005, 2013) for _ in range(5)], columns=["firm", "permno", "year"])
     out = traded(firms, patents, pd.Series({F: 2008, 555: 2012, G: 2012})).set_index(["firm", "year"])["permno"]
     assert out.to_dict() == {(F, 2007): F, (F, 2011): 555, (G, 2007): G, (G, 2011): G}
+
+
+def test_links_to_another_company_are_refused():
+    firms = pd.DataFrame({"firm": [11081], "year": [2020], "staff": 50, "value": .1})             # Dell, whose patents name VMware
+    patents = pd.DataFrame([(11081, 92257, 2019)] * 9, columns=["firm", "permno", "year"])
+    assert traded(firms, patents, pd.Series({11081: 2015}))["permno"].tolist() == [11081]
 
 
 def test_a_year_is_used_from_june_of_the_next():
