@@ -12,6 +12,8 @@ from edgetest.seal import closed
 from edgetest.signals import add_standard
 from edgetest.synthetic import write_market
 
+os.environ.setdefault("EDGETEST_CHART_KERNELS", "60")         # the chart reader with 2,000 detectors is for real data
+
 
 os.environ.pop("EDGETEST_EXTRA_ROOT", None)           # tests never read the real outside data
 
