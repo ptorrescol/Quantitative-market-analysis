@@ -124,3 +124,11 @@ def test_waiting_ideas_count_only_stocks_that_are_old_enough(protocol):
     assert final.last_good_month(final.old_enough(p, "sue", protocol), "sue", protocol) < pd.Timestamp("2023-06-01")
     c = batch.coverage_by_year(p, ["sue"], protocol)
     assert c.query("listed == 'all' and year == 2016")["share"].item() == 1 and "under 1 year" in set(c["listed"])
+
+
+def test_too_little_data_gives_no_verdict(real, protocol):
+    p = real.assign(noa_all_known=real["noa"].where(real["ret_month"] >= "2017-06-01"))
+    assert answers(p, protocol)["Made by missing debt figures?"] == stress.NO_ANSWER
+    few = real["noa"].where(real["permno"] % 20 == 0)                                         # 30 of 600 stocks, 3 on a side
+    assert answers(real.assign(noa_all_known=few), protocol)["Made by missing debt figures?"] == stress.NO_ANSWER
+    assert answers(real.assign(noa_debt_known=np.nan), protocol)["Made by missing debt figures?"] == stress.NO_ANSWER

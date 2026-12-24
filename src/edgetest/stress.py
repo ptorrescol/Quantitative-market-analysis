@@ -126,7 +126,14 @@ def pick(table: pd.DataFrame, years: str, **label) -> pd.Series:
     t = table[table["years"] == years]
     for k, v in label.items():
         t = t[t[k] == v]
-    return t.iloc[0] if len(t) else pd.Series({"mean_pct": np.nan, "t": np.nan})
+    return t.iloc[0] if len(t) else pd.Series({"mean_pct": np.nan, "t": np.nan, "months": 0})
+
+
+NO_ANSWER = "cannot be judged: too little data"
+
+
+def said(r: pd.Series) -> str:
+    return f"{r['mean_pct']:.2f}% (t = {r['t']:.2f}, {r['months']:.0f} months)"
 
 
 def analyse(p: pd.DataFrame, spec: SortSpec, factors: pd.DataFrame, protocol: Protocol) -> tuple[dict[str, pd.DataFrame], pd.DataFrame]:
@@ -137,7 +144,8 @@ def analyse(p: pd.DataFrame, spec: SortSpec, factors: pd.DataFrame, protocol: Pr
     series = {"as registered": base.ls}
 
     def sorted_on(signal: str, panel: pd.DataFrame = p) -> pd.Series:
-        return run_sort(panel, spec.with_(signal=signal)).ls
+        # A month with fewer stocks on a side than the protocol asks for does not count.
+        return run_sort(panel, spec.with_(signal=signal, min_leg=max(spec.min_leg, protocol["tests"]["min_stocks_per_side"]))).ls
 
     # 1. Is it only a bet on technology companies?
     ind = {"as registered": base.ls, "ranked inside 12 industries": sorted_on("noa_in_industry"),
@@ -203,29 +211,36 @@ def analyse(p: pd.DataFrame, spec: SortSpec, factors: pd.DataFrame, protocol: Pr
     new, all_ = "2017-latest", "1990-latest"
     b_new = pick(T["industry"], new, case="as registered")["mean_pct"]
 
-    def holds(table: str, case: str) -> tuple[bool, str]:
+    def judge(a: pd.Series, n: pd.Series, ok: bool) -> str:
+        """No verdict, in either direction, from much less data than the registered version has."""
+        need = {k: S["min_share_of_months"] * pick(T["industry"], k, case="as registered")["months"] for k in (all_, new)}
+        if not (a["months"] >= need[all_] and n["months"] >= need[new]):
+            return NO_ANSWER
+        return "survives" if ok else "BROKEN"
+
+    def holds(table: str, case: str) -> tuple[str, str]:
         a, n = pick(T[table], all_, case=case), pick(T[table], new, case=case)
-        return bool(a["t"] >= 2 and n["mean_pct"] >= b_new / 2), (
-            f"{case}: {a['mean_pct']:.2f}% (t = {a['t']:.2f}) in 1990-latest, {n['mean_pct']:.2f}% (t = {n['t']:.2f}) in 2017-latest, "
+        return judge(a, n, a["t"] >= 2 and n["mean_pct"] >= b_new / 2), (
+            f"{case}: {said(a)} in 1990-latest, {said(n)} in 2017-latest, "
             f"where the registered version earns {b_new:.2f}%")
 
-    def pays(table: str, **label) -> tuple[bool, str]:
+    def pays(table: str, **label) -> tuple[str, str]:
         a, n = pick(T[table], all_, **label), pick(T[table], new, **label)
-        return bool(a["mean_pct"] > 0 and a["t"] >= 2 and n["mean_pct"] > 0), (
-            f"{a['mean_pct']:.2f}% (t = {a['t']:.2f}) in 1990-latest, {n['mean_pct']:.2f}% (t = {n['t']:.2f}) in 2017-latest")
+        return judge(a, n, a["mean_pct"] > 0 and a["t"] >= 2 and n["mean_pct"] > 0), f"{said(a)} in 1990-latest, {said(n)} in 2017-latest"
 
     answers = []
     for question, checks in (("Only a bet on technology companies?", [("industry", "ranked inside 12 industries"), ("industry", "without technology (BusEq)")]),
                              ("Made by missing debt figures?", [("missing_debt", "both debt items reported"), ("missing_debt", "all four items reported")])):
         got = [holds(*c) for c in checks]
-        answers.append({"question": question, "result": "survives" if all(g[0] for g in got) else "BROKEN", "detail": "; ".join(g[1] for g in got)})
-    ok, text = pays("costs", costs="+ borrowing fee (all costs)")
-    answers.append({"question": "Gone after real costs?", "result": "survives" if ok else "BROKEN", "detail": text})
-    ok, text = pays("long_only", costs="spread, commission and price impact")
-    answers.append({"question": "Needs short selling?", "result": "survives" if ok else "BROKEN", "detail": "long side minus market: " + text})
+        worst = next(r for r in ("BROKEN", NO_ANSWER, "survives") if r in [g[0] for g in got])
+        answers.append({"question": question, "result": worst, "detail": "; ".join(g[1] for g in got)})
+    result, text = pays("costs", costs="+ borrowing fee (all costs)")
+    answers.append({"question": "Gone after real costs?", "result": result, "detail": text})
+    result, text = pays("long_only", costs="spread, commission and price impact")
+    answers.append({"question": "Needs short selling?", "result": result, "detail": "long side minus market: " + text})
     fits = 0
     for m in sorted(S["sizes_musd"]):                    # the first size that fails ends it
-        if not pays("size", side="long and short", side_musd=m)[0]:
+        if not pays("size", side="long and short", side_musd=m)[0] != "survives":
             break
         fits = m
     answers.append({"question": "How much money fits in it?", "result": "reported only",
@@ -250,6 +265,7 @@ def run(p: pd.DataFrame, hypothesis: str, spec: SortSpec, factors: pd.DataFrame,
         for name in ("industry", "missing_debt", "costs", "long_only", "size", "order_size", "alphas"):
             text += [f"## {name.replace('_', ' ').capitalize()}", "", md_table(T[name]), ""]
         (folder / "SUMMARY.md").write_text("\n".join(text))
+        answers = answers.assign(usable=same)
         answers.to_csv(folder / "answers.csv", index=False)
         return answers
     except Exception:
