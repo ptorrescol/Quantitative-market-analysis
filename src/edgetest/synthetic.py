@@ -155,7 +155,8 @@ def write_market(root, seed: int = 1, n_stocks: int = 160, start="1984-01-02", e
                         "secinfoenddt": pd.to_datetime(["2004-11-30", "2011-03-22", days[-1]]), "sharetype": "SB",
                         "securitytype": "FUND", "securitysubtype": "ETF", "usincflg": "Y", "issuertype": "ACOR",
                         "primaryexch": "Q", "siccd": 6726, "ticker": ["QQQ", "QQQQ", "QQQ"]})
-    pd.concat([history, etf]).to_parquet(root / "processed" / "security_history.parquet")
+    history["securitynm"] = [f"{name}; COM NONE; CONS" for name in company_names(N)[0]]
+    pd.concat([history, etf.assign(securitynm="INDEX TRUST; ETF")]).to_parquet(root / "processed" / "security_history.parquet")
     # Splits (two for one, and small stock dividends that must be ignored) and an index that changes every quarter.
     k = extra.integers(0, N, 400)
     when = days[extra.integers(0, D, 400)]
@@ -177,6 +178,7 @@ def write_market(root, seed: int = 1, n_stocks: int = 160, start="1984-01-02", e
     pd.DataFrame(rows).to_parquet(root / "raw" / "crsp_stkdelists.parquet")
 
     write_outside(root, permno, seed, days, poison)
+    reports = write_reports(root, permno, seed, days, poison)
 
     q, i = (x.ravel() for x in np.meshgrid(np.arange(Q), np.arange(N), indexing="ij"))
     at = .05 * shares * np.exp(rng.normal(-.5, .6, N)) * np.exp(np.cumsum(rng.normal(.01, .03, (Q, N)), axis=0))
@@ -194,8 +196,9 @@ def write_market(root, seed: int = 1, n_stocks: int = 160, start="1984-01-02", e
     f.loc[empty.ravel(), items] = np.nan
     if poison:
         f.loc[f["datadate"] >= "2017-01-01", ["atq", "saleq"]] = 1e12
+    f["cik"] = np.where(i % 3 == 0, None, np.char.zfill((permno[i] + 1_000_000).astype(str), 10))     # a third has no CIK
     f.drop(columns="rank").to_parquet(root / "processed" / "fundamentals.parquet")
-    return {"delistings": pd.DataFrame(truth), "daily": daily, "statements": f,
+    return {"reports": reports, "delistings": pd.DataFrame(truth), "daily": daily, "statements": f,
             "empty": int(empty.sum()), "no_rdq": int((no_rdq & ~empty).sum())}
 
 
@@ -218,3 +221,38 @@ def write_outside(root: Path, permno: np.ndarray, seed: int, days: pd.DatetimeIn
     s = pd.DataFrame({"permno": permno[rng.integers(0, N, 4000)], "known": days[rng.integers(0, len(days), 4000)],
                       "signal": "outside_example", "value": rng.standard_normal(4000), "valid_days": 100})
     s.drop_duplicates(["permno", "known"]).to_parquet(root / "extra" / "signals" / "example.parquet", index=False)
+
+
+def company_names(n: int) -> tuple[list[str], list[str]]:
+    """The same companies as CRSP and as the SEC write them. Every tenth has another name at the SEC."""
+    a = ["ALPINE", "BOREAL", "CEDAR", "DELTA", "EMBER", "FALCON", "GRANITE", "HARBOR", "IRON", "JUNIPER", "KEYSTONE", "LAUREL", "MERIDIAN"]
+    b = [("INTL", "International"), ("LABS", "Laboratories"), ("PETE", "Petroleum"), ("SVCS", "Services"), ("MACHS", "Machines"),
+         ("ELEC", "Electric"), ("PHARMACEUTICALS", "Pharmaceuticals")]
+    c = ["OHIO", "TEXAS", "NEVADA", "UTAH", "MAINE", "IOWA", "KANSAS", "IDAHO", "OREGON", "FLORIDA", "ARIZONA"]
+    crsp, sec = [], []
+    for i in range(n):
+        x, (short, full), z = a[i % 13], b[i % 7], c[i % 11]
+        crsp.append(f"{x} {short} {z} INC")
+        sec.append(f"{x.title()} {full} {z.title()}, Inc. /{'DE' if i % 2 else 'NY'}/" if i % 10 != 9 else f"Renamed Venture {i} Corp")
+    return crsp, sec
+
+
+def write_reports(root: Path, permno: np.ndarray, seed: int, days: pd.DatetimeIndex, poison: bool) -> pd.DataFrame:
+    """One annual report per company and year, as made by scripts/reports/. Returns it with the true stock."""
+    rng, N = np.random.default_rng(seed + 3000), len(permno)
+    years = np.arange(1994, days[-1].year + 1)
+    y, i = (x.ravel() for x in np.meshgrid(years, np.arange(N), indexing="ij"))
+    n = len(y)
+    period = pd.to_datetime({"year": y - 1, "month": 12, "day": 31})
+    words = rng.integers(2000, 30000, n).astype(float)
+    f = pd.DataFrame({"permno": permno[i], "cik": permno[i] + 1_000_000, "company": np.array(company_names(N)[1])[i], "sic": "2000",
+                      "filed": period + pd.to_timedelta(rng.integers(50, 100, n), unit="D"), "period": period,
+                      "n_new": words, "n_old": words, "jaccard": rng.beta(8, 2, n), "own_added": rng.beta(2, 9, n),
+                      "own_removed": rng.beta(2, 9, n), "bad_added": rng.integers(0, 90, n).astype(float),
+                      "bad_removed": rng.integers(0, 90, n).astype(float)})
+    lost = rng.random(n) < .1                                               # could not be compared with the year before
+    f.loc[lost, ["n_new", "n_old", "jaccard", "own_added", "own_removed", "bad_added", "bad_removed"]] = np.nan
+    if poison:
+        f.loc[f["filed"] >= "2017-01-01", ["jaccard", "bad_added"]] = [-1e9, 1e9]
+    f.drop(columns="permno").to_parquet(root / "extra" / "report_changes.parquet", index=False)
+    return f
