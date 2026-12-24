@@ -165,3 +165,22 @@ def test_a_variant_without_data_does_not_cost_the_edge(protocol):
     assert v["romano_wolf_p"].notna().tolist() == [True, False, False, True]
     s = summary("H999", {"edge": "x"}, B)
     assert s["t_all"]["primary"] == B.numbers["full"]["t"]
+
+
+def test_few_stocks_are_not_evidence_against_an_edge(light):
+    """40 stocks: enough for the portfolios, too few for a regression with all controls or for dropping the main industry."""
+    p = with_controls(simulate_panel(light, seed=3, n_stocks=40, premium=.03))
+    p["siccd"] = np.where(p["permno"] % 5 > 0, 3312, 2911)
+    B = run_battery(p, SortSpec("signal", weighting="ew", n_bins=3, min_leg=10), light, factors=fake_factors(p))
+    c = pd.DataFrame(B.checks).set_index("check")
+    assert c.loc["Fama-MacBeth with controls", "result"] == "not run"
+    assert c.loc["not a few firms or one industry", "result"] == "not run" and "too few stocks left: without" in c.loc[
+        "not a few firms or one industry", "detail"]
+
+
+def test_later_slopes_of_other_signals_are_not_shown(light):
+    p = with_controls(simulate_panel(light, seed=3, n_stocks=300, months=432))
+    B = run_battery(p, SortSpec("signal"), light, factors=fake_factors(p))
+    assert set(B.tables["fama_macbeth"]["variable"]) == {"signal"}
+    B = run_battery(p[p["ret_month"] < "2017-01-01"], SortSpec("signal"), light, factors=fake_factors(p))
+    assert len(set(B.tables["fama_macbeth"]["variable"])) > 3
