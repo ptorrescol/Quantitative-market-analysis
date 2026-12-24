@@ -218,6 +218,13 @@ def write_outside(root: Path, permno: np.ndarray, seed: int, days: pd.DatetimeIn
     s = pd.DataFrame({"permno": permno[rng.integers(0, N, 4000)], "known": days[rng.integers(0, len(days), 4000)],
                       "signal": "outside_example", "value": rng.standard_normal(4000), "valid_days": 100})
     s.drop_duplicates(["permno", "known"]).to_parquet(root / "extra" / "signals" / "example.parquet", index=False)
+    # Flows of scientists (H050): one value a year, public on 30 June, for 40% of the stocks. Its own random stream too.
+    rng = np.random.default_rng(seed + 3050)
+    june = pd.to_datetime([f"{y}-06-30" for y in range(1986, days[-1].year + 1)])
+    j, i = (x.ravel() for x in np.meshgrid(np.arange(len(june)), np.flatnonzero(rng.random(N) < .4), indexing="ij"))
+    s = pd.DataFrame({"permno": permno[i], "known": june[j], "value": rng.normal(0, .15, len(i)), "valid_days": 396})
+    pd.concat([s.assign(signal="scientist_flow"), s[rng.random(len(s)) < .6].assign(signal="scientist_flow_30")]
+              ).to_parquet(root / "extra" / "signals" / "scientists.parquet", index=False)
     simulate_weather(seed, days[-1], poison).to_parquet(root / "extra" / "weather.parquet", index=False)
 
 
