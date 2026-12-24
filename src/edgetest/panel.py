@@ -67,7 +67,8 @@ def build_daily(db: Database, protocol: Protocol) -> pd.DataFrame:
                     FROM delist_fix GROUP BY ALL ORDER BY handling, n DESC""")
 
 
-COMPOUND = "exp(sum(ln(greatest(1 + ret, 1e-12)))) - 1"
+# Added up in date order: in any other order the last digit changes from run to run, and with it the ranks of tied stocks.
+COMPOUND = "exp(sum(ln(greatest(1 + {0}, 1e-12)) ORDER BY date)) - 1"
 
 
 def build_panel(db: Database, protocol: Protocol) -> tuple[pd.DataFrame, pd.DataFrame]:
@@ -94,12 +95,12 @@ def build_panel(db: Database, protocol: Protocol) -> tuple[pd.DataFrame, pd.Data
         FROM s GROUP BY 1, 2 HAVING count(*) >= 10""")
     db.execute(f"""
         CREATE OR REPLACE TABLE month_ret AS
-        SELECT permno, month, {COMPOUND} AS ret, bool_or(assumed) AS assumed,
-               exp(sum(ln(greatest(1 + retx, 1e-12)))) - 1 AS retx
+        SELECT permno, month, {COMPOUND.format('ret')} AS ret, bool_or(assumed) AS assumed,
+               {COMPOUND.format('retx')} AS retx
         FROM daily WHERE ret IS NOT NULL GROUP BY 1, 2""")
     db.execute(f"""
         CREATE OR REPLACE TABLE hold_ret AS
-        SELECT permno, hold_month AS month, {COMPOUND} AS ret, bool_or(assumed) AS assumed
+        SELECT permno, hold_month AS month, {COMPOUND.format('ret')} AS ret, bool_or(assumed) AS assumed
         FROM daily WHERE ret IS NOT NULL GROUP BY 1, 2""")
     panel = db.df(f"""
         WITH snap AS (          -- alive and priced on the last trading day of the month
