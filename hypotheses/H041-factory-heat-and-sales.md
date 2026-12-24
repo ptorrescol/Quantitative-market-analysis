@@ -62,6 +62,6 @@ A slope with the wrong sign, or t below 3: "not shown".
   a purchase does not raise it.
 
 ## Amendments
-- (none)
+- 2026-12-24, before any result: companies whose old and new name are written together are now matched by either name, and sales count only if they were public before 2017. Signal, test and bar are unchanged.
 
 ## Results (filled in after testing)

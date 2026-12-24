@@ -105,6 +105,6 @@ in development, 60 in validation or 10 stocks on a side: Not testable, which is 
   level in 2017 to 2025 never falls below 85% of that of 2015 and 2016, before matching to stocks.
 
 ## Amendments
-- (none)
+- 2026-12-24, before any result: companies whose old and new name are written together are now matched by either name, and a company number first seen in accounts from 2017 on is not used for the years before. Signal, test and bar are unchanged.
 
 ## Results (filled in after testing)
