@@ -34,18 +34,20 @@ quarterly accounting data.
 | 1. Rules | Write the testing protocol and explore the data to fix its open choices (the exploration is not published) | done |
 | 2. Engine | Build the code and test it on simulated markets with known answers | done |
 | 3. Factor check | Rebuild seven standard factors and compare them with the published ones | done |
-| 4. Testing | One registration per edge, then the test and a verdict | 16 edges done, more to come |
-| 5. Report | Adjust for the number of tests, study decay after publication, write it up | to do |
+| 4. Testing | One registration per edge, then the test and a verdict | 36 ideas in two batches done, two of them waiting for their final exam; more to come |
+| 5. Report | Study how edges fade after publication and write it all up | to do |
 
 The results so far are in [results/](../results/README.md).
 
 ## Candidate edges
 
-Ordered roughly from "calibration" to "contested". Each becomes a registration
-in `hypotheses/` before it is tested. **Numbers 1 to 16 have been tested**
-([results](../results/README.md)); 17 and 19 were partly covered in the second batch; 18 has not been tested.
-The second batch, 20 ideas, is in [NEXT_BATCH.md](NEXT_BATCH.md), and its results are
-[here](../results/SECOND_BATCH.md). What comes next is in [THIRD_BATCH.md](THIRD_BATCH.md).
+This is the list the project started from, ordered roughly from "calibration" to "contested".
+
+- **1 to 16** were the [first batch](../results/FIRST_BATCH.md).
+- **17 and 19** were partly covered in the [second batch](../results/SECOND_BATCH.md), which added other ideas
+  ([its plan](SECOND_BATCH_PLAN.md)). The January effect has not been tested.
+- **18** has not been tested.
+- What comes next is in the [third batch](THIRD_BATCH.md).
 
 **Calibration set (expected to replicate; used to validate the pipeline)**
 1. Market beta (the flat security market line / betting-against-beta)
