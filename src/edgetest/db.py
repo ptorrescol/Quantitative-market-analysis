@@ -16,7 +16,7 @@ from .seal import Seal
 
 DATES = {"date", "start", "end", "datadate", "rdq", "retdate", "known", "filed", "period"}
 TEXT = {"gvkey", "sharetype", "securitytype", "securitysubtype", "usincflg", "issuertype", "exch",
-        "action", "reason", "ticker", "code", "signal", "company", "name", "fid"}
+        "action", "reason", "ticker", "code", "signal", "company", "name", "fid", "region"}
 IDS = {"permno", "permco"}
 
 
@@ -62,7 +62,8 @@ class Database:
         self._register("delistings", f"date >= {lo} AND {hi.format('coalesce(retdate, date)')}")
         self._register("fundamentals", f"datadate >= {lo} AND {hi.format('datadate')}")
         for name, date in (("distributions", "date"), ("sp500", "start"), ("patents", "known"),
-                           ("report_changes", "filed"), ("factory_heat", "known"), ("company_ids", "datadate"), ("security_names", "start")):
+                           ("report_changes", "filed"), ("company_ids", "datadate"), ("security_names", "start"),
+                           ("weather", "known"), ("factory_heat", "known")):
             try:
                 self._register(name, hi.format(date))
             except Exception as exc:                # an edge that needs it will fail alone, the rest go on

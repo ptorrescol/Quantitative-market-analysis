@@ -26,7 +26,7 @@ the bottom afterwards.
 <!-- /index -->
 
 "Not shown" is the level called *False* in the protocol: the main test was missed, which is
-not proof that the edge is zero. See the [full results](../results/README.md).
+not proof that the edge is zero. See the [full results](../results/FIRST_BATCH.md).
 
 ## Second batch
 
@@ -58,7 +58,7 @@ not proof that the edge is zero. See the [full results](../results/README.md).
 "Not judged": the final exam on 2017 onwards could not be given yet, because one signal has too
 few complete months. See the [second batch results](../results/SECOND_BATCH.md).
 
-What the 20 ideas are and how they are judged: [second batch](../docs/NEXT_BATCH.md).
+What the 20 ideas are and how they are judged: [second batch](../docs/SECOND_BATCH_PLAN.md).
 
 ## Notes
 Each file also gives the sample and publication dates of the original paper. Those of H003,

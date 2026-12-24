@@ -20,8 +20,7 @@ import pandas as pd
 from . import calibrate, mix, published, registry, stress, timing
 from . import fundamentals as fnd
 from .batch import (Batch, alpha_factors, coverage_by_year, gate, index_data, is_later, kind, make_specs, members_of, pick_indexes,
-                    prepare, read_spec,
-                    registry_rows, run_edges, signals_used, summary)
+                    prepare, read_spec, registry_rows, run_edges, signals_used, summary)
 from .battery import write_battery
 from .config import REPO, Protocol, provenance
 from .extra import add_extra
