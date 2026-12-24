@@ -1,31 +1,32 @@
 # Do stock-market edges survive an honest test?
 
 [![tests](https://github.com/ptorrescol/Quantitative-market-analysis/actions/workflows/tests.yml/badge.svg)](https://github.com/ptorrescol/Quantitative-market-analysis/actions/workflows/tests.yml)
+![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-257de0)
+[![MIT licence](https://img.shields.io/badge/licence-MIT-257de0)](LICENSE)
 
 An **edge** is a simple rule that is supposed to beat the market, such as "buy cheap stocks" or "buy recent
 winners". Researchers have published hundreds of them. Many look good only because someone tried
 a lot of ideas and showed the best one.
 
-**This project checks which edges are real.** We take well-known ideas, write down the test before running it,
-use the same strict rules for all of them on more than 30 years of US stock prices and company
-accounts, and publish every result, including the failures.
+I built a testing engine that gives every idea the same strict exam on US stocks since 1990. The rules are
+written down before each test, and every result is published, including the failures.
 
-**The answer so far: of 36 ideas, one has passed every check.**
-
-[What we found](#what-we-found) · [How we test](#how-we-test) · [Why trust it](#why-trust-it) ·
-[Explore the project](#explore-the-project) · [Run it yourself](#run-it-yourself)
-
-## What we found
+**So far I have tested 36 ideas. One passed every check.**
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="results/figures/funnel-dark.svg">
-  <img alt="Edges left after each step: 33 tested on 1990–2016, 5 strong enough, 2 still there in 2010–2016, 1 after costs and stress tests, and 1 on the locked years." src="results/figures/funnel-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="results/figures/overview-dark.svg">
+  <img alt="Dot plot of the t-statistics of 33 edges on 1990–2016. 28 are below the bar of 3. Five are above it, and only net operating assets, at 4.02, passed every later check." src="results/figures/overview-light.svg">
 </picture>
 
-The other three ideas came from our own earlier results, so only the years from 2017 can judge them.
+<sub>The other three ideas came from my own earlier results, so only the years from 2017 can judge them.</sub>
+
+[What I found](#what-i-found) · [How it works](#how-it-works) · [Why trust it](#why-trust-it) ·
+[What I built](#what-i-built) · [Explore](#explore-the-project) · [Run it](#run-it-yourself)
+
+## What I found
 
 1. **Most famous edges are not strong enough to trust.** 26 of the 33, among them value, size and momentum, could
-   be luck by our standard. That does not prove they are zero.
+   be luck by the standard used here. That does not prove they are zero.
 2. **Edges fade.** 26 of the 33 earned less in 2010–2016 than in the years before. Four that were strong at first
    had lost more than half of their return.
 3. **Trading costs decide a lot.** Following industry leaders had the strongest evidence of all before costs, but
@@ -33,11 +34,19 @@ The other three ideas came from our own earlier results, so only the years from 
 4. **Calendar rules did not work on the Nasdaq.** Owning it only from Monday to Friday, only on Mondays or only
    at night did not pass, and trading costs make all three worse.
 5. **One edge survived: [net operating assets](results/SECOND_BATCH.md#the-one-that-passed).** Companies with
-   little money tied up in their business, for their size, beat companies with a lot. It earned 0.99% a month
-   in 2017–2025, years we had kept locked, and 0.90% after costs. It still has weak points: most of
-   the profit comes from technology companies, and real costs are higher than the ones we count.
+   little money tied up in their business, for their size, beat companies with a lot.
 
-### Every edge by outcome
+| Net operating assets | Return per month | t-statistic |
+|---|---:|---:|
+| 1990–2016, used to test it | 0.73% | 4.02 |
+| **2017–2025, locked until the end** | **0.99%** | **4.23** |
+| 2017–2025 after trading costs | 0.90% | 4.29 |
+
+It is not a new discovery: it was published in 2004. It also has weak points. Most of the profit comes from
+technology companies, and real costs are higher than the ones I count.
+
+<details>
+<summary><b>See all 36 edges by outcome</b></summary>
 
 <!-- outcomes -->
 | Outcome | Edges | Which ones |
@@ -51,31 +60,26 @@ The other three ideas came from our own earlier results, so only the years from 
 | **Waiting for the final exam** | 2 | [Post-earnings drift, every stock counted equally](hypotheses/H018-earnings-drift-equal-weight.md), [One edge made of all 16](hypotheses/H019-combined-edge.md) |
 <!-- /outcomes -->
 
-Click an edge to see what we predicted, how we tested it and what came out. The full numbers are in the results of the
-[first 16 edges](results/FIRST_BATCH.md) and the [next 20](results/SECOND_BATCH.md).
+</details>
 
-## How we test
+## How it works
 
-```mermaid
-flowchart LR
-    A["Write down<br>the prediction"] --> B["1990–2009<br>is it strong?"]
-    B --> C["2010–2016<br>does it last?"]
-    C --> D["Try to<br>break it"]
-    D --> E["2017 onwards<br>one final exam"]
-    E --> F["Verdict"]
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="results/figures/periods-dark.svg">
+  <img alt="Timeline of the three sets of years: 1990–2009 asks if an edge is strong, 2010–2016 if it lasts, and 2017–2025 stays locked for one final exam." src="results/figures/periods-light.svg">
+</picture>
 
-For most edges we buy the tenth of stocks the idea likes best, sell the tenth it likes least, repeat every
-month, and measure the difference.
+For most edges, the test buys the tenth of stocks the idea likes best, sells the tenth it likes least, repeats
+every month, and measures the difference.
 
 1. **Predict first.** Each edge gets a file with the expected result and the exact test, saved before the
-   test runs. Nobody can move the goalposts afterwards.
+   test runs, so the goalposts cannot move.
 2. **Set a high bar.** The result needs a t-statistic of at least 3. The *t-statistic* says how hard a result is to
    explain by luck. The usual bar is 2, but testing many ideas always produces a few lucky winners.
 3. **Check that it lasts.** It must keep at least half of its return in 2010–2016.
-4. **Try to break it.** We take away trading costs, the best months, the largest companies and whole industries, trade
+4. **Try to break it.** Take away trading costs, the best months, the largest companies and whole industries, trade
    a month late, and check that known effects do not already explain it.
-5. **One final exam.** The code keeps the years from 2017 locked. An edge that passes everything else gets
+5. **Give one final exam.** The code keeps the years from 2017 locked. An edge that passes everything else gets
    one try on them, and [every opening is recorded](hypotheses/UNSEAL_LOG.md).
 
 The exact rules are in the [testing protocol](docs/TESTING_PROTOCOL.md).
@@ -84,22 +88,43 @@ The exact rules are in the [testing protocol](docs/TESTING_PROTOCOL.md).
 
 - **It reproduces published results.** Seven standard factors, rebuilt from raw data, match the ones
   Kenneth French publishes, with correlations from 0.956 to above 0.999.
-- **It is tested on fake markets** where we know the right answer. It finds the edges we plant, and its false alarms are
-  as rare as they should be.
+- **It is tested on fake markets** where the right answer is known. It finds the edges planted there, and its false
+  alarms are as rare as they should be.
 - **It does not peek.** Company accounts are used only after they were public.
 - **Every test counts.** All tests, including secondary versions, are in a [public list](hypotheses/REGISTRY.md),
-  and the more we run, the harder it gets to pass.
-- **Changes are on record.** When we change a rule, the date and reason go in the
+  and the more there are, the harder it gets to pass.
+- **Changes are on record.** When a rule changes, the date and reason go in the
   [changelog](docs/TESTING_PROTOCOL.md#changelog), including changes made after seeing a result.
 
 **What it cannot tell you:** the costs leave out commissions, the effect of large orders on prices and the
 fee for borrowing stocks, and an edge that worked until 2025 can still stop working.
 
+## What I built
+
+`edgetest`, a Python engine that takes an idea from raw prices to a verdict:
+
+```mermaid
+flowchart LR
+    A["Prices and<br>company accounts"] --> B["Monthly table of<br>what was known<br>at the time"]
+    B --> C["Rank stocks,<br>build portfolios"]
+    C --> D["Statistics and<br>stress tests"]
+    D --> E["Verdict"]
+    F["Simulated markets"] -. check .-> B
+    G["Published factors"] -. check .-> C
+```
+
+| Area | What is in it |
+|---|---|
+| **Statistics** | Newey–West errors, Fama–MacBeth regressions, block bootstrap, shuffled-signal tests, corrections for many tests (Holm, Benjamini–Yekutieli), deflated Sharpe ratio |
+| **Finance** | long–short portfolios on NYSE breakpoints, factor models, delisted companies, trading costs by year and size |
+| **Data** | DuckDB and pandas on daily prices and quarterly accounts, with dates of publication respected |
+| **Software** | a test suite on simulated data that runs on every push, settings kept apart from code, one command for a whole batch |
+
 ## Explore the project
 
 | If you want | Go to |
 |---|---|
-| all the numbers and charts | [first 16 edges](results/FIRST_BATCH.md), [next 20 ideas](results/SECOND_BATCH.md) |
+| all the numbers and charts | [results](results/README.md) |
 | one edge in detail | [`hypotheses/`](hypotheses/README.md), one file per edge |
 | the rules | [testing protocol](docs/TESTING_PROTOCOL.md) |
 | the plan and what comes next | [research plan](docs/RESEARCH_PLAN.md), [next batch](docs/THIRD_BATCH.md) |
@@ -110,6 +135,8 @@ fee for borrowing stocks, and an edge that worked until 2025 can still stop work
 The tests of the code use simulated data, so anyone can run them:
 
 ```
+git clone https://github.com/ptorrescol/Quantitative-market-analysis.git
+cd Quantitative-market-analysis
 pip install -e ".[dev]"
 pytest
 ```
