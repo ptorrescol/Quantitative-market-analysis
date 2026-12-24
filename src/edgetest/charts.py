@@ -278,6 +278,7 @@ def add(db, panel: pd.DataFrame) -> pd.DataFrame:
     month = pd.DatetimeIndex(panel["month"])
     at = pd.MultiIndex.from_arrays([panel["permno"], month.year * 12 + month.month])
     known = pd.Series(score.to_numpy(), at)
+    known = known[~known.index.duplicated()]        # a day that is in the source twice must not cost the whole edge
     past = [known.reindex(pd.MultiIndex.from_arrays([panel["permno"], at.get_level_values(1) - k])).to_numpy() for k in range(3)]
     table = diagnostics(models)
     text = f"{sum(len(g.bias) for g in bank)} detectors, {len(models)} refits, {score.notna().sum()} scores\n"

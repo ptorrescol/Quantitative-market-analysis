@@ -36,7 +36,9 @@ Code: `src/edgetest/charts.py`.
   volume. Prices are chained with returns without dividends, so splits vanish. High and low use the same day's factor and
   fall back to the close when missing, on the wrong side of the close, or more than five times away from it. The open is
   not used (missing before mid 1992). Prices are scaled from 0 to 1 between the window's lowest low and highest high,
-  volume by the window's maximum. At least 55 of the 60 days need a price, otherwise there is no signal. A missing day is
+  volume by the window's maximum. At least 55 of the 60 days need a price, otherwise
+  there is no signal. Days before a price that comes without a return (after a long halt) cannot be compared with later
+  ones and count as missing. A missing day is
   a flat line without volume.
 - **Detectors.** 2,000 random patterns from one fixed seed: 7, 9 or 11 points, spread over 7 to 57 days, on one to five
   random lines, with weights that sum to zero. Each gives the share of positions where it fires and its highest value. The
@@ -107,7 +109,7 @@ development: Decayed. Any stress test in protocol 5.5 failed: Fragile.
 - The paper's test years, 2001-2019, overlap our development, validation and holdout. For this edge no year before 2020 is clean of published research, and 1990-2016 all lies before publication.
 - Months from 1984 to 1989 only teach the model. No return before January 1990 is reported.
 - The log shows the chosen ridge strength of every fit up to 2016, and nothing about how well the predictions did.
-- Nasdaq volume was counted differently until January 2004. The scaling removes this except in windows that contain a change (early 2001, 2002 and 2004).
+- Nasdaq volume was counted differently until January 2004. The scaling removes this except in windows that contain a change (early 2001, 2002 and 2004), and in windows in which a stock moved between Nasdaq and another exchange before 2004.
 
 ## Amendments
 - (none)
