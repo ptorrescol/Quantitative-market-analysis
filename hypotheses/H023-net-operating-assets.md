@@ -4,7 +4,7 @@
 > frozen. Corrections go under "Amendments" with a date and a reason.
 
 **Registered:** 2026-12-22
-**Status:** tested on 2026-12-22. Verdict: Real and tradable. See the results at the end.
+**Status:** tested on 2026-12-22, verdict then: Real and tradable. **Lowered to Fragile on 2026-12-25**, after the attempts to break it. See the results at the end.
 
 ## 1. Hypothesis
 Companies whose balance sheet has swollen earn less.
@@ -78,3 +78,14 @@ Run of 2026-12-22, commit 8f64f50, 1990-2016, then 2017-2025 opened once.
 - Prediction 1 held: inside groups with similar asset growth it still earns 0.47% a month, t = 4.51.
 - Prediction 2 did not hold: the long side (0.47%) gives more than the short side (0.32%), so the reason written in 1b is only partly supported.
 - Weak points: (a) most of the profit comes from technology companies; without them it earns 0.46% over 1990-2025, t = 3.62. (b) With every stock counted equally, the 2017-2025 result is 0.54%, t = 1.60, and only 0.18% with five groups. (c) Costs leave out commissions, price impact and borrowing fees. (d) Accounts with a missing debt item count that item as zero; the effect was not tested.
+
+### Attempts to break it
+Run of 2026-12-25, commit 63022c5. The [questions and rules](../docs/STRESS_TESTS.md) were fixed before. The registered version gave t = 4.02 for 1990-2016 again.
+
+- **Broken: is it only a bet on technology companies?** The rule asks for at least 0.49% a month in 2017-2025. Ranked inside 12 industries it earns 0.16% (t = 0.57), and without technology companies 0.34% (t = 1.34).
+- Survives: missing debt figures. With both debt items reported it earns 0.89% in 2017-2025, with all four items 0.87%.
+- Survives: real costs, 100 million dollars on each side. 0.49% (t = 3.41) over 1990-2025 and 0.77% (t = 3.65) in 2017-2025.
+- Survives: no short selling. The buying side beats the market by 0.35% after costs (t = 3.02), in 2017-2025 by 0.42% (t = 1.67).
+- Size: it still passes the cost rule with 300 million dollars on each side, not with a billion.
+- With trading costs twice as high it would not pass: 0.25%, t = 1.73 over 1990-2025. This case was reported only.
+- **New verdict: Fragile.** The final exam stands, but much of the recent profit came from picking industries, not from picking companies inside them. With one of its two predictions missed as well, the reason behind it stays unexplained.

@@ -4,7 +4,7 @@
 > frozen. Corrections go under "Amendments" with a date and a reason.
 
 **Registered:** 2026-12-24
-**Status:** registered
+**Status:** tested on 2026-12-25. Verdict: False (not shown). See the results at the end.
 
 ## 1. Hypothesis
 A stock follows its technology peers even when they belong to other industries: a car maker follows the chip makers whose technology it shares.
@@ -96,3 +96,11 @@ development: Decayed. Any stress test in protocol 5.5 failed: Fragile.
 - (none)
 
 ## Results (filled in after testing)
+Run of 2026-12-25, commit 63022c5, 1990-2016, later years sealed.
+
+- Primary test: 0.67% a month, t = 2.10. Up to 2009: 0.92%, t = 2.26. 2010-2016: -0.04%, t = -0.16.
+- Alpha (FF5 + momentum): 0.77%, t = 2.16. After costs, in stocks large enough to trade: -0.46%, t = -1.29.
+- Verdict: **False (not shown).** The years from 2017 were not opened.
+- Prediction 1 held: inside groups with the same last month 0.65% (t = 2.75), inside industries 0.52% (t = 2.68).
+- Prediction 2 did not hold: the correlation is 0.41 with industry leaders (H031) and 0.34 with industry momentum (H015). That is not low.
+- As with H045, nothing is left after 2009.

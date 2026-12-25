@@ -4,7 +4,7 @@
 > frozen. Corrections go under "Amendments" with a date and a reason.
 
 **Registered:** 2026-12-24
-**Status:** registered
+**Status:** tested on 2026-12-25. Verdict: False (not shown). See the results at the end.
 
 ## 1. Hypothesis
 Companies that rewrite their annual report earn less over the following year than companies that repeat last year's.
@@ -106,3 +106,13 @@ in development, 60 in validation or 10 stocks on a side: Not testable, which is 
   pairs are about 2% of the 2022 comparisons but most of its lowest 1%. This was seen before any return, and nothing was changed for it.
 
 ## Results (filled in after testing)
+Run of 2026-12-25, commit 63022c5, 1990-2016, later years sealed.
+
+- Primary test: 0.17% a month, t = 0.91. Up to 2009: 0.32%, t = 1.22. 2010-2016: -0.13%, t = -0.94.
+- Alpha (FF5 + momentum): 0.10%, t = 0.72. After costs, in stocks large enough to trade: 0.11%, t = 0.61.
+- Verdict: **False (not shown).** The years from 2017 were not opened.
+- The version with only the first three months after the report gives -0.49%, t = -1.16.
+- The published 0.56% a month (t = 3.75) does not come out of our data and rules.
+- Prediction 1 held in direction only: 0.13% of the 0.17% comes from the rewriters, t = 1.32.
+- Prediction 2 held in direction only: kept for a year it still gives 0.18% a month, t = 0.92.
+- With every stock counted equally: 0.55% a month (t = 2.80), and 0.51% after costs in 2010-2016 (t = 3.18). In stocks large enough to trade: 0.34% (t = 1.89), or 0.22% after costs (t = 1.21). Reported only: equal weights do not decide here.

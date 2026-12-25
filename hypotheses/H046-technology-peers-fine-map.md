@@ -4,7 +4,7 @@
 > frozen. Corrections go under "Amendments" with a date and a reason.
 
 **Registered:** 2026-12-24
-**Status:** registered
+**Status:** tested on 2026-12-25. Verdict: Decayed. See the results at the end.
 
 ## 1. Hypothesis
 The same as H045, with a sharper map: companies are linked by narrow technologies, and a rare technology in common counts more than a common one.
@@ -97,3 +97,11 @@ development: Decayed. Any stress test in protocol 5.5 failed: Fragile.
 - (none)
 
 ## Results (filled in after testing)
+Run of 2026-12-25, commit 63022c5, 1990-2016, later years sealed.
+
+- Primary test: 1.18% a month, t = 3.14. Up to 2009: 1.46%, t = 3.13. 2010-2016: 0.36%, t = 0.83.
+- Alpha (FF5 + momentum): 1.36%, t = 3.62. After costs, in stocks large enough to trade: -0.18%, t = -0.50.
+- Verdict: **Decayed.** The years from 2017 were not opened.
+- The only edge of its family above t = 3 for both periods.
+- Prediction 1 held: a little stronger than H045 (t = 3.14 against 2.83).
+- Prediction 2 held in numbers, but the edge still faded: 0.36% a month in 2010-2016 against -0.01% for H045. The rule asks for half of 1.46%.

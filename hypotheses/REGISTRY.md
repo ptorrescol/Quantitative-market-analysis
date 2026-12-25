@@ -63,3 +63,36 @@ corrections and the deflated Sharpe ratio (see docs/TESTING_PROTOCOL.md, section
 | H035 | Turn of the month | primary | 1990-2016 | 2026-12-22 | 8f64f5053866 | 2.05 |  |
 | H036 | S&P 500 changes | primary | 1990-2016 | 2026-12-22 | 8f64f5053866 | 1.82 |  |
 | H017 | Net share issuance, equal weight | primary | 2017-latest | 2026-12-22 | 8f64f5053866 | 1.62 |  |
+| H040 | Factory heat from space | primary | 1990-2016 | 2026-12-25 | 63022c5b26e8 | -0.83 |  |
+| H040 | Factory heat from space | inside the industry | 1990-2016 | 2026-12-25 | 63022c5b26e8 | 0.70 |  |
+| H040 | Factory heat from space | weighted by size | 1990-2016 | 2026-12-25 | 63022c5b26e8 | -0.64 |  |
+| H042 | Factory construction from space | primary | 1990-2016 | 2026-12-25 | 63022c5b26e8 | -1.06 |  |
+| H042 | Factory construction from space | average of three summers | 1990-2016 | 2026-12-25 | 63022c5b26e8 | -0.73 |  |
+| H042 | Factory construction from space | documented owners only | 1990-2016 | 2026-12-25 | 63022c5b26e8 | -0.54 |  |
+| H042 | Factory construction from space | every stock equal | 1990-2016 | 2026-12-25 | 63022c5b26e8 | 0.23 |  |
+| H045 | Technology peers | primary | 1990-2016 | 2026-12-25 | 63022c5b26e8 | 2.83 |  |
+| H046 | Technology peers on a fine map | primary | 1990-2016 | 2026-12-25 | 63022c5b26e8 | 3.14 |  |
+| H047 | Technology peers in other industries | primary | 1990-2016 | 2026-12-25 | 63022c5b26e8 | 2.10 |  |
+| H048 | Technology peers over a year | primary | 1990-2016 | 2026-12-25 | 63022c5b26e8 | 1.84 |  |
+| H050 | Follow the scientists | primary | 1990-2016 | 2026-12-25 | 63022c5b26e8 | 0.35 |  |
+| H050 | Follow the scientists | equal weight | 1990-2016 | 2026-12-25 | 63022c5b26e8 | 0.65 |  |
+| H050 | Follow the scientists | at least 30 scientists | 1990-2016 | 2026-12-25 | 63022c5b26e8 | 0.13 |  |
+| H055 | Rewritten reports | primary | 1990-2016 | 2026-12-25 | 63022c5b26e8 | 0.91 |  |
+| H055 | Rewritten reports | first three months | 1990-2016 | 2026-12-25 | 63022c5b26e8 | -1.16 |  |
+| H056 | Rewritten in their own words | primary | 1990-2016 | 2026-12-25 | 63022c5b26e8 | 0.18 |  |
+| H057 | Bad words slipped in | primary | 1990-2016 | 2026-12-25 | 63022c5b26e8 | -0.50 |  |
+| H058 | Quiet rewriting | primary | 1990-2016 | 2026-12-25 | 63022c5b26e8 | 0.53 |  |
+| H060 | Chart reader | primary | 1990-2016 | 2026-12-25 | 63022c5b26e8 | 4.68 |  |
+| H060 | Chart reader | equal weight | 1990-2016 | 2026-12-25 | 63022c5b26e8 | 8.55 |  |
+| H060 | Chart reader | three-month average | 1990-2016 | 2026-12-25 | 63022c5b26e8 | 3.88 |  |
+| H060 | Chart reader | investable stocks | 1990-2016 | 2026-12-25 | 63022c5b26e8 | 4.62 |  |
+| H061 | Weather in the accounts | primary | 1990-2016 | 2026-12-25 | 63022c5b26e8 | -2.38 |  |
+| H061 | Weather in the accounts | equal weight | 1990-2016 | 2026-12-25 | 63022c5b26e8 | -1.92 |  |
+| H061 | Weather in the accounts | learned from sales | 1990-2016 | 2026-12-25 | 63022c5b26e8 | -1.92 |  |
+| H061 | Weather in the accounts | deciles | 1990-2016 | 2026-12-25 | 63022c5b26e8 | -1.19 |  |
+| H064 | Ratio machine | primary | 1990-2016 | 2026-12-25 | 63022c5b26e8 | 4.97 |  |
+| H064 | Ratio machine | equal weight | 1990-2016 | 2026-12-25 | 63022c5b26e8 | 10.27 |  |
+| H064 | Ratio machine | past averages only | 1990-2016 | 2026-12-25 | 63022c5b26e8 | 4.02 |  |
+| H041 | Factory heat and sales | primary | 1990-2016 | 2026-12-25 | 63022c5b26e8 | 2.94 | sales, not returns |
+| H018 | Post-earnings drift, equal weight | primary | 2017-latest | 2026-12-25 | 63022c5b26e8 | 1.04 |  |
+| H019 | One edge made of all 16 | primary | 2017-latest | 2026-12-25 | 63022c5b26e8 | -0.39 |  |

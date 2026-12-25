@@ -4,7 +4,7 @@
 > frozen. Corrections go under "Amendments" with a date and a reason.
 
 **Registered:** 2026-12-24
-**Status:** registered
+**Status:** tested on 2026-12-25. Verdict: False (not shown). See the results at the end.
 
 ## 1. Hypothesis
 Companies whose furnaces run hotter than at the same season of the three years before earn more over the following month
@@ -108,3 +108,12 @@ in development, 60 in validation or 10 stocks on a side: Not testable, which is 
 - 2026-12-24, before any result: the links between filers and stocks were corrected, see the [protocol changelog](../docs/TESTING_PROTOCOL.md#changelog). The owners belong to only two broad industries, so without manufacturing too few are left: the check for one industry cannot be completed and will be shown as not run. Signal, test and bar are unchanged.
 
 ## Results (filled in after testing)
+Run of 2026-12-25, commit 63022c5, 1990-2016, later years sealed.
+
+- Primary test: -0.20% a month, t = -0.83. Up to 2009: -0.39%, t = -1.25. 2010-2016: 0.19%, t = 0.65.
+- Alpha (FF5 + momentum): -0.24%, t = -0.80. After costs, in stocks large enough to trade: -0.27%, t = -1.26.
+- Verdict: **False (not shown).** The years from 2017 were not opened.
+- The version compared inside the industry, 0.16% with t = 0.70, and the one weighted by size, t = -0.64, show nothing either.
+- Prediction 1 (heat follows sales): t = 2.94 where 3 was asked, so not shown, but close. See [H041](H041-factory-heat-and-sales.md).
+- Prediction 2 did not hold.
+- The sample is small: 260 months, and the regression with controls had enough stocks in only 133 of them. This is "not shown", not "shown to be zero".

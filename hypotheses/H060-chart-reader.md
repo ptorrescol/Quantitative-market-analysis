@@ -4,7 +4,7 @@
 > frozen. Corrections go under "Amendments" with a date and a reason.
 
 **Registered:** 2026-12-24
-**Status:** registered
+**Status:** tested on 2026-12-25. Verdict: Decayed. See the results at the end.
 
 ## 1. Hypothesis
 The shape of a stock's price chart over the last 60 trading days says something about its return in the next month.
@@ -115,3 +115,12 @@ development: Decayed. Any stress test in protocol 5.5 failed: Fragile.
 - (none)
 
 ## Results (filled in after testing)
+Run of 2026-12-25, commit 63022c5, 1990-2016, later years sealed.
+
+- Primary test: 0.97% a month, t = 4.68. Up to 2009: 1.30%, t = 5.85. 2010-2016: 0.02%, t = 0.09.
+- Alpha (FF5 + momentum): 0.98%, t = 4.42. After costs, in stocks large enough to trade: 0.18%, t = 1.18.
+- Verdict: **Decayed.** The years from 2017 were not opened.
+- Variants: equal weight 2.27% (t = 8.55), three-month average t = 3.88, investable stocks 0.87% (t = 4.62), all before costs. With equal weights it still earned 1.26% a month in 2010-2016 (t = 4.84) and 0.69% after costs, but in stocks large enough to trade only 0.27% after costs (t = 1.29).
+- Prediction 1 held: 2.10% a month among the smallest stocks, 0.62% among the largest.
+- Prediction 2 held: kept for three months it earns 0.48% a month, for a year 0.02%.
+- Reading: past charts did carry information, but mostly where trading is expensive, and among larger companies it was gone after 2009.

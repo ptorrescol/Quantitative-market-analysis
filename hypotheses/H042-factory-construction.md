@@ -4,7 +4,7 @@
 > frozen. Corrections go under "Amendments" with a date and a reason.
 
 **Registered:** 2026-12-25
-**Status:** registered
+**Status:** tested on 2026-12-25. Verdict: False (not shown). See the results at the end.
 
 ## 1. Hypothesis
 Companies that turned more green ground into buildings, car parks or building sites around their factories this summer earn less over the
@@ -116,3 +116,11 @@ in development, 60 in validation or 10 stocks on a side: Not testable, which is 
 - (none)
 
 ## Results (filled in after testing)
+Run of 2026-12-25, commit 63022c5, 1990-2016, later years sealed.
+
+- Primary test: -0.13% a month, t = -1.06. Up to 2009: -0.20%, t = -1.36. 2010-2016: 0.08%, t = 0.52.
+- Alpha (FF5 + momentum): -0.18%, t = -1.37. After costs, in stocks large enough to trade: -0.21%, t = -1.74.
+- Verdict: **False (not shown).** The years from 2017 were not opened.
+- The three variants show nothing either: t = -0.73, -0.54 and 0.23.
+- Prediction 1 did not hold: the builders did not do worse than the average stock, they did slightly better (0.12% a month, t = 1.56).
+- Prediction 2 has nothing to hold on to, because there is no gap to keep.

@@ -4,7 +4,7 @@
 > frozen. Corrections go under "Amendments" with a date and a reason.
 
 **Registered:** 2026-12-24
-**Status:** registered
+**Status:** tested on 2026-12-25. Verdict: False (not shown). See the results at the end.
 
 ## 1. Hypothesis
 Rewriting that the company's numbers do not explain is followed by lower returns.
@@ -97,3 +97,10 @@ in development, 60 in validation or 10 stocks on a side: Not testable, which is 
   pairs are about 2% of the 2022 comparisons but most of its lowest 1%. This was seen before any return, and nothing was changed for it.
 
 ## Results (filled in after testing)
+Run of 2026-12-25, commit 63022c5, 1990-2016, later years sealed.
+
+- Primary test: 0.07% a month, t = 0.53. Up to 2009: 0.18%, t = 0.99. 2010-2016: -0.16%, t = -1.03.
+- Alpha (FF5 + momentum): 0.02%, t = 0.17. After costs, in stocks large enough to trade: -0.05%, t = -0.37.
+- Verdict: **False (not shown).** The years from 2017 were not opened.
+- Prediction 1 held: in the regression with controls, where every stock counts the same, t = 3.10 in the predicted direction, against 2.26 for H056. The main test, where size counts, shows nothing.
+- Prediction 2 held in direction only: the short side gives 0.05%, t = 0.66.

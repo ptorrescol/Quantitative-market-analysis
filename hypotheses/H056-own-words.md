@@ -4,7 +4,7 @@
 > frozen. Corrections go under "Amendments" with a date and a reason.
 
 **Registered:** 2026-12-24
-**Status:** registered
+**Status:** tested on 2026-12-25. Verdict: False (not shown). See the results at the end.
 
 ## 1. Hypothesis
 The same as H055, but counting only words that are the company's own, not text that many companies copy.
@@ -97,3 +97,11 @@ in development, 60 in validation or 10 stocks on a side: Not testable, which is 
   pairs are about 2% of the 2022 comparisons but most of its lowest 1%. This was seen before any return, and nothing was changed for it.
 
 ## Results (filled in after testing)
+Run of 2026-12-25, commit 63022c5, 1990-2016, later years sealed.
+
+- Primary test: 0.03% a month, t = 0.18. Up to 2009: 0.12%, t = 0.42. 2010-2016: -0.14%, t = -1.07.
+- Alpha (FF5 + momentum): -0.09%, t = -0.66. After costs, in stocks large enough to trade: -0.01%, t = -0.06.
+- Verdict: **False (not shown).** The years from 2017 were not opened.
+- Prediction 1 did not hold: it is weaker than plain rewriting (H055, t = 0.91).
+- Prediction 2 held in direction only: the short side gives 0.10%, t = 0.85.
+- With every stock counted equally: 0.48% a month (t = 2.18). In stocks large enough to trade: 0.30% (t = 1.63). Reported only.

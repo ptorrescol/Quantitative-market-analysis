@@ -4,7 +4,7 @@
 > frozen. Corrections go under "Amendments" with a date and a reason.
 
 **Registered:** 2026-12-24
-**Status:** registered
+**Status:** tested on 2026-12-25. Verdict: False (not shown). See the results at the end.
 
 ## 1. Hypothesis
 Unusual weather moves the profits of some companies in a way that can be learned from their past reports. The
@@ -142,3 +142,11 @@ The weather does not predict profits (section 1b): the explanation is wrong, wha
 - (none)
 
 ## Results (filled in after testing)
+Run of 2026-12-25, commit 63022c5, 1990-2016, later years sealed.
+
+- Primary test: -0.28% a month, t = -2.38. Up to 2009: -0.36%, t = -2.54. 2010-2016: -0.05%, t = -0.30.
+- Alpha (FF5 + momentum): -0.20%, t = -1.21. After costs, in stocks large enough to trade: -0.63%, t = -4.60.
+- Verdict: **False (not shown).** The years from 2017 were not opened.
+- The sign is wrong, and all variants have the wrong sign too (t from -1.92 to -1.19).
+- **The mechanism failed first.** The weather did not predict profits: average rank correlation -0.006, t = -0.96 over 108 quarters. For sales, t = -0.07. A t of 2 was asked before looking at returns.
+- So the result says that the weather cannot be read into the accounts this way, not that it does not matter.

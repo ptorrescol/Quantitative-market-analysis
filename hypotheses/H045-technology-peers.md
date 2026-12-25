@@ -4,7 +4,7 @@
 > frozen. Corrections go under "Amendments" with a date and a reason.
 
 **Registered:** 2026-12-24
-**Status:** registered
+**Status:** tested on 2026-12-25. Verdict: Decayed. See the results at the end.
 
 ## 1. Hypothesis
 A stock follows the companies that patent the same kind of things. If its technology peers rose last month, it rises this month.
@@ -97,3 +97,11 @@ development: Decayed. Any stress test in protocol 5.5 failed: Fragile.
 - (none)
 
 ## Results (filled in after testing)
+Run of 2026-12-25, commit 63022c5, 1990-2016, later years sealed.
+
+- Primary test: 1.09% a month, t = 2.83. Up to 2009: 1.47%, t = 3.08. 2010-2016: -0.01%, t = -0.04.
+- Alpha (FF5 + momentum): 1.18%, t = 2.85. After costs, in stocks large enough to trade: -0.07%, t = -0.16.
+- Verdict: **Decayed.** The years from 2017 were not opened.
+- Prediction 1 held: kept for three months, the return falls to 0.58% a month.
+- Prediction 2 held: inside groups with the same last month 0.97% (t = 3.46), and inside industries 0.93% (t = 3.37).
+- Without its 10 best months it earns 0.49% instead of 1.09%. The link between technology peers was real until 2009. After that nothing is left.
