@@ -4,7 +4,7 @@
 > frozen. Corrections go under "Amendments" with a date and a reason.
 
 **Registered:** 2026-12-22
-**Status:** run on 2026-12-22, not judged: too few complete months after 2016, so the later years stay sealed. See the results at the end.
+**Status:** tested on 2026-12-25. Verdict: Not supported by new years. See the results at the end.
 
 ## 1. Hypothesis
 Mixing the 16 edges of the first batch, each in the direction first predicted, earns money after costs.
@@ -86,3 +86,9 @@ Run of 2026-12-22, commit 8f64f50, 1990-2016, later years sealed.
 - Not judged. The 2017+ years stayed sealed and no result on them was computed.
 - Reason: one of its parts, the earnings surprise, had only 62 complete months after 2016 (see H018). The rule asks for 72.
 - Background, not evidence: in 1993-2016 the mix earned 0.34% a month before costs (t = 3.31) and 0.00% after costs (t = 0.02). In 2010-2016 it earned 0.16% after costs, t = 2.71.
+
+Run of 2026-12-25, commit 63022c5, 2017-2025 opened once, with the coverage rule of the amendment above.
+
+- Final exam: **-0.04% a month after costs, t = -0.39**, one-sided p = 0.648, needed 0.0167.
+- Alpha: -0.09%, t = -1.50.
+- Verdict: **Not supported by new years.** Mixing 16 edges that failed alone gives nothing.

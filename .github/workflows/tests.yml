@@ -6,8 +6,17 @@ permissions:
   contents: read
 jobs:
   test:
+    name: ${{ matrix.part }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - part: final exam
+            files: tests/test_final_exam.py
+          - part: everything else
+            files: --ignore=tests/test_final_exam.py
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -15,4 +24,4 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -e ".[dev]"
-      - run: pytest
+      - run: pytest ${{ matrix.files }}

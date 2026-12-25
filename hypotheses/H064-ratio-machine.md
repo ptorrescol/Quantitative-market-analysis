@@ -4,7 +4,7 @@
 > frozen. Corrections go under "Amendments" with a date and a reason.
 
 **Registered:** 2026-12-24
-**Status:** registered
+**Status:** tested on 2026-12-25. Verdict: Decayed. It passed every check on 1990-2016 and missed the final exam. See the results at the end.
 
 ## 1. Hypothesis
 Take every item of the accounts, make all ratios a simple rule can make (1,872), and let the past decide which of them
@@ -179,3 +179,16 @@ development: Decayed. Any stress test in protocol 5.5 failed: Fragile.
 - (none)
 
 ## Results (filled in after testing)
+Run of 2026-12-25, commit 63022c5, 1990-2016, then 2017-2025 opened once.
+
+- Primary test, 1990-2016: 0.81% a month, t = 4.97. 1990-2009: 0.91%, t = 4.46. 2010-2016: 0.50%, t = 2.85. **Every check passed**, so the final exam was opened.
+- Final exam, 2017 to 2025, opened once: **0.43% a month, t = 1.09**, one-sided p = 0.148. The rule asks for p below 0.05 and at least half of the 1990-2009 return (0.46%). It misses both, the second one narrowly.
+- After costs, in stocks large enough to trade: 0.53% (t = 3.58) in 1990-2016 and 0.29% (t = 0.78) in 2017-2025.
+- About three quarters of what it earned in 2017-2025 came from one year, 2024.
+- All years: 0.71%, t = 4.46. Alpha (FF5 + momentum): 0.52%, t = 3.77. After costs, in stocks large enough to trade: 0.47%, t = 3.23.
+- Verdict: **Decayed.** It passed all checks except the one on new years, and that one decides.
+- Variants, 1990-2016: equal weight 2.02% (t = 10.27), past averages only 0.75% (t = 4.02).
+- With equal weights over all stocks, 2017-2025 still gives 0.65% (t = 4.58), and 0.45% after costs (t = 3.11). In stocks large enough to trade that is 0.15% after costs (t = 0.54), so it sits in very small companies.
+- Prediction 1 held: kept for six months it still earns 0.66% a month over all years.
+- Prediction 2 held: no single industry carries it (lowest t = 3.99, without technology).
+- Prediction 3 held: the alpha above.

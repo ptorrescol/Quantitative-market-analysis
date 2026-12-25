@@ -1,30 +1,35 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 292" role="img" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="13"><title>Most edges fail the first step</title>
-<rect width="820" height="292" rx="8" fill="#ffffff"/>
-<text x="20.0" y="32.0" font-size="17" font-weight="600" text-anchor="start" fill="#191919">Most edges fail the first step</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 322" role="img" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="13"><title>Most edges fail the first step, and none reached the end</title>
+<rect width="820" height="322" rx="8" fill="#ffffff"/>
+<text x="20.0" y="32.0" font-size="17" font-weight="600" text-anchor="start" fill="#191919">Most edges fail the first step, and none reached the end</text>
 <text x="20.0" y="54.0" font-size="13" font-weight="400" text-anchor="start" fill="#666666">Number of edges left after each step.</text>
-<line x1="236.0" y1="92.0" x2="236.0" y2="242.0" stroke="#666666" stroke-width="1"/>
-<text x="236.0" y="262.0" font-size="13" font-weight="400" text-anchor="middle" fill="#666666">0</text>
-<line x1="372.0" y1="92.0" x2="372.0" y2="242.0" stroke="#e4e4e4" stroke-width="1"/>
-<text x="372.0" y="262.0" font-size="13" font-weight="400" text-anchor="middle" fill="#666666">10</text>
-<line x1="508.0" y1="92.0" x2="508.0" y2="242.0" stroke="#e4e4e4" stroke-width="1"/>
-<text x="508.0" y="262.0" font-size="13" font-weight="400" text-anchor="middle" fill="#666666">20</text>
-<line x1="644.0" y1="92.0" x2="644.0" y2="242.0" stroke="#e4e4e4" stroke-width="1"/>
-<text x="644.0" y="262.0" font-size="13" font-weight="400" text-anchor="middle" fill="#666666">30</text>
-<line x1="780.0" y1="92.0" x2="780.0" y2="242.0" stroke="#e4e4e4" stroke-width="1"/>
-<text x="780.0" y="262.0" font-size="13" font-weight="400" text-anchor="middle" fill="#666666">40</text>
+<line x1="236.0" y1="92.0" x2="236.0" y2="272.0" stroke="#666666" stroke-width="1"/>
+<text x="236.0" y="292.0" font-size="13" font-weight="400" text-anchor="middle" fill="#666666">0</text>
+<line x1="344.8" y1="92.0" x2="344.8" y2="272.0" stroke="#e4e4e4" stroke-width="1"/>
+<text x="344.8" y="292.0" font-size="13" font-weight="400" text-anchor="middle" fill="#666666">10</text>
+<line x1="453.6" y1="92.0" x2="453.6" y2="272.0" stroke="#e4e4e4" stroke-width="1"/>
+<text x="453.6" y="292.0" font-size="13" font-weight="400" text-anchor="middle" fill="#666666">20</text>
+<line x1="562.4" y1="92.0" x2="562.4" y2="272.0" stroke="#e4e4e4" stroke-width="1"/>
+<text x="562.4" y="292.0" font-size="13" font-weight="400" text-anchor="middle" fill="#666666">30</text>
+<line x1="671.2" y1="92.0" x2="671.2" y2="272.0" stroke="#e4e4e4" stroke-width="1"/>
+<text x="671.2" y="292.0" font-size="13" font-weight="400" text-anchor="middle" fill="#666666">40</text>
+<line x1="780.0" y1="92.0" x2="780.0" y2="272.0" stroke="#e4e4e4" stroke-width="1"/>
+<text x="780.0" y="292.0" font-size="13" font-weight="400" text-anchor="middle" fill="#666666">50</text>
 <text x="222.0" y="111.0" font-size="13" font-weight="400" text-anchor="end" fill="#191919">Tested on 1990–2016</text>
-<path fill="#257de0" d="M236.0 99.0H680.8Q684.8 99.0 684.8 103.0V111.0Q684.8 115.0 680.8 115.0H236.0Z"/>
-<text x="692.8" y="111.0" font-size="13" font-weight="600" text-anchor="start" fill="#191919">33</text>
+<path fill="#257de0" d="M236.0 99.0H743.4Q747.4 99.0 747.4 103.0V111.0Q747.4 115.0 743.4 115.0H236.0Z"/>
+<text x="755.4" y="111.0" font-size="13" font-weight="600" text-anchor="start" fill="#191919">47</text>
 <text x="222.0" y="141.0" font-size="13" font-weight="400" text-anchor="end" fill="#191919">Strong enough</text>
-<path fill="#257de0" d="M236.0 129.0H300.0Q304.0 129.0 304.0 133.0V141.0Q304.0 145.0 300.0 145.0H236.0Z"/>
-<text x="312.0" y="141.0" font-size="13" font-weight="600" text-anchor="start" fill="#191919">5</text>
+<path fill="#257de0" d="M236.0 129.0H319.0Q323.0 129.0 323.0 133.0V141.0Q323.0 145.0 319.0 145.0H236.0Z"/>
+<text x="331.0" y="141.0" font-size="13" font-weight="600" text-anchor="start" fill="#191919">8</text>
 <text x="222.0" y="171.0" font-size="13" font-weight="400" text-anchor="end" fill="#191919">Still there in 2010–2016</text>
-<path fill="#257de0" d="M236.0 159.0H259.2Q263.2 159.0 263.2 163.0V171.0Q263.2 175.0 259.2 175.0H236.0Z"/>
-<text x="271.2" y="171.0" font-size="13" font-weight="600" text-anchor="start" fill="#191919">2</text>
+<path fill="#257de0" d="M236.0 159.0H264.6Q268.6 159.0 268.6 163.0V171.0Q268.6 175.0 264.6 175.0H236.0Z"/>
+<text x="276.6" y="171.0" font-size="13" font-weight="600" text-anchor="start" fill="#191919">3</text>
 <text x="222.0" y="201.0" font-size="13" font-weight="400" text-anchor="end" fill="#191919">Survived costs and stress</text>
-<path fill="#257de0" d="M236.0 189.0H245.6Q249.6 189.0 249.6 193.0V201.0Q249.6 205.0 245.6 205.0H236.0Z"/>
-<text x="257.6" y="201.0" font-size="13" font-weight="600" text-anchor="start" fill="#191919">1</text>
+<path fill="#257de0" d="M236.0 189.0H253.8Q257.8 189.0 257.8 193.0V201.0Q257.8 205.0 253.8 205.0H236.0Z"/>
+<text x="265.8" y="201.0" font-size="13" font-weight="600" text-anchor="start" fill="#191919">2</text>
 <text x="222.0" y="231.0" font-size="13" font-weight="400" text-anchor="end" fill="#191919">Held on the locked years</text>
-<path fill="#f47230" d="M236.0 219.0H245.6Q249.6 219.0 249.6 223.0V231.0Q249.6 235.0 245.6 235.0H236.0Z"/>
-<text x="257.6" y="231.0" font-size="13" font-weight="600" text-anchor="start" fill="#191919">1</text>
+<path fill="#257de0" d="M236.0 219.0H242.9Q246.9 219.0 246.9 223.0V231.0Q246.9 235.0 242.9 235.0H236.0Z"/>
+<text x="254.9" y="231.0" font-size="13" font-weight="600" text-anchor="start" fill="#191919">1</text>
+<text x="222.0" y="261.0" font-size="13" font-weight="400" text-anchor="end" fill="#191919">Survived a last attack</text>
+<path fill="#f47230" d="M236.0 249.0H236.0Q236.0 249.0 236.0 249.0V265.0Q236.0 265.0 236.0 265.0H236.0Z"/>
+<text x="244.0" y="261.0" font-size="13" font-weight="600" text-anchor="start" fill="#191919">0</text>
 </svg>

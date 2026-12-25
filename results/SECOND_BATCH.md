@@ -1,11 +1,15 @@
 # Second batch: 20 ideas
 
-> [All results](README.md) · [First batch](FIRST_BATCH.md)
+> [All results](README.md) · [First batch](FIRST_BATCH.md) · [Third batch](THIRD_BATCH.md)
+>
+> **Update of 25 December 2026.** Net operating assets [failed a harder test](THIRD_BATCH.md#the-attack-on-net-operating-assets)
+> and is now "Fragile". The two ideas that could not be judged here [did not hold on the new years](THIRD_BATCH.md#the-two-ideas-that-were-waiting).
+> The text below describes the run of 22 December. The verdicts in the tables are the current ones.
 
 US common stocks. Run on 22 December 2026 with commit `8f64f50`. The rules for each idea and for
 opening the years from 2017 were [committed before the run](../docs/SECOND_BATCH_PLAN.md).
 
-**One idea passed everything: net operating assets.** Of the others, 16 did not pass, one had too
+**One idea passed everything in this run: net operating assets.** Of the others, 16 did not pass, one had too
 little data, and two could not be judged yet.
 
 - [The one that passed](#the-one-that-passed)
@@ -44,8 +48,8 @@ survives the strictest correction for 59 tests (57 run so far and the two still 
 - **The reason behind it is still open.** I made two predictions about why it works. One held: it is not asset growth
   under another name. The other did not: most of the gain was to come from the stocks sold, but slightly more came from
   the ones bought. The protocol calls such an edge "unexplained".
-- **Real costs are higher.** Commissions, price impact and the fee for borrowing stocks are not included.
-- **One choice was not tested.** When a debt item is missing in the accounts, I count it as zero.
+- **Real costs are higher.** Commissions, price impact and the fee for borrowing stocks are not included here ([tested later](THIRD_BATCH.md#the-attack-on-net-operating-assets)).
+- **One choice was not tested.** When a debt item is missing in the accounts, I count it as zero ([tested later](THIRD_BATCH.md#the-attack-on-net-operating-assets)).
 - **It is not a new discovery.** It was published in 2004. What is new here is that it held on years
   I had locked away.
 
@@ -59,7 +63,7 @@ and up to 2016. The Nasdaq ideas start in 1992, when my opening prices do.
 |---|---:|---:|---:|---:|---:|---|
 | [Industry leaders](../hypotheses/H031-industry-leaders.md) | 1.07% (5.00) | 1.17% (4.24) | 0.80% (3.93) | 0.85% (2.55) | 0.18% (0.25) | Lost to costs |
 | [Dividend month](../hypotheses/H032-dividend-month.md) | 0.29% (4.88) | 0.38% (5.64) | 0.04% (0.49) | 0.28% (4.87) | −0.28% (−2.79) | Faded |
-| [Net operating assets](../hypotheses/H023-net-operating-assets.md) | 0.73% (4.02) | 0.84% (3.72) | 0.42% (1.74) | 0.70% (3.62) | 0.61% (3.40) | **Passed every check** |
+| [Net operating assets](../hypotheses/H023-net-operating-assets.md) | 0.73% (4.02) | 0.84% (3.72) | 0.42% (1.74) | 0.70% (3.62) | 0.61% (3.40) | Broken by a later test |
 | [Unusual trading volume](../hypotheses/H029-unusual-volume.md) | 0.47% (3.32) | 0.66% (4.28) | −0.08% (−0.33) | 0.49% (3.29) | −0.58% (−2.95) | Faded |
 | [Cash profitability](../hypotheses/H024-cash-profitability.md) | 0.77% (3.02) | 0.92% (3.05) | 0.35% (0.83) | 0.64% (4.03) | 0.58% (2.56) | Faded |
 | [Research spending](../hypotheses/H025-research-spending.md) | 0.83% (2.34) | 0.93% (2.07) | 0.54% (1.20) | 0.93% (3.12) | 0.50% (1.62) | Too weak |
@@ -77,15 +81,14 @@ and up to 2016. The Nasdaq ideas start in 1992, when my opening prices do.
 <!-- /edges -->
 
 The columns mean the same as in the [first batch](FIRST_BATCH.md#all-16-edges). The protocol calls
-"Passed every check" *Real and tradable*, where tradable means after half the bid–ask spread only. It calls "Lost to
-costs" *Fragile*. Industry leaders got that level because it missed the deflated Sharpe ratio, a check that allows for
+"Lost to costs" and "Broken by a later test" both *Fragile*. Industry leaders got that level because it missed the deflated Sharpe ratio, a check that allows for
 the number of ideas tried (0.918, needs 0.95). It also failed after costs.
 
 ## What stands out
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="figures/hurdle2-dark.svg">
-  <img alt="Bar chart of the t-statistic of 17 ideas on 1990–2016. Five clear the bar of 3, and only net operating assets passed every other check." src="figures/hurdle2-light.svg">
+  <img alt="Bar chart of the t-statistic of 17 ideas on 1990–2016. Five clear the bar of 3, and only net operating assets passed every other check, until a later test broke it." src="figures/hurdle2-light.svg">
 </picture>
 
 **Five ideas cleared the main bar, and four of them failed afterwards.** Cash profitability, unusual
@@ -110,8 +113,8 @@ These came from what I saw in 1990–2016, so only 2017 onwards could judge them
 | Idea | Result on 2017–2025 | Verdict |
 |---|---|---|
 | [Net share issuance, every stock counted equally](../hypotheses/H017-net-share-issuance-equal-weight.md) | 1.27% a month (t = 1.62, needed about 2.4) | Did not hold on new years |
-| [Post-earnings drift, every stock counted equally](../hypotheses/H018-earnings-drift-equal-weight.md) | not opened | Waiting for its exam |
-| [One edge made of all 16](../hypotheses/H019-combined-edge.md) | not opened | Waiting for its exam |
+| [Post-earnings drift, every stock counted equally](../hypotheses/H018-earnings-drift-equal-weight.md) | not opened in this run | [Did not hold on new years](THIRD_BATCH.md#the-two-ideas-that-were-waiting) |
+| [One edge made of all 16](../hypotheses/H019-combined-edge.md) | not opened in this run | [Did not hold on new years](THIRD_BATCH.md#the-two-ideas-that-were-waiting) |
 
 **Net share issuance** earned as much as before, but with swings too large to rule out luck: about
 −48% in 2020 and +57% in 2022. In stocks large enough to trade it earned 0.31% after costs (t = 0.57).
@@ -119,7 +122,7 @@ These came from what I saw in 1990–2016, so only 2017 onwards could judge them
 **The other two stayed locked because of my own data rule.** It asks for 72 months in which enough
 stocks have the signal, and the earnings surprise has 62. The probable cause, not confirmed yet, is that it needs
 three years of accounts and many companies listed in 2020 and 2021 did not have them. No result on those
-years was computed, so both can still get a clean exam.
+years was computed, so both could still get a clean exam.
 
 **Mixing the 16 edges did not help on the old years.** The mix earned 0.34% a month before costs in 1993–2016
 (t = 3.31) and 0.00% after costs. This is background only and decides nothing.
@@ -137,4 +140,4 @@ years was computed, so both can still get a clean exam.
 ## Files
 - [`scorecard_second_batch.csv`](scorecard_second_batch.csv), [`net_operating_assets.csv`](net_operating_assets.csv)
   and [`factor_check_2017_onwards.csv`](factor_check_2017_onwards.csv): the numbers on this page.
-- [Registry](../hypotheses/REGISTRY.md): all 57 tests run so far. [Unseal log](../hypotheses/UNSEAL_LOG.md): what was opened.
+- [Registry](../hypotheses/REGISTRY.md): every test run so far. [Unseal log](../hypotheses/UNSEAL_LOG.md): what was opened.

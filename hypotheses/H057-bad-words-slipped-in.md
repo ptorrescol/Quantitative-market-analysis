@@ -4,7 +4,7 @@
 > frozen. Corrections go under "Amendments" with a date and a reason.
 
 **Registered:** 2026-12-24
-**Status:** registered
+**Status:** tested on 2026-12-25. Verdict: False (not shown). See the results at the end.
 
 ## 1. Hypothesis
 Companies that add more negative, legal and uncertain words of their own than they remove earn less.
@@ -96,3 +96,10 @@ in development, 60 in validation or 10 stocks on a side: Not testable, which is 
   pairs are about 2% of the 2022 comparisons but most of its lowest 1%. This was seen before any return, and nothing was changed for it.
 
 ## Results (filled in after testing)
+Run of 2026-12-25, commit 63022c5, 1990-2016, later years sealed.
+
+- Primary test: -0.05% a month, t = -0.50. Up to 2009: -0.04%, t = -0.32. 2010-2016: -0.06%, t = -0.54.
+- Alpha (FF5 + momentum): -0.19%, t = -2.34. After costs, in stocks large enough to trade: -0.10%, t = -1.08.
+- Verdict: **False (not shown).** The years from 2017 were not opened.
+- Prediction 1 held in the regression with controls, where every stock counts the same: t = 2.31 in the predicted direction. The main test, where size counts, shows nothing.
+- Prediction 2 did not hold: the short side gives 0.01%.

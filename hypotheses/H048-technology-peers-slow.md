@@ -4,7 +4,7 @@
 > frozen. Corrections go under "Amendments" with a date and a reason.
 
 **Registered:** 2026-12-24
-**Status:** registered
+**Status:** tested on 2026-12-25. Verdict: False (not shown). See the results at the end.
 
 ## 1. Hypothesis
 Stocks whose technology peers rose over the past year keep beating stocks whose peers fell. This is the version meant to be tradable, because it changes slowly.
@@ -93,3 +93,11 @@ development: Decayed. Any stress test in protocol 5.5 failed: Fragile.
 - (none)
 
 ## Results (filled in after testing)
+Run of 2026-12-25, commit 63022c5, 1990-2016, later years sealed.
+
+- Primary test: 0.50% a month, t = 1.84. Up to 2009: 0.50%, t = 1.38. 2010-2016: 0.52%, t = 1.93.
+- Alpha (FF5 + momentum): 0.02%, t = 0.11. After costs, in stocks large enough to trade: 0.35%, t = 1.30.
+- Verdict: **False (not shown).** The years from 2017 were not opened.
+- Known factors explain all of it: alpha 0.02%, t = 0.11.
+- Prediction 1 did not hold: kept for six months, the return falls to 0.18% a month.
+- Prediction 2 held in these tables: inside groups with the same momentum 0.43% (t = 2.36), and t = 2.64 in the regression with controls. The alpha above still leaves nothing.

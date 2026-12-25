@@ -4,7 +4,7 @@
 > frozen. Corrections go under "Amendments" with a date and a reason.
 
 **Registered:** 2026-12-24
-**Status:** registered
+**Status:** tested on 2026-12-25. Verdict: False (not shown). See the results at the end.
 
 ## 1. Hypothesis
 Companies that scientists are joining earn more in the following year than companies that scientists are leaving.
@@ -150,4 +150,12 @@ Checks on the finished signal, made without any returns:
   1996), which was corrected too.
 
 ## Results (filled in after testing)
-Not run yet.
+Run of 2026-12-25, commit 63022c5, 1990-2016, later years sealed.
+
+- Primary test: 0.07% a month, t = 0.35. Up to 2009: 0.01%, t = 0.03. 2010-2016: 0.24%, t = 1.15.
+- Alpha (FF5 + momentum): 0.45%, t = 2.33. After costs, in stocks large enough to trade: 0.05%, t = 0.27.
+- Verdict: **False (not shown).** The years from 2017 were not opened.
+- The equal-weighted version (t = 0.65) and the one with at least 30 scientists (t = 0.13) show nothing either.
+- It changes sign from decade to decade: 0.67% a month in the 1990s, -0.65% in the 2000s and 0.24% in 2010-2016.
+- Prediction 2 did not hold: the companies that scientists leave did not do worse than average (-0.05%).
+- Predictions 1 and 3 have nothing to hold on to, because there is no gap to explain.

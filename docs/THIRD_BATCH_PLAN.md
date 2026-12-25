@@ -1,8 +1,9 @@
-# The third batch: the plan
+# Plan of the third batch
 
-> **Registered, not run yet.** Every idea has its own file with the exact rules, written before any test on real data.
+> **Tested on 25 December 2026: [see the results](../results/THIRD_BATCH.md).** This page is the plan as it was written
+> before the run. Every idea has its own file with the exact rules.
 
-Last updated: 24 December 2026.
+Last updated: 25 December 2026.
 
 One job does everything: it checks the factors, tests the new ideas on 1990–2016, opens 2017 onwards only for
 those that [earned it](TESTING_PROTOCOL.md#58-the-final-exam-in-the-same-job-and-ideas-taken-from-our-own-results), and tries to break net operating assets.

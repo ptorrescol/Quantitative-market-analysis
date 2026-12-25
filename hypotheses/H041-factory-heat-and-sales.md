@@ -4,7 +4,7 @@
 > frozen. Corrections go under "Amendments" with a date and a reason.
 
 **Registered:** 2026-12-24
-**Status:** registered
+**Status:** tested on 2026-12-25: not shown (t = 2.94, needed 3). See the results at the end.
 
 ## 1. Hypothesis
 When a company's furnaces run hotter than usual during a quarter, its sales of that quarter, published later, grow more
@@ -65,3 +65,23 @@ A slope with the wrong sign, or t below 3: "not shown".
 - 2026-12-24, before any result: the links between filers and stocks were corrected, see the [protocol changelog](../docs/TESTING_PROTOCOL.md#changelog). Sales count only if they were public before 2017. Signal, test and bar are unchanged.
 
 ## Results (filled in after testing)
+Run of 2026-12-25, commit 63022c5, 1990-2016. No stock return was used.
+
+- Primary test: one degree more heat goes with 0.62% more sales growth in the same quarter, **t = 2.94**. The rule asks for 3, so: **not shown.**
+- 178 companies, 91 quarters, 3,803 company quarters.
+- 1990-2009: 0.58%, t = 2.41. 2010-2016: 0.73%, t = 1.49. The size is similar in both, and the sign is right in all five industries.
+- Without the control for last quarter's growth t is 3.69. That version was not the registered test and does not count.
+- Sales of the next quarter: 0.40%, t = 1.58.
+- Reading: heat probably does say something about sales, but too little to call it shown, and the stock returns of [H040](H040-factory-heat.md) show nothing.
+
+## Can the measure be made better? (2026-12-25, after the result)
+The test stays as it is. A new one would only be fair with a clearly better measure of heat, so we looked for one, judged only by the output that
+factories report to the EPA, on one half of the factories (424, years to 2016). No sales or returns were used.
+
+- We tried 18 other versions: more or fewer hot spots, weights from earlier winters, a longer past, nearby ground taken out, a weather
+  model, and limits on extreme images. **None did better than the measure used here** (correlation with output 0.075, t = 4.5).
+- The images are not the main problem. Two random halves of a quarter's images agree well (reliability 0.69), so even a perfect measurement would raise
+  t by a factor of about 1.2.
+- More years would not settle it. 2017–2025 adds about a third as many company quarters. If the link is as strong as before, t would be about 1.7.
+
+So we did not register a second test. The link between heat and output is real but loose, and only about 50 listed companies own such factories.

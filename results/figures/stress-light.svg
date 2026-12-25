@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 322" role="img" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="13"><title>Take the industries away, and little is left</title>
+<rect width="820" height="322" rx="8" fill="#ffffff"/>
+<text x="20.0" y="32.0" font-size="17" font-weight="600" text-anchor="start" fill="#191919">Take the industries away, and little is left</text>
+<text x="20.0" y="54.0" font-size="13" font-weight="400" text-anchor="start" fill="#666666">Net operating assets, average return per month in 2017–2025 before costs. The t-statistic is in brackets.</text>
+<line x1="236.0" y1="92.0" x2="236.0" y2="272.0" stroke="#666666" stroke-width="1"/>
+<text x="236.0" y="292.0" font-size="13" font-weight="400" text-anchor="middle" fill="#666666">0%</text>
+<line x1="326.7" y1="92.0" x2="326.7" y2="272.0" stroke="#e4e4e4" stroke-width="1"/>
+<text x="326.7" y="292.0" font-size="13" font-weight="400" text-anchor="middle" fill="#666666">0.2%</text>
+<line x1="417.3" y1="92.0" x2="417.3" y2="272.0" stroke="#e4e4e4" stroke-width="1"/>
+<text x="417.3" y="292.0" font-size="13" font-weight="400" text-anchor="middle" fill="#666666">0.4%</text>
+<line x1="508.0" y1="92.0" x2="508.0" y2="272.0" stroke="#e4e4e4" stroke-width="1"/>
+<text x="508.0" y="292.0" font-size="13" font-weight="400" text-anchor="middle" fill="#666666">0.6%</text>
+<line x1="598.7" y1="92.0" x2="598.7" y2="272.0" stroke="#e4e4e4" stroke-width="1"/>
+<text x="598.7" y="292.0" font-size="13" font-weight="400" text-anchor="middle" fill="#666666">0.8%</text>
+<line x1="689.3" y1="92.0" x2="689.3" y2="272.0" stroke="#e4e4e4" stroke-width="1"/>
+<text x="689.3" y="292.0" font-size="13" font-weight="400" text-anchor="middle" fill="#666666">1%</text>
+<line x1="780.0" y1="92.0" x2="780.0" y2="272.0" stroke="#e4e4e4" stroke-width="1"/>
+<text x="780.0" y="292.0" font-size="13" font-weight="400" text-anchor="middle" fill="#666666">1.2%</text>
+<text x="222.0" y="111.0" font-size="13" font-weight="400" text-anchor="end" fill="#191919">As tested</text>
+<path fill="#257de0" d="M236.0 99.0H678.9Q682.9 99.0 682.9 103.0V111.0Q682.9 115.0 678.9 115.0H236.0Z"/>
+<text x="690.9" y="111.0" font-size="13" font-weight="400" text-anchor="start" fill="#191919">0.99% (4.23)</text>
+<text x="222.0" y="141.0" font-size="13" font-weight="400" text-anchor="end" fill="#191919">Both debt figures reported</text>
+<path fill="#257de0" d="M236.0 129.0H633.5Q637.5 129.0 637.5 133.0V141.0Q637.5 145.0 633.5 145.0H236.0Z"/>
+<text x="645.5" y="141.0" font-size="13" font-weight="400" text-anchor="start" fill="#191919">0.89% (3.59)</text>
+<text x="222.0" y="171.0" font-size="13" font-weight="400" text-anchor="end" fill="#191919">All four figures reported</text>
+<path fill="#257de0" d="M236.0 159.0H626.6Q630.6 159.0 630.6 163.0V171.0Q630.6 175.0 626.6 175.0H236.0Z"/>
+<text x="638.6" y="171.0" font-size="13" font-weight="400" text-anchor="start" fill="#191919">0.87% (3.44)</text>
+<text x="222.0" y="201.0" font-size="13" font-weight="400" text-anchor="end" fill="#191919">Inside two-digit industries</text>
+<path fill="#257de0" d="M236.0 189.0H516.1Q520.1 189.0 520.1 193.0V201.0Q520.1 205.0 516.1 205.0H236.0Z"/>
+<text x="528.1" y="201.0" font-size="13" font-weight="400" text-anchor="start" fill="#191919">0.63% (2.68)</text>
+<text x="222.0" y="231.0" font-size="13" font-weight="400" text-anchor="end" fill="#191919">Without technology companies</text>
+<path fill="#f47230" d="M236.0 219.0H384.2Q388.2 219.0 388.2 223.0V231.0Q388.2 235.0 384.2 235.0H236.0Z"/>
+<text x="467.5" y="231.0" font-size="13" font-weight="400" text-anchor="start" fill="#191919">0.34% (1.34)</text>
+<text x="222.0" y="261.0" font-size="13" font-weight="400" text-anchor="end" fill="#191919">Inside 12 broad industries</text>
+<path fill="#f47230" d="M236.0 249.0H302.7Q306.7 249.0 306.7 253.0V261.0Q306.7 265.0 302.7 265.0H236.0Z"/>
+<text x="467.5" y="261.0" font-size="13" font-weight="400" text-anchor="start" fill="#191919">0.16% (0.57)</text>
+<line x1="459.5" y1="84.0" x2="459.5" y2="272.0" stroke="#666666" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="459.5" y="78.0" font-size="13" font-weight="400" text-anchor="middle" fill="#666666">Needed: 0.49%</text>
+</svg>

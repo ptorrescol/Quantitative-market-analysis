@@ -34,12 +34,12 @@ not proof that the edge is zero. "Faded" is called *Decayed* there. See the [ful
 | ID | Edge | t, to 2016 | Verdict |
 |---|---|---:|---|
 | H017 | [Net share issuance, every stock counted equally](H017-net-share-issuance-equal-weight.md) | 1.62 (2017–2025) | Did not hold on new years |
-| H018 | [Post-earnings drift, every stock counted equally](H018-earnings-drift-equal-weight.md) | – | Waiting for its exam |
-| H019 | [One edge made of all 16](H019-combined-edge.md) | – | Waiting for its exam |
+| H018 | [Post-earnings drift, every stock counted equally](H018-earnings-drift-equal-weight.md) | 1.04 (2017–2025) | Did not hold on new years |
+| H019 | [One edge made of all 16](H019-combined-edge.md) | −0.39 (2017–2025) | Did not hold on new years |
 | H020 | [Nasdaq: Monday's open to Friday's close](H020-nasdaq-week-without-weekend.md) | −0.55 | Too weak |
 | H021 | [Nasdaq: Monday's open to Monday's close](H021-nasdaq-monday.md) | −1.37 | Too weak |
 | H022 | [Nasdaq: hold it only at night](H022-nasdaq-night.md) | 1.71 | Too weak |
-| H023 | [Net operating assets](H023-net-operating-assets.md) | 4.02 | **Passed every check** |
+| H023 | [Net operating assets](H023-net-operating-assets.md) | 4.02 | Broken by a later test |
 | H024 | [Cash profitability](H024-cash-profitability.md) | 3.02 | Faded |
 | H025 | [Research spending](H025-research-spending.md) | 2.34 | Too weak |
 | H026 | [Improving companies (F-score)](H026-improving-companies.md) | 1.20 | Too weak |
@@ -55,11 +55,36 @@ not proof that the edge is zero. "Faded" is called *Decayed* there. See the [ful
 | H036 | [S&P 500 changes](H036-sp500-changes.md) | 1.82 | Too little data |
 <!-- /index2 -->
 
-"Passed every check" is called *Real and tradable* in the protocol, and "Lost to costs" *Fragile*.
-"Waiting for its exam": the final exam on 2017 onwards could not be given yet, because one signal has too
-few complete months. See the [second batch results](../results/SECOND_BATCH.md).
+"Broken by a later test" and "Lost to costs" are both called *Fragile* in the protocol. Net operating assets had passed every check, but
+[failed a harder test](../results/THIRD_BATCH.md#the-attack-on-net-operating-assets) in the third batch. "Did not hold on new years" is called
+*Not supported by new years*. See the [second batch results](../results/SECOND_BATCH.md).
 
 What the 20 ideas are and how they are judged: [second batch](../docs/SECOND_BATCH_PLAN.md).
+
+## Third batch
+
+<!-- index3 -->
+| ID | Edge | t, to 2016 | Verdict |
+|---|---|---:|---|
+| H040 | [Factory heat from space](H040-factory-heat.md) | −0.83 | Too weak |
+| H042 | [Factory construction from space](H042-factory-construction.md) | −1.06 | Too weak |
+| H045 | [Technology peers](H045-technology-peers.md) | 2.83 | Faded |
+| H046 | [Technology peers on a fine map](H046-technology-peers-fine-map.md) | 3.14 | Faded |
+| H047 | [Technology peers in other industries](H047-technology-peers-other-industries.md) | 2.10 | Too weak |
+| H048 | [Technology peers over a year](H048-technology-peers-slow.md) | 1.84 | Too weak |
+| H050 | [Follow the scientists](H050-follow-the-scientists.md) | 0.35 | Too weak |
+| H055 | [Rewritten reports](H055-rewritten-reports.md) | 0.91 | Too weak |
+| H056 | [Rewritten in their own words](H056-own-words.md) | 0.18 | Too weak |
+| H057 | [Bad words slipped in](H057-bad-words-slipped-in.md) | −0.50 | Too weak |
+| H058 | [Quiet rewriting](H058-quiet-rewriting.md) | 0.53 | Too weak |
+| H060 | [Chart reader](H060-chart-reader.md) | 4.68 | Faded |
+| H061 | [Weather in the accounts](H061-weather-in-the-accounts.md) | −2.38 | Too weak |
+| H064 | [Ratio machine](H064-ratio-machine.md) | 4.97 | Faded |
+<!-- /index3 -->
+
+The ratio machine passed every check on 1990–2016 and failed on the locked years.
+[H041](H041-factory-heat-and-sales.md) is not in the table because it uses no returns: it asks whether factory heat follows sales (t = 2.94, not shown).
+See the [third batch results](../results/THIRD_BATCH.md) and [its plan](../docs/THIRD_BATCH_PLAN.md).
 
 ## Notes
 Each file also gives the sample and publication dates of the original paper. Those of H003,

@@ -4,7 +4,7 @@
 > frozen. Corrections go under "Amendments" with a date and a reason.
 
 **Registered:** 2026-12-22
-**Status:** run on 2026-12-22, not judged: too few complete months after 2016, so the later years stay sealed. See the results at the end.
+**Status:** tested on 2026-12-25. Verdict: Not supported by new years. See the results at the end.
 
 ## 1. Hypothesis
 With every stock counted equally, so mostly smaller ones, companies with better earnings surprises
@@ -81,3 +81,9 @@ Run of 2026-12-22, commit 8f64f50, 1990-2016, later years sealed.
 - Reason: from March 2022 the share of stocks with this signal was below 75% of its 2015-2016 level, which left 62 complete months. The rule asks for 72.
 - Probable cause, not confirmed: the signal needs three years of quarterly accounts, and the many companies listed in 2020 and 2021 did not have them yet.
 - The mix of 16 (H019) was sealed for the same reason, because this signal is one of its parts.
+
+Run of 2026-12-25, commit 63022c5, 2017-2025 opened once, with the coverage rule of the amendment above.
+
+- Final exam: **0.34% a month, t = 1.04**, one-sided p = 0.159, needed 0.0167. In 1990-2016 it earned 1.19%, so it also misses half of that.
+- After costs, in stocks large enough to trade: -0.01%, t = -0.02. Alpha: 0.21%, t = 1.34.
+- Verdict: **Not supported by new years.**
