@@ -13,7 +13,12 @@ a lot of ideas and showed the best one.
 I built a testing engine that gives every idea the same strict exam on US stocks since 1990. The rules are
 written down before each test, and every verdict is published, including the failures.
 
-**So far I have tested 50 ideas. None stands today: the best one passed every check, until I attacked it harder.**
+**So far I have tested 50 ideas, and none stands today.** Two of them passed every check on 1990–2016 and looked like real
+finds. One failed on years I had kept locked, and the other broke when I attacked it harder.
+
+| Ideas tested | Tests on record | Years of US stocks | Still standing |
+|:---:|:---:|:---:|:---:|
+| **50** | **[90](hypotheses/REGISTRY.md)** | **36** (1990–2025) | **0** |
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="results/figures/overview-dark.svg">
@@ -59,7 +64,7 @@ So I lowered its verdict. Over all 36 years it does work inside industries, but 
 
 The [ratio machine](results/THIRD_BATCH.md#the-one-that-came-closest) builds 1,872 ratios from company accounts and learns from the past which
 ones matter. It passed every check on 1990–2016, with 0.81% a month (t = 4.97). On the locked years it made 0.43% (t = 1.09), most of it in 2024 alone.
-Without locked years I would have believed it.
+Without locked years I would have reported it as a success.
 
 <details>
 <summary><b>See all 50 edges by outcome</b></summary>
@@ -114,12 +119,13 @@ The exact rules are in the [testing protocol](docs/TESTING_PROTOCOL.md).
   [changelog](docs/TESTING_PROTOCOL.md#changelog), including changes made after seeing a result.
 
 **What it cannot tell you:** the locked years were locked in my code, but other researchers had already published on
-some of them. The usual costs leave out commissions, the effect of large orders on prices and the
+some of them. One private output also showed later averages of a few famous signals by mistake, which is
+[on record](docs/TESTING_PROTOCOL.md#changelog) and decided nothing. The usual costs leave out commissions, the effect of large orders on prices and the
 fee for borrowing stocks; those were only tested for net operating assets. And an edge that worked until 2025 can still stop working.
 
 ## What I built
 
-`edgetest`, a Python engine that takes an idea from raw prices to a verdict:
+`edgetest` is a Python engine that takes an idea from raw prices to a verdict:
 
 ```mermaid
 flowchart LR
@@ -135,7 +141,9 @@ flowchart LR
 |---|---|
 | **Statistics** | Newey–West errors, Fama–MacBeth regressions, block bootstrap, shuffled-signal tests, corrections for many tests (Holm, Benjamini–Yekutieli), deflated Sharpe ratio |
 | **Finance** | long–short portfolios on NYSE breakpoints, factor models, delisted companies, trading costs by year and size |
-| **Data** | DuckDB and pandas on daily prices and quarterly accounts, with dates of publication respected; signals built from satellite images, patents, weather and annual reports |
+| **Data** | DuckDB and pandas on daily prices and quarterly accounts, with dates of publication respected |
+| **Unusual data** | signals built from public sources: [satellite images of factories](scripts/heat/README.md), patents, scientists changing jobs, weather and the [text of annual reports](scripts/reports/README.md) |
+| **Machine learning** | a model that reads price charts and one that weighs 1,872 accounting ratios, both trained only on the past and refitted every year |
 | **Software** | a test suite on simulated data that runs on every push, settings kept apart from code, one command for a whole batch |
 
 ## Explore the project
