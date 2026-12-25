@@ -73,3 +73,15 @@ Run of 2026-12-25, commit 63022c5, 1990-2016. No stock return was used.
 - Without the control for last quarter's growth t is 3.69. That version was not the registered test and does not count.
 - Sales of the next quarter: 0.40%, t = 1.58.
 - Reading: heat probably does say something about sales, but too little to call it shown, and the stock returns of [H040](H040-factory-heat.md) show nothing.
+
+## Can the measure be made better? (2026-12-25, after the result)
+The test stays as it is. A new one would only be fair with a clearly better measure of heat, so we looked for one, judged only by the output that
+factories report to the EPA, on one half of the factories (424, years to 2016). No sales or returns were used.
+
+- We tried 18 other versions: more or fewer hot spots, weights from earlier winters, a longer past, nearby ground taken out, a weather
+  model, and limits on extreme images. **None did better than the measure used here** (correlation with output 0.075, t = 4.5).
+- The images are not the main problem. Two random halves of a quarter's images agree well (reliability 0.69), so even a perfect measurement would raise
+  t by a factor of about 1.2.
+- More years would not settle it. 2017–2025 adds about a third as many company quarters. If the link is as strong as before, t would be about 1.7.
+
+So we did not register a second test. The link between heat and output is real but loose, and only about 50 listed companies own such factories.
