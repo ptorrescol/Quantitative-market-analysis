@@ -3,69 +3,71 @@
 <text x="20.0" y="32.0" font-size="17" font-weight="600" text-anchor="start" fill="#efefef">Three ideas cleared the first bar, none passed</text>
 <text x="20.0" y="54.0" font-size="13" font-weight="400" text-anchor="start" fill="#9c9c9c">t-statistic on 1990–2016 of the 14 ideas tested on those years. Clearing 3 is only the first check.</text>
 <line x1="236.0" y1="92.0" x2="236.0" y2="512.0" stroke="#2b3138" stroke-width="1"/>
-<text x="236.0" y="532.0" font-size="13" font-weight="400" text-anchor="middle" fill="#9c9c9c">−3</text>
-<line x1="290.4" y1="92.0" x2="290.4" y2="512.0" stroke="#2b3138" stroke-width="1"/>
-<text x="290.4" y="532.0" font-size="13" font-weight="400" text-anchor="middle" fill="#9c9c9c">−2</text>
-<line x1="344.8" y1="92.0" x2="344.8" y2="512.0" stroke="#2b3138" stroke-width="1"/>
-<text x="344.8" y="532.0" font-size="13" font-weight="400" text-anchor="middle" fill="#9c9c9c">−1</text>
-<line x1="399.2" y1="92.0" x2="399.2" y2="512.0" stroke="#9c9c9c" stroke-width="1"/>
-<text x="399.2" y="532.0" font-size="13" font-weight="400" text-anchor="middle" fill="#9c9c9c">0</text>
-<line x1="453.6" y1="92.0" x2="453.6" y2="512.0" stroke="#2b3138" stroke-width="1"/>
-<text x="453.6" y="532.0" font-size="13" font-weight="400" text-anchor="middle" fill="#9c9c9c">1</text>
-<line x1="508.0" y1="92.0" x2="508.0" y2="512.0" stroke="#2b3138" stroke-width="1"/>
-<text x="508.0" y="532.0" font-size="13" font-weight="400" text-anchor="middle" fill="#9c9c9c">2</text>
-<line x1="562.4" y1="92.0" x2="562.4" y2="512.0" stroke="#2b3138" stroke-width="1"/>
-<text x="562.4" y="532.0" font-size="13" font-weight="400" text-anchor="middle" fill="#9c9c9c">3</text>
-<line x1="616.8" y1="92.0" x2="616.8" y2="512.0" stroke="#2b3138" stroke-width="1"/>
-<text x="616.8" y="532.0" font-size="13" font-weight="400" text-anchor="middle" fill="#9c9c9c">4</text>
-<line x1="671.2" y1="92.0" x2="671.2" y2="512.0" stroke="#2b3138" stroke-width="1"/>
-<text x="671.2" y="532.0" font-size="13" font-weight="400" text-anchor="middle" fill="#9c9c9c">5</text>
-<line x1="725.6" y1="92.0" x2="725.6" y2="512.0" stroke="#2b3138" stroke-width="1"/>
-<text x="725.6" y="532.0" font-size="13" font-weight="400" text-anchor="middle" fill="#9c9c9c">6</text>
+<text x="236.0" y="532.0" font-size="13" font-weight="400" text-anchor="middle" fill="#9c9c9c">−4</text>
+<line x1="285.5" y1="92.0" x2="285.5" y2="512.0" stroke="#2b3138" stroke-width="1"/>
+<text x="285.5" y="532.0" font-size="13" font-weight="400" text-anchor="middle" fill="#9c9c9c">−3</text>
+<line x1="334.9" y1="92.0" x2="334.9" y2="512.0" stroke="#2b3138" stroke-width="1"/>
+<text x="334.9" y="532.0" font-size="13" font-weight="400" text-anchor="middle" fill="#9c9c9c">−2</text>
+<line x1="384.4" y1="92.0" x2="384.4" y2="512.0" stroke="#2b3138" stroke-width="1"/>
+<text x="384.4" y="532.0" font-size="13" font-weight="400" text-anchor="middle" fill="#9c9c9c">−1</text>
+<line x1="433.8" y1="92.0" x2="433.8" y2="512.0" stroke="#9c9c9c" stroke-width="1"/>
+<text x="433.8" y="532.0" font-size="13" font-weight="400" text-anchor="middle" fill="#9c9c9c">0</text>
+<line x1="483.3" y1="92.0" x2="483.3" y2="512.0" stroke="#2b3138" stroke-width="1"/>
+<text x="483.3" y="532.0" font-size="13" font-weight="400" text-anchor="middle" fill="#9c9c9c">1</text>
+<line x1="532.7" y1="92.0" x2="532.7" y2="512.0" stroke="#2b3138" stroke-width="1"/>
+<text x="532.7" y="532.0" font-size="13" font-weight="400" text-anchor="middle" fill="#9c9c9c">2</text>
+<line x1="582.2" y1="92.0" x2="582.2" y2="512.0" stroke="#2b3138" stroke-width="1"/>
+<text x="582.2" y="532.0" font-size="13" font-weight="400" text-anchor="middle" fill="#9c9c9c">3</text>
+<line x1="631.6" y1="92.0" x2="631.6" y2="512.0" stroke="#2b3138" stroke-width="1"/>
+<text x="631.6" y="532.0" font-size="13" font-weight="400" text-anchor="middle" fill="#9c9c9c">4</text>
+<line x1="681.1" y1="92.0" x2="681.1" y2="512.0" stroke="#2b3138" stroke-width="1"/>
+<text x="681.1" y="532.0" font-size="13" font-weight="400" text-anchor="middle" fill="#9c9c9c">5</text>
+<line x1="730.5" y1="92.0" x2="730.5" y2="512.0" stroke="#2b3138" stroke-width="1"/>
+<text x="730.5" y="532.0" font-size="13" font-weight="400" text-anchor="middle" fill="#9c9c9c">6</text>
 <line x1="780.0" y1="92.0" x2="780.0" y2="512.0" stroke="#2b3138" stroke-width="1"/>
 <text x="780.0" y="532.0" font-size="13" font-weight="400" text-anchor="middle" fill="#9c9c9c">7</text>
 <text x="222.0" y="111.0" font-size="13" font-weight="600" text-anchor="end" fill="#efefef">Ratio machine</text>
-<path fill="#e76624" d="M399.2 99.0H665.3Q669.3 99.0 669.3 103.0V111.0Q669.3 115.0 665.3 115.0H399.2Z"/>
-<text x="676.3" y="111.0" font-size="13" font-weight="600" text-anchor="start" fill="#efefef">4.97  failed the exam</text>
+<path fill="#e76624" d="M433.8 99.0H675.4Q679.4 99.0 679.4 103.0V111.0Q679.4 115.0 675.4 115.0H433.8Z"/>
+<text x="686.4" y="111.0" font-size="13" font-weight="600" text-anchor="start" fill="#efefef">4.97  failed the exam</text>
 <text x="222.0" y="141.0" font-size="13" font-weight="400" text-anchor="end" fill="#efefef">Chart reader</text>
-<path fill="#338ced" d="M399.2 129.0H649.7Q653.7 129.0 653.7 133.0V141.0Q653.7 145.0 649.7 145.0H399.2Z"/>
-<text x="660.7" y="141.0" font-size="13" font-weight="400" text-anchor="start" fill="#efefef">4.68</text>
+<path fill="#338ced" d="M433.8 129.0H661.2Q665.2 129.0 665.2 133.0V141.0Q665.2 145.0 661.2 145.0H433.8Z"/>
+<text x="672.2" y="141.0" font-size="13" font-weight="400" text-anchor="start" fill="#efefef">4.68</text>
 <text x="222.0" y="171.0" font-size="13" font-weight="400" text-anchor="end" fill="#efefef">Technology peers on a fine map</text>
-<path fill="#338ced" d="M399.2 159.0H566.2Q570.2 159.0 570.2 163.0V171.0Q570.2 175.0 566.2 175.0H399.2Z"/>
-<text x="577.2" y="171.0" font-size="13" font-weight="400" text-anchor="start" fill="#efefef">3.14</text>
+<path fill="#338ced" d="M433.8 159.0H585.3Q589.3 159.0 589.3 163.0V171.0Q589.3 175.0 585.3 175.0H433.8Z"/>
+<text x="596.3" y="171.0" font-size="13" font-weight="400" text-anchor="start" fill="#efefef">3.14</text>
 <text x="222.0" y="201.0" font-size="13" font-weight="400" text-anchor="end" fill="#efefef">Technology peers</text>
-<path fill="#338ced" d="M399.2 189.0H549.1Q553.1 189.0 553.1 193.0V201.0Q553.1 205.0 549.1 205.0H399.2Z"/>
-<text x="560.1" y="201.0" font-size="13" font-weight="400" text-anchor="start" fill="#efefef">2.83</text>
+<path fill="#338ced" d="M433.8 189.0H569.7Q573.7 189.0 573.7 193.0V201.0Q573.7 205.0 569.7 205.0H433.8Z"/>
+<text x="589.2" y="201.0" font-size="13" font-weight="400" text-anchor="start" fill="#efefef">2.83</text>
 <text x="222.0" y="231.0" font-size="13" font-weight="400" text-anchor="end" fill="#efefef">Tech peers in other industries</text>
-<path fill="#338ced" d="M399.2 219.0H509.3Q513.3 219.0 513.3 223.0V231.0Q513.3 235.0 509.3 235.0H399.2Z"/>
-<text x="520.3" y="231.0" font-size="13" font-weight="400" text-anchor="start" fill="#efefef">2.10</text>
+<path fill="#338ced" d="M433.8 219.0H533.5Q537.5 219.0 537.5 223.0V231.0Q537.5 235.0 533.5 235.0H433.8Z"/>
+<text x="544.5" y="231.0" font-size="13" font-weight="400" text-anchor="start" fill="#efefef">2.10</text>
 <text x="222.0" y="261.0" font-size="13" font-weight="400" text-anchor="end" fill="#efefef">Technology peers over a year</text>
-<path fill="#338ced" d="M399.2 249.0H495.1Q499.1 249.0 499.1 253.0V261.0Q499.1 265.0 495.1 265.0H399.2Z"/>
-<text x="506.1" y="261.0" font-size="13" font-weight="400" text-anchor="start" fill="#efefef">1.84</text>
+<path fill="#338ced" d="M433.8 249.0H520.6Q524.6 249.0 524.6 253.0V261.0Q524.6 265.0 520.6 265.0H433.8Z"/>
+<text x="531.6" y="261.0" font-size="13" font-weight="400" text-anchor="start" fill="#efefef">1.84</text>
 <text x="222.0" y="291.0" font-size="13" font-weight="400" text-anchor="end" fill="#efefef">Rewritten reports</text>
-<path fill="#338ced" d="M399.2 279.0H444.9Q448.9 279.0 448.9 283.0V291.0Q448.9 295.0 444.9 295.0H399.2Z"/>
-<text x="455.9" y="291.0" font-size="13" font-weight="400" text-anchor="start" fill="#efefef">0.91</text>
+<path fill="#338ced" d="M433.8 279.0H475.0Q479.0 279.0 479.0 283.0V291.0Q479.0 295.0 475.0 295.0H433.8Z"/>
+<text x="486.0" y="291.0" font-size="13" font-weight="400" text-anchor="start" fill="#efefef">0.91</text>
 <text x="222.0" y="321.0" font-size="13" font-weight="400" text-anchor="end" fill="#efefef">Quiet rewriting</text>
-<path fill="#338ced" d="M399.2 309.0H423.8Q427.8 309.0 427.8 313.0V321.0Q427.8 325.0 423.8 325.0H399.2Z"/>
-<text x="434.8" y="321.0" font-size="13" font-weight="400" text-anchor="start" fill="#efefef">0.53</text>
+<path fill="#338ced" d="M433.8 309.0H455.8Q459.8 309.0 459.8 313.0V321.0Q459.8 325.0 455.8 325.0H433.8Z"/>
+<text x="466.8" y="321.0" font-size="13" font-weight="400" text-anchor="start" fill="#efefef">0.53</text>
 <text x="222.0" y="351.0" font-size="13" font-weight="400" text-anchor="end" fill="#efefef">Follow the scientists</text>
-<path fill="#338ced" d="M399.2 339.0H414.3Q418.3 339.0 418.3 343.0V351.0Q418.3 355.0 414.3 355.0H399.2Z"/>
-<text x="425.3" y="351.0" font-size="13" font-weight="400" text-anchor="start" fill="#efefef">0.35</text>
+<path fill="#338ced" d="M433.8 339.0H447.2Q451.2 339.0 451.2 343.0V351.0Q451.2 355.0 447.2 355.0H433.8Z"/>
+<text x="458.2" y="351.0" font-size="13" font-weight="400" text-anchor="start" fill="#efefef">0.35</text>
 <text x="222.0" y="381.0" font-size="13" font-weight="400" text-anchor="end" fill="#efefef">Rewritten in their own words</text>
-<path fill="#338ced" d="M399.2 369.0H405.0Q409.0 369.0 409.0 373.0V381.0Q409.0 385.0 405.0 385.0H399.2Z"/>
-<text x="416.0" y="381.0" font-size="13" font-weight="400" text-anchor="start" fill="#efefef">0.18</text>
+<path fill="#338ced" d="M433.8 369.0H438.7Q442.7 369.0 442.7 373.0V381.0Q442.7 385.0 438.7 385.0H433.8Z"/>
+<text x="449.7" y="381.0" font-size="13" font-weight="400" text-anchor="start" fill="#efefef">0.18</text>
 <text x="222.0" y="411.0" font-size="13" font-weight="400" text-anchor="end" fill="#efefef">Bad words slipped in</text>
-<path fill="#338ced" d="M399.2 399.0H376.0Q372.0 399.0 372.0 403.0V411.0Q372.0 415.0 376.0 415.0H399.2Z"/>
-<text x="365.0" y="411.0" font-size="13" font-weight="400" text-anchor="end" fill="#efefef">−0.50</text>
+<path fill="#338ced" d="M433.8 399.0H413.1Q409.1 399.0 409.1 403.0V411.0Q409.1 415.0 413.1 415.0H433.8Z"/>
+<text x="402.1" y="411.0" font-size="13" font-weight="400" text-anchor="end" fill="#efefef">−0.50</text>
 <text x="222.0" y="441.0" font-size="13" font-weight="400" text-anchor="end" fill="#efefef">Factory heat from space</text>
-<path fill="#338ced" d="M399.2 429.0H358.2Q354.2 429.0 354.2 433.0V441.0Q354.2 445.0 358.2 445.0H399.2Z"/>
-<text x="347.2" y="441.0" font-size="13" font-weight="400" text-anchor="end" fill="#efefef">−0.83</text>
+<path fill="#338ced" d="M433.8 429.0H396.9Q392.9 429.0 392.9 433.0V441.0Q392.9 445.0 396.9 445.0H433.8Z"/>
+<text x="385.9" y="441.0" font-size="13" font-weight="400" text-anchor="end" fill="#efefef">−0.83</text>
 <text x="222.0" y="471.0" font-size="13" font-weight="400" text-anchor="end" fill="#efefef">Factory construction from space</text>
-<path fill="#338ced" d="M399.2 459.0H345.4Q341.4 459.0 341.4 463.0V471.0Q341.4 475.0 345.4 475.0H399.2Z"/>
-<text x="334.4" y="471.0" font-size="13" font-weight="400" text-anchor="end" fill="#efefef">−1.06</text>
+<path fill="#338ced" d="M433.8 459.0H385.3Q381.3 459.0 381.3 463.0V471.0Q381.3 475.0 385.3 475.0H433.8Z"/>
+<text x="374.3" y="471.0" font-size="13" font-weight="400" text-anchor="end" fill="#efefef">−1.06</text>
 <text x="222.0" y="501.0" font-size="13" font-weight="400" text-anchor="end" fill="#efefef">Weather in the accounts</text>
-<path fill="#338ced" d="M399.2 489.0H273.6Q269.6 489.0 269.6 493.0V501.0Q269.6 505.0 273.6 505.0H399.2Z"/>
-<text x="262.6" y="501.0" font-size="13" font-weight="400" text-anchor="end" fill="#efefef">−2.38</text>
-<line x1="562.4" y1="84.0" x2="562.4" y2="512.0" stroke="#9c9c9c" stroke-width="1.5" stroke-dasharray="6 4"/>
-<text x="562.4" y="78.0" font-size="13" font-weight="400" text-anchor="middle" fill="#9c9c9c">Needed: t = 3</text>
+<path fill="#338ced" d="M433.8 489.0H320.0Q316.0 489.0 316.0 493.0V501.0Q316.0 505.0 320.0 505.0H433.8Z"/>
+<text x="309.0" y="501.0" font-size="13" font-weight="400" text-anchor="end" fill="#efefef">−2.38</text>
+<line x1="582.2" y1="84.0" x2="582.2" y2="512.0" stroke="#9c9c9c" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="582.2" y="78.0" font-size="13" font-weight="400" text-anchor="middle" fill="#9c9c9c">Needed: t = 3</text>
 </svg>

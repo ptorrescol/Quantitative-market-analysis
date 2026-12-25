@@ -95,14 +95,15 @@ def hurdle_chart(rows, theme):
 
 
 def batch_chart(rows, theme, number, title, note):
-    c = Chart(theme, -3 if number == 3 else -2, 7, 1, len(rows), title,
+    c = Chart(theme, -4 if number == 3 else -2, 7, 1, len(rows), title,
               f"t-statistic on 1990–2016 of the {len(rows)} ideas tested on those years. Clearing 3 is only the first check.")
     for i, r in enumerate(rows):
         v, passed = float(r["t"]), r["id"] in EXAM
         name = r["edge"].replace("Monday's open to ", "Monday to ").replace("'s close", "").replace("Technology peers in", "Tech peers in")
         c.text(LEFT - 14, c.y(i) + 4, name, anchor="end", weight=600 if passed else 400)
         c.bar(i, v, c.c["b" if passed else "a"])
-        c.text(c.x(v) + (7 if v >= 0 else -7), c.y(i) + 4, num(v) + (f"  {note}" if passed else ""),
+        end = max(v, 3) if v > 2.5 else v            # clear of the line at 3
+        c.text(c.x(end) + (7 if v >= 0 else -7), c.y(i) + 4, num(v) + (f"  {note}" if passed else ""),
                weight=600 if passed else 400, anchor="start" if v >= 0 else "end")
     c.line(c.x(3), c.top - 8, c.x(3), c.bottom, c.c["soft"], 1.5, "6 4")
     c.text(c.x(3), c.top - 14, "Needed: t = 3", soft=True, anchor="middle")
@@ -140,7 +141,7 @@ def overview_chart(rows, theme):
     c = Chart(theme, -3, 7, 1, 10, f"None of {len(rows)} edges stands today",
               "Each dot is one edge. The further right, the harder its 1990–2016 return is to explain by luck.", left=40)
     base, stacks = c.bottom - 14, {}
-    for x, kind, label in ((20, "soft", "below the bar"), (140, "a", "strong, then failed a later check"), (376, "b", "reached the locked years, then failed")):
+    for x, kind, label in ((20, "soft", "below the bar"), (140, "a", "strong, then failed a later check"), (376, "b", "reached the locked years, failed in the end")):
         c.dot(x + 6, 78, c.c[kind])
         c.text(x + 18, 82, label)
     c.line(c.x(3), c.top + 14, c.x(3), c.bottom, c.c["soft"], 1.5, "6 4")

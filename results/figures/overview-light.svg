@@ -29,7 +29,7 @@
 <circle cx="146.0" cy="78.0" r="6" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
 <text x="158.0" y="82.0" font-size="13" font-weight="400" text-anchor="start" fill="#191919">strong, then failed a later check</text>
 <circle cx="382.0" cy="78.0" r="6" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
-<text x="394.0" y="82.0" font-size="13" font-weight="400" text-anchor="start" fill="#191919">reached the locked years, then failed</text>
+<text x="394.0" y="82.0" font-size="13" font-weight="400" text-anchor="start" fill="#191919">reached the locked years, failed in the end</text>
 <line x1="484.0" y1="106.0" x2="484.0" y2="392.0" stroke="#666666" stroke-width="1.5" stroke-dasharray="6 4"/>
 <text x="476.0" y="118.0" font-size="13" font-weight="400" text-anchor="end" fill="#666666">Needed: t = 3</text>
 <circle cx="86.2" cy="378.0" r="6" fill="#666666" stroke="#ffffff" stroke-width="2"/>
