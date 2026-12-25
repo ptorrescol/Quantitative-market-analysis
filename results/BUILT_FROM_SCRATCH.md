@@ -12,9 +12,9 @@ answer is yes. The second one is no for all of them, so far.
 |---|---|---|
 | [Factory heat](#factory-heat) | heat images of 1,016 factories since 1990 | too weak |
 | [Factory construction](#factory-construction) | summer images of 42,000 factories since 1984 | too weak |
-| [Invention map](#the-invention-map) | patents of listed companies | it did until 2009 |
-| [Chart reader](#the-chart-reader) | price charts and 2,000 pattern detectors | it did until 2009 |
-| [Ratio machine](#the-ratio-machine) | 1,872 accounting ratios made by rule | it did until 2016 |
+| [Invention map](#the-invention-map) | patents of listed companies | until 2009, before costs |
+| [Chart reader](#the-chart-reader) | price charts and 2,000 pattern detectors | until 2009, before costs |
+| [Ratio machine](#the-ratio-machine) | 1,872 accounting ratios made by rule | until 2016 |
 | [Rewritten reports](#rewritten-annual-reports) | 31 years of annual reports, word by word | too weak |
 | [Follow the scientists](#follow-the-scientists) | places of work on scientific papers | too weak |
 | [Weather in the accounts](#weather-in-the-accounts) | daily weather of every US county | too weak |
@@ -96,7 +96,7 @@ because most investors look at industries and not at patents.
 
 **What I built.** A map that links companies by the patents they were granted, redrawn every year with only the patents known by then.
 
-**Does it make money? It did until 2009.** Following the neighbours earned 1.47% a month up to 2009 (t = 3.08) and −0.01% after. A finer map kept a little more, 0.36%, but not
+**Does it make money? Until 2009, before costs.** Following the neighbours earned 1.47% a month up to 2009 (t = 3.08) and −0.01% after. A finer map kept a little more, 0.36%, but not
 enough. In stocks large enough to trade, costs take all of it.
 
 Full tests: [technology peers](../hypotheses/H045-technology-peers.md), [on a fine map](../hypotheses/H046-technology-peers-fine-map.md),
@@ -109,7 +109,7 @@ Full tests: [technology peers](../hypotheses/H045-technology-peers.md), [on a fi
 **What I built.** 2,000 random pattern detectors that slide over the last 60 days of every stock, and a model that learns every December, from
 past years only, which of them mattered.
 
-**Does it make money? It did until 2009.** It had one of the strongest results of all, 0.97% a month (t = 4.68). But that is 1.30% up to 2009 and 0.02% after, and
+**Does it make money? Until 2009, before costs.** It had one of the strongest results of all, 0.97% a month (t = 4.68). But that is 1.30% up to 2009 and 0.02% after, and
 it lives mostly in small stocks that are expensive to trade.
 
 [Full test](../hypotheses/H060-chart-reader.md) · [Code](../src/edgetest/charts.py)
@@ -120,7 +120,7 @@ it lives mostly in small stocks that are expensive to trade.
 
 **What I built.** 1,872 ratios from company accounts and a model that weighs them, refitted every year on the past.
 
-**Does it make money? It did until 2016.** It passed every check on 1990–2016, with 0.81% a month (t = 4.97). On the locked years 2017–2025 it made
+**Does it make money? Until 2016.** It passed every check on 1990–2016, with 0.81% a month (t = 4.97). On the locked years 2017–2025 it made
 0.43% (t = 1.09), about three quarters of it in 2024 alone, and failed.
 
 [Full test](../hypotheses/H064-ratio-machine.md) · [Code](../src/edgetest/ratios.py)

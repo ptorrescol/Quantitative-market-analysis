@@ -32,7 +32,8 @@ finds. One failed on years I had kept locked, and the other broke when I attacke
 
 ## Signals I built from scratch
 
-The part I am proudest of: instead of using data everybody has, I made my own. **[See how each one works](results/BUILT_FROM_SCRATCH.md)**
+The most original part of the project. Prices and company accounts are what everybody uses, so I made signals of my own from satellite images,
+patents, scientific papers and text. **[See how each one works](results/BUILT_FROM_SCRATCH.md)**
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="results/figures/heat-from-space-dark.svg">
@@ -45,13 +46,13 @@ not predict the owners' stock returns.
 
 | Signal | Built from | What came out |
 |---|---|---|
-| [**Factory heat**](results/BUILT_FROM_SCRATCH.md#factory-heat) | heat images of 1,016 factories from Landsat | follows real output, but earns nothing |
-| [**Factory construction**](results/BUILT_FROM_SCRATCH.md#factory-construction) | images of 42,000 factories, forest turned into buildings | output grows after building (t = 17.7), but it earns nothing |
-| [**Invention map**](results/BUILT_FROM_SCRATCH.md#the-invention-map) | patents that link companies working on the same things | 1.47% a month until 2009, nothing after |
-| [**Chart reader**](results/BUILT_FROM_SCRATCH.md#the-chart-reader) | a model that learns shapes in price charts | 1.30% a month until 2009, nothing after |
+| [**Factory heat**](results/BUILT_FROM_SCRATCH.md#factory-heat) | heat images of 1,016 factories from Landsat | follows real output, but shows no edge |
+| [**Factory construction**](results/BUILT_FROM_SCRATCH.md#factory-construction) | images of 42,000 factories, forest turned into buildings | output grows after building (t = 17.7), but it shows no edge |
+| [**Invention map**](results/BUILT_FROM_SCRATCH.md#the-invention-map) | patents that link companies working on the same things | 1.47% a month before costs until 2009, nothing after |
+| [**Chart reader**](results/BUILT_FROM_SCRATCH.md#the-chart-reader) | a model that learns shapes in price charts | 1.30% a month before costs until 2009, nothing after |
 | [**Ratio machine**](results/BUILT_FROM_SCRATCH.md#the-ratio-machine) | 1,872 accounting ratios made by rule | passed every check to 2016, then failed its final exam |
 | [**Rewritten reports**](results/BUILT_FROM_SCRATCH.md#rewritten-annual-reports) | 31 years of annual reports, compared word by word | too weak, a trace among small companies |
-| [**Follow the scientists**](results/BUILT_FROM_SCRATCH.md#follow-the-scientists) | places of work on scientific papers | nothing |
+| [**Follow the scientists**](results/BUILT_FROM_SCRATCH.md#follow-the-scientists) | places of work on scientific papers | no edge |
 | [**Weather in the accounts**](results/BUILT_FROM_SCRATCH.md#weather-in-the-accounts) | daily weather of every US county | does not even predict profits |
 | [**Oil tanks**](results/BUILT_FROM_SCRATCH.md#oil-tanks-a-side-study) (side study, not one of the 50) | shadows inside 241 tanks | follows the oil level (correlation 0.85), but not week by week |
 
