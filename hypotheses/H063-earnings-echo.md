@@ -65,7 +65,8 @@ Links are measured from the average of j's industry, so an echo that a whole ind
 is what industry momentum (H015) and industry leaders (H031) test. Other share classes of the same company have no link. A stock needs 250 ordinary
 days.
 
-**Why two tables.** With 40 days a single link is known to within 0.16. True links beyond the industry are perhaps 0.03.
+**Why two tables.** With 40 days a single link is known to within 0.16 if report days were as calm as others, and to about 0.09 with moves three
+times as large. True links beyond the industry are perhaps 0.03.
 On over 1,000 ordinary days the error is 0.03. So the everyday table can be read and the report-day table hardly can. The 1,000
 in the pull is 1 / 0.03². It was set by this reasoning, not by trying.
 
@@ -141,6 +142,9 @@ in development, 60 in validation or 10 stocks on a side: Not testable.
   days. Technology peers (H045) and industry momentum are its relatives. Known factors and double sorts answer part of this. No test here isolates
   the report days, so it stays partly open.
 - **A common factor we did not remove.** Then links mean "exposed to the same thing", and the signal bets that this thing continues.
+  In simulated markets of 4,000 stocks where 10% or 20% of a hidden factor's month carried over to the next, this alone gave a yearly Sharpe ratio of about
+  0.4 or 0.8. Over 27 years that is t of about 2 or 4. So a pass may be factor momentum, not slow reading of reports, and must be reported that way unless
+  the double sorts and alphas speak against it.
 - **Missing report dates.** About 30% of quarters have none, mostly early. Those reports send no echo, and the stock's own reaction to them
   cannot be left out. Early years have weaker signals.
 - **Wrong report dates.** Dates that are a day late miss the day of the news. We could not check how often that happens.
@@ -148,11 +152,14 @@ in development, 60 in validation or 10 stocks on a side: Not testable.
 - **Costs.** Nearly the whole portfolio changes every month. This is what sank industry leaders (H031), and the likeliest cause of death.
 
 ## Notes
-- Checked on simulated markets only: a planted slow echo is found; noise, and echoes that arrive at once, give nothing.
+- Checked on simulated markets only: a planted slow echo is found; noise, and echoes that arrive at once, give nothing. Hidden
+  factors that last for months do (section 9).
 - Months before January 1990 only teach the weights. No return before then is reported.
 - Published work covers most of the years tested here.
 
 ## Amendments
-- (none)
+- 2026-12-25, before any run of this edge on real data, but after the results of the third batch were known: two corrections of the code, none of the design. Size
+  is now also taken out in the years before betas exist (1984 and 1985; this changes the signal of 1990 a little). All share classes of
+  a company now count as reporting on the same day. The sizes of a hidden factor in section 9 come from a second round of attempts to break it.
 
 ## Results (filled in after testing)

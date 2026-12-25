@@ -111,6 +111,18 @@ def test_adjusted_returns_by_hand():
         np.testing.assert_allclose(got[t], r[t] - D @ b, atol=1e-12)
 
 
+def test_size_is_taken_out_before_there_are_betas(rng):
+    size = np.linspace(0, 1, 40)
+    r = .01 * rng.standard_normal((300, 40)) + rng.standard_normal((300, 1)) * size
+    out = echo.adjust(r, np.ones(r.shape, bool), np.repeat([1, 2], 20), np.column_stack([size, np.full(40, .5)]))
+    assert np.abs(out @ (size - size.mean())).max() < .1 and np.std(out) < .02
+
+
+def test_share_classes_report_together():
+    report = np.array([[True, False, False], [False, False, True]])
+    assert echo.shared(report, np.array([7, 7, 8])).tolist() == [[True, True, False], [False, False, True]]
+
+
 def test_links_by_hand(slow_world):
     (panel, _, _), (d, *_) = slow_world
     day = echo.number(d.days)

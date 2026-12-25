@@ -71,6 +71,15 @@ def report_days(statements: pd.DataFrame, days: pd.DatetimeIndex, stocks: np.nda
     return out[:len(days)]
 
 
+def shared(report: np.ndarray, company: np.ndarray) -> np.ndarray:
+    """All share classes of a company report on the same days, also those without statements of their own."""
+    out, code = report.copy(), pd.factorize(company)[0]
+    for c in np.flatnonzero(np.bincount(code) > 1):
+        same = code == c
+        out[:, same] = report[:, same].any(axis=1, keepdims=True)
+    return out
+
+
 def adjust(r: np.ndarray, use: np.ndarray, group: np.ndarray, x: np.ndarray) -> np.ndarray:
     """Returns [days, stocks] minus the day's average of the industry and the day's slopes on `x` [stocks, 2].
 
@@ -86,7 +95,8 @@ def adjust(r: np.ndarray, use: np.ndarray, group: np.ndarray, x: np.ndarray) -> 
         saa, sbb, sab, say, sby = ((p * q).sum(axis=1) for p, q in ((a0, a0), (b0, b0), (a0, b0), (a0, y0), (b0, y0)))
         det = saa * sbb - sab ** 2
         fine = det > 1e-9
-        ca = np.where(fine, (say * sbb - sby * sab) / np.where(fine, det, 1), 0)
+        alone = np.where(saa > 1e-9, say / np.where(saa > 1e-9, saa, 1), 0)         # no betas yet in the first two years
+        ca = np.where(fine, (say * sbb - sby * sab) / np.where(fine, det, 1), alone)
         cb = np.where(fine, (sby * saa - say * sab) / np.where(fine, det, 1), 0)
         return y - ca[:, None] * a - cb[:, None] * b
 
@@ -226,7 +236,8 @@ def load(db, panel: pd.DataFrame, statements: pd.DataFrame) -> Days:
         col = np.minimum(np.searchsorted(stocks, d["permno"]), len(stocks) - 1)
         ok = stocks[col] == d["permno"]
         ret[days.searchsorted(pd.DatetimeIndex(d["date"]))[ok], col[ok]] = np.asarray(d["ret"], "float32")[ok]
-    report = report_days(statements, days, stocks)
+    company = panel.drop_duplicates("permno").set_index("permno")["permco"][stocks].to_numpy()
+    report = shared(report_days(statements, days, stocks), company)
     return Days(days, stocks, daily_moves(ret, report, days, stocks, panel), report)
 
 
