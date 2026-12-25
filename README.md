@@ -1,5 +1,7 @@
 # Do stock-market edges survive an honest test?
 
+**By Pablo Torres**
+
 [![tests](https://github.com/ptorrescol/Quantitative-market-analysis/actions/workflows/tests.yml/badge.svg)](https://github.com/ptorrescol/Quantitative-market-analysis/actions/workflows/tests.yml)
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-257de0)
 [![MIT licence](https://img.shields.io/badge/licence-MIT-257de0)](LICENSE)

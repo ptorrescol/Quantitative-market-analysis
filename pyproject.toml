@@ -7,6 +7,7 @@ name = "edgetest"
 version = "0.1.0"
 description = "Falsification-first testing of stock-market edges"
 requires-python = ">=3.11"
+authors = [{ name = "Pablo Torres" }]
 license = { file = "LICENSE" }
 dependencies = ["duckdb>=1.1", "numpy>=2.0", "pandas>=2.2", "pyarrow>=16", "scipy>=1.13", "PyYAML>=6"]
 
