@@ -87,10 +87,11 @@ trees. An ordinary ridge regression treats thousands of stocks in one month as s
 Here one month is one observation.
 
 **Score.** `ratio_machine` = weights x ranks, minus what size and beta explain in that month. `ratio_average` is the same with
-weights m alone. A stock needs values in at least a quarter of the ratios.
+weights m alone. A stock needs values in at least a quarter of the ratios. Only stocks that also have accounts from a year earlier
+teach. A month teaches with 20 such stocks or more, and a fit needs 36 months.
 
-**Timing.** Statements count from the day after their report date, 90 or 120 days after the quarter without one, for at
-most 366 days, and only once the seven quarters before it that these numbers may use were public too. The fit of a December
+**Timing.** Statements count from the day after their report date, 90 or 120 days after the quarter without one, until
+366 days after the end of their quarter, and only once the seven quarters before it that these numbers may use were public too. The fit of a December
 uses months up to October: October's return ends on the first trading day of December. It is used from that December to
 the next November. The first fit is of December 1989.
 

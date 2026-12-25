@@ -219,6 +219,19 @@ def test_the_past_is_the_same_with_the_seal_open(protocol, tmp_path, make_market
     assert log[0] == log[1] and len(log[0]) > 10                            # and the log says nothing about later years
 
 
+def test_accounts_from_before_the_first_year_are_not_read(protocol, tmp_path):
+    write_market(tmp_path, n_stocks=60, end="1996-12-31")
+    cfg = load_data_config(root=tmp_path)
+    path = tmp_path / cfg["sources"]["accounts"]["path"]
+    f = pd.read_parquet(path)
+    old = f[f["datadate"].dt.year == f["datadate"].dt.year.min()]
+    pd.concat([old.assign(datadate=old["datadate"] - pd.DateOffset(years=4)), f]).to_parquet(path)
+    start = protocol.date("history_start")
+    db = Database(cfg, closed(protocol), start)
+    for view in ("accounts", "fundamentals"):
+        assert db.df(f"SELECT min(datadate) AS d FROM {view}")["d"][0] >= start
+
+
 def test_missing_items_stop_nothing_and_a_missing_file_stops_only_this(protocol, tmp_path, capsys):
     write_market(tmp_path, n_stocks=60, end="1996-12-31")
     path = tmp_path / "processed" / "fundamentals.parquet"

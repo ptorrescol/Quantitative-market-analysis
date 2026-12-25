@@ -65,7 +65,8 @@ class Database:
                            ("report_changes", "filed"), ("company_ids", "datadate"), ("security_names", "start"),
                            ("weather", "known"), ("factory_heat", "known"), ("accounts", "datadate")):
             try:
-                self._register(name, hi.format(date))
+                since = f"{date} >= {lo} AND " if name == "accounts" else ""        # like the fundamentals
+                self._register(name, since + hi.format(date))
             except Exception as exc:                # an edge that needs it will fail alone, the rest go on
                 if not data_cfg["sources"].get(name, {"optional": True}).get("optional"):
                     raise
