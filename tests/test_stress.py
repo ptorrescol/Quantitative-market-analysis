@@ -103,7 +103,10 @@ def market_with_gaps(market, protocol):
 
 
 def test_only_edges_with_a_spent_exam_can_be_broken(tmp_path, monkeypatch):
+    """With an empty record of past tests, so that new results in the repository cannot change the answer."""
     monkeypatch.setenv("EDGETEST_DATA_ROOT", str(tmp_path))
+    monkeypatch.setattr(cli.registry, "read", lambda: pd.DataFrame(columns=["id"]))
+    monkeypatch.setattr(cli, "opened", set)
     with pytest.raises(SystemExit, match="only for edges whose final exam was taken: H018"):
         cli.main(["full", "H018", "--break", "H018", "--out", str(tmp_path / "o")])
 
