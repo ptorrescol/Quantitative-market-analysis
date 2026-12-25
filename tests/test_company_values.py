@@ -5,7 +5,7 @@ import pytest
 
 from edgetest.company_values import add
 
-NAMES = ["construction", "construction_3y", "construction_documented"]
+NAMES = ["construction", "construction_3y", "construction_documented", "night_lights", "night_lights_documented"]
 NEW = [*NAMES, *(f"{n}_known" for n in NAMES)]
 
 

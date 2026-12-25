@@ -308,7 +308,7 @@ def write_factory_heat(root: Path, permno: np.ndarray, seed: int, days: pd.Datet
 
 
 def write_company_values(root: Path, permno: np.ndarray, seed: int, days: pd.DatetimeIndex, poison: bool) -> None:
-    """New construction, once a year, for two of every three companies, as made by scripts/factories/."""
+    """New construction and light at night, once a year, for two of every three companies, as made by scripts/factories/ and scripts/lights/."""
     rng, owners = np.random.default_rng(seed + 5000), np.flatnonzero(np.arange(len(permno)) % 3 != 1)
     parts = []
     for name, when, valid in ((n, pd.date_range("1988-10-31", days[-1], freq="YE-OCT"), 400)
@@ -316,6 +316,12 @@ def write_company_values(root: Path, permno: np.ndarray, seed: int, days: pd.Dat
         k, i = (x.ravel() for x in np.meshgrid(np.arange(len(when)), owners, indexing="ij"))
         parts.append(pd.DataFrame({"cik": permno[i] + 1_000_000, "company": np.array(company_names(len(permno))[1])[i], "sic": "2000",
                                    "known": when[k], "signal": name, "value": rng.normal(size=len(k)), "valid_days": valid})[rng.random(len(k)) < .9])
+    rng = np.random.default_rng(seed + 6700)                        # light at the factories (H067), public on 31 March. Its own random stream
+    for name in ("night_lights", "night_lights_documented"):
+        k, i = (x.ravel() for x in np.meshgrid(np.arange(1994, days[-1].year + 1), owners, indexing="ij"))
+        parts.append(pd.DataFrame({"cik": permno[i] + 1_000_000, "company": np.array(company_names(len(permno))[1])[i], "sic": "",
+                                   "known": pd.to_datetime(pd.Series(k).astype(str) + "-03-31"), "signal": name,
+                                   "value": rng.normal(size=len(k)), "valid_days": 400})[rng.random(len(k)) < .8])
     f = pd.concat(parts, ignore_index=True)
     if poison:
         f.loc[f["known"] >= "2017-01-01", "value"] = 1e9
