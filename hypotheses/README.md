@@ -86,6 +86,13 @@ The ratio machine passed every check on 1990–2016 and failed on the locked yea
 [H041](H041-factory-heat-and-sales.md) is not in the table because it uses no returns: it asks whether factory heat follows sales (t = 2.94, not shown).
 See the [third batch results](../results/THIRD_BATCH.md) and [its plan](../docs/THIRD_BATCH_PLAN.md).
 
+## Registered, not run yet
+| ID | Edge | What we expect |
+|---|---|---|
+| H063 | [Earnings echo](H063-earnings-echo.md) | stocks slowly follow the reports of the companies they usually move with |
+
+Its rules were written on 24 December 2026, before the results of the third batch were known.
+
 ## Notes
 Each file also gives the sample and publication dates of the original paper. Those of H003,
 H006, H007 and H008 have been checked against the papers; the others still need checking. No

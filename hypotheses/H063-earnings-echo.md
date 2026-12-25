@@ -93,6 +93,8 @@ are slow by a similar share everywhere, the missing part is that share of the ex
 10 groups on NYSE breakpoints, value-weighted, all stocks, rebalanced monthly, traded one day after the signal.
 
 **Final exam.** Its coverage rule counts stocks listed for 24 months or more, because younger ones often cannot be on last December's map.
+A month in which no company at all reports has no signal and would end the exam early. That does not happen in real data as far as
+we know, but it is the first thing to look at if the exam stays locked.
 
 ## 4b. Specification read by the code
 ```yaml
