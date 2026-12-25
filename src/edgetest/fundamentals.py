@@ -15,8 +15,8 @@ from .db import Database
 FLOWS = ["saleq", "cogsq", "xsgaq", "xintq", "ibq", "niq", "dpq", "oancfq", "xrdq"]
 
 
-def load(db: Database) -> pd.DataFrame:
-    f = db.df("SELECT * FROM fundamentals WHERE gvkey IS NOT NULL AND permno IS NOT NULL")
+def load(db: Database, view: str = "fundamentals") -> pd.DataFrame:
+    f = db.df(f"SELECT * FROM {view} WHERE gvkey IS NOT NULL AND permno IS NOT NULL")
     for c in ("datadate", "rdq"):
         f[c] = pd.to_datetime(f[c]).astype("datetime64[us]")
     return f

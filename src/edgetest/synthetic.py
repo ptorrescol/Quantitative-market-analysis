@@ -194,6 +194,13 @@ def write_market(root, seed: int = 1, n_stocks: int = 160, start="1984-01-02", e
     noise = lambda level: level * size * np.exp(extra.normal(0, .2, len(size)))            # noqa: E731
     f = f.assign(cheq=noise(.1), actq=noise(.4), lctq=noise(.2), rectq=noise(.1), invtq=noise(.1), apq=noise(.08), dlttq=noise(.2),
                  dlcq=noise(.05), xrdq=np.where(i % 2 == 0, noise(.01), np.nan))
+    more = np.random.default_rng(seed + 5000)                       # the other items, only for ratios.py. Its own random stream
+    level = lambda share: share * size * np.exp(more.normal(0, .2, len(size)))             # noqa: E731
+    f = f.assign(ppentq=level(.3), ppegtq=level(.5), intanq=np.where(i % 3 == 0, level(.1), np.nan), gdwlq=np.where(i % 3 == 0, level(.05), np.nan),
+                 txpq=level(.01), req=level(.2), **{c: 100 * share * np.exp(more.normal(0, .2, len(size))) for c, share in (
+                     ("oibdpq", .2), ("oiadpq", .15), ("nopiq", .01), ("piq", .15), ("txtq", .05), ("dvpq", .001), ("stkcoq", .01), ("capxq_derived", .1),
+                     ("dpcq_derived", .02), ("prstkcq_derived", .02), ("sstkq_derived", .02), ("dltisq_derived", .1), ("dltrq_derived", .1),
+                     ("dvq_derived", .02), ("aqcq_derived", .02))}, spiq=more.normal(0, 2, len(size)), xidoq=0.0)
     items = [c for c in f if c not in ("gvkey", "permno", "datadate", "rdq", "fqtr")]
     f.loc[empty.ravel(), items] = np.nan
     if poison:
