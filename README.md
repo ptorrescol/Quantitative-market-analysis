@@ -160,7 +160,8 @@ flowchart LR
 ## Run it yourself
 
 No licensed data is needed for this. The demo puts one planted edge and one useless one through the full exam on a
-simulated market, in under a minute. The tests take about five.
+simulated market, in under a minute. All tests together take about 20 minutes, most of
+it for a simulated final exam. `pytest --ignore=tests/test_final_exam.py` leaves that one out.
 
 ```
 git clone https://github.com/ptorrescol/Quantitative-market-analysis.git
