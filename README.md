@@ -13,11 +13,11 @@ a lot of ideas and showed the best one.
 I built a testing engine that gives every idea the same strict exam on US stocks since 1990. The rules are
 written down before each test, and every verdict is published, including the failures.
 
-**So far I have tested 36 ideas. One passed every check.**
+**So far I have tested 50 ideas. None stands today: the best one passed every check, until I attacked it harder.**
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="results/figures/overview-dark.svg">
-  <img alt="Dot plot of the t-statistics of 33 edges on 1990–2016. 28 are below the bar of 3. Five are above it, and only net operating assets, at 4.02, passed every later check." src="results/figures/overview-light.svg">
+  <img alt="Dot plot of the t-statistics of 47 edges on 1990–2016. 39 are below the bar of 3 and eight are above it. Only two of those, net operating assets and the ratio machine, reached the locked years, and both failed in the end." src="results/figures/overview-light.svg">
 </picture>
 
 <sub>The other three ideas came from my own earlier results, so only the years from 2017 can judge them.</sub>
@@ -27,46 +27,52 @@ written down before each test, and every verdict is published, including the fai
 
 ## What I found
 
-1. **Most famous edges are not strong enough to trust.** 28 of the 33, among them value, size and momentum, missed
+1. **Most edges are not strong enough to trust.** 39 of the 47, among them value, size and momentum, missed
    the bar. That does not prove they are zero.
-2. **Edges fade.** 26 of the 33 earned less in 2010–2016 than in the years before. Four that were strong at first
-   had lost more than half of their return.
+2. **Edges fade.** 35 of the 47 earned less in 2010–2016 than in the years before. Ten were strong at first, and seven of
+   those lost more than half of their return.
 3. **Trading costs decide a lot.** Following industry leaders had the strongest evidence of all before costs, but
    it replaces about 80% of its stocks every month, and costs turn its gain into a loss.
-4. **Calendar rules did not work on the Nasdaq.** Owning it only from Monday to Friday, only on Mondays or only
+4. **Unusual data is no shortcut.** I measured the heat of factories in satellite images, followed scientists changing jobs
+   and compared annual reports word by word. [None of it shows an edge](results/THIRD_BATCH.md#what-stands-out).
+5. **Calendar rules did not work on the Nasdaq.** Owning it only from Monday to Friday, only on Mondays or only
    at night did not pass, and trading costs make all three worse.
-5. **One edge survived: [net operating assets](results/SECOND_BATCH.md#the-one-that-passed).** This is what a company
-   uses to run its business, such as stock, factories and unpaid bills from customers, minus what it owes in daily
-   business. Companies with a low figure for their size beat companies with a high one.
+6. **Two edges reached the locked years, and neither stands today.** They are below.
 
-| Net operating assets | Return per month | t-statistic |
-|---|---:|---:|
-| 1990–2016, used to test it | 0.73% | 4.02 |
-| 2010–2016 only, to see if it lasts | 0.42% | 1.74 |
-| **2017–2025, locked until the end** | **0.99%** | **4.23** |
-| 2017–2025 after trading costs, larger stocks only | 0.90% | 4.29 |
+### The one that passed, until I attacked it
 
-It is not a new discovery: it was published in 2004. It also has weak points:
+[Net operating assets](results/SECOND_BATCH.md#the-one-that-passed) is what a company
+uses to run its business, such as stock, factories and unpaid bills from customers, minus what it owes in daily
+business. Companies with a low figure for their size beat companies with a high one, also in the locked years: 0.99% a month (t = 4.23).
 
-- It only just passed the check that it lasts. In 2010–2016 it kept 50.3% of its earlier return, and the rule asks for 50%.
-- Most of the profit comes from technology companies, and it is much weaker lately when small companies count as much
-  as large ones.
-- I predicted two things about why it works, and only one held. So the reason behind it is still open.
-- Real costs are higher than the ones I count.
+Then I [tried harder to break it](results/THIRD_BATCH.md#the-attack-on-net-operating-assets), with rules written beforehand.
+It survived real costs, missing debt figures and buying only. It did not survive this question: does it pick good companies, or just good industries?
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="results/figures/stress-dark.svg">
+  <img alt="Return per month of net operating assets in 2017–2025. As tested 0.99%, without technology companies 0.34% and inside 12 broad industries 0.16%. At least 0.49% was needed." src="results/figures/stress-light.svg">
+</picture>
+
+So I lowered its verdict. Over all 36 years it does work inside industries, but since 2017 most of its return came from choosing the right ones.
+
+### The one that failed its final exam
+
+The [ratio machine](results/THIRD_BATCH.md#the-one-that-came-closest) builds 1,872 ratios from company accounts and learns from the past which
+ones matter. It passed every check on 1990–2016, with 0.81% a month (t = 4.97). On the locked years it made 0.43% (t = 1.09), most of it in 2024 alone.
+Without locked years I would have believed it.
 
 <details>
-<summary><b>See all 36 edges by outcome</b></summary>
+<summary><b>See all 50 edges by outcome</b></summary>
 
 <!-- outcomes -->
 | Outcome | Edges | Which ones |
 |---|---:|---|
-| **Passed every check** | 1 | [Net operating assets](hypotheses/H023-net-operating-assets.md) |
+| **Broken by a later test** | 1 | [Net operating assets](hypotheses/H023-net-operating-assets.md) |
 | **Lost to costs** | 1 | [Industry leaders](hypotheses/H031-industry-leaders.md) |
-| **Faded** | 4 | [Earnings-announcement premium](hypotheses/H011-announcement-premium.md), [Cash profitability](hypotheses/H024-cash-profitability.md), [Unusual trading volume](hypotheses/H029-unusual-volume.md), [Dividend month](hypotheses/H032-dividend-month.md) |
-| **Too weak** | 26 | [Low beta](hypotheses/H001-low-beta.md), [Size](hypotheses/H002-size.md), [Value](hypotheses/H003-value.md), [Momentum 12-1](hypotheses/H004-momentum.md), [Short-term reversal](hypotheses/H005-short-term-reversal.md), [Gross profitability](hypotheses/H006-gross-profitability.md), [Asset growth](hypotheses/H007-asset-growth.md), [Accruals](hypotheses/H008-accruals.md), [Net share issuance](hypotheses/H009-net-share-issuance.md), [Post-earnings drift](hypotheses/H010-earnings-drift.md), [Idiosyncratic volatility](hypotheses/H012-idiosyncratic-volatility.md), [Lottery stocks (MAX)](hypotheses/H013-max-lottery.md), [52-week high](hypotheses/H014-52-week-high.md), [Industry momentum](hypotheses/H015-industry-momentum.md), [Return seasonality](hypotheses/H016-return-seasonality.md), [Nasdaq: Monday's open to Friday's close](hypotheses/H020-nasdaq-week-without-weekend.md), [Nasdaq: Monday's open to Monday's close](hypotheses/H021-nasdaq-monday.md), [Nasdaq: hold it only at night](hypotheses/H022-nasdaq-night.md), [Research spending](hypotheses/H025-research-spending.md), [Improving companies (F-score)](hypotheses/H026-improving-companies.md), [Risk of failure](hypotheses/H027-failure-risk.md), [Hard-to-trade stocks](hypotheses/H028-illiquidity.md), [Long-term reversal](hypotheses/H030-long-term-reversal.md), [Stock splits](hypotheses/H033-stock-splits.md), [New listings](hypotheses/H034-new-listings.md), [Turn of the month](hypotheses/H035-turn-of-the-month.md) |
-| **Did not hold on new years** | 1 | [Net share issuance, every stock counted equally](hypotheses/H017-net-share-issuance-equal-weight.md) |
+| **Faded** | 8 | [Earnings-announcement premium](hypotheses/H011-announcement-premium.md), [Cash profitability](hypotheses/H024-cash-profitability.md), [Unusual trading volume](hypotheses/H029-unusual-volume.md), [Dividend month](hypotheses/H032-dividend-month.md), [Technology peers](hypotheses/H045-technology-peers.md), [Technology peers on a fine map](hypotheses/H046-technology-peers-fine-map.md), [Chart reader](hypotheses/H060-chart-reader.md), [Ratio machine](hypotheses/H064-ratio-machine.md) |
+| **Too weak** | 36 | [Low beta](hypotheses/H001-low-beta.md), [Size](hypotheses/H002-size.md), [Value](hypotheses/H003-value.md), [Momentum 12-1](hypotheses/H004-momentum.md), [Short-term reversal](hypotheses/H005-short-term-reversal.md), [Gross profitability](hypotheses/H006-gross-profitability.md), [Asset growth](hypotheses/H007-asset-growth.md), [Accruals](hypotheses/H008-accruals.md), [Net share issuance](hypotheses/H009-net-share-issuance.md), [Post-earnings drift](hypotheses/H010-earnings-drift.md), [Idiosyncratic volatility](hypotheses/H012-idiosyncratic-volatility.md), [Lottery stocks (MAX)](hypotheses/H013-max-lottery.md), [52-week high](hypotheses/H014-52-week-high.md), [Industry momentum](hypotheses/H015-industry-momentum.md), [Return seasonality](hypotheses/H016-return-seasonality.md), [Nasdaq: Monday's open to Friday's close](hypotheses/H020-nasdaq-week-without-weekend.md), [Nasdaq: Monday's open to Monday's close](hypotheses/H021-nasdaq-monday.md), [Nasdaq: hold it only at night](hypotheses/H022-nasdaq-night.md), [Research spending](hypotheses/H025-research-spending.md), [Improving companies (F-score)](hypotheses/H026-improving-companies.md), [Risk of failure](hypotheses/H027-failure-risk.md), [Hard-to-trade stocks](hypotheses/H028-illiquidity.md), [Long-term reversal](hypotheses/H030-long-term-reversal.md), [Stock splits](hypotheses/H033-stock-splits.md), [New listings](hypotheses/H034-new-listings.md), [Turn of the month](hypotheses/H035-turn-of-the-month.md), [Factory heat from space](hypotheses/H040-factory-heat.md), [Factory construction from space](hypotheses/H042-factory-construction.md), [Technology peers in other industries](hypotheses/H047-technology-peers-other-industries.md), [Technology peers over a year](hypotheses/H048-technology-peers-slow.md), [Follow the scientists](hypotheses/H050-follow-the-scientists.md), [Rewritten reports](hypotheses/H055-rewritten-reports.md), [Rewritten in their own words](hypotheses/H056-own-words.md), [Bad words slipped in](hypotheses/H057-bad-words-slipped-in.md), [Quiet rewriting](hypotheses/H058-quiet-rewriting.md), [Weather in the accounts](hypotheses/H061-weather-in-the-accounts.md) |
+| **Did not hold on new years** | 3 | [Net share issuance, every stock counted equally](hypotheses/H017-net-share-issuance-equal-weight.md), [Post-earnings drift, every stock counted equally](hypotheses/H018-earnings-drift-equal-weight.md), [One edge made of all 16](hypotheses/H019-combined-edge.md) |
 | **Too little data** | 1 | [S&P 500 changes](hypotheses/H036-sp500-changes.md) |
-| **Waiting for its exam** | 2 | [Post-earnings drift, every stock counted equally](hypotheses/H018-earnings-drift-equal-weight.md), [One edge made of all 16](hypotheses/H019-combined-edge.md) |
 <!-- /outcomes -->
 
 </details>
@@ -108,8 +114,8 @@ The exact rules are in the [testing protocol](docs/TESTING_PROTOCOL.md).
   [changelog](docs/TESTING_PROTOCOL.md#changelog), including changes made after seeing a result.
 
 **What it cannot tell you:** the locked years were locked in my code, but other researchers had already published on
-some of them. The costs leave out commissions, the effect of large orders on prices and the
-fee for borrowing stocks. And an edge that worked until 2025 can still stop working.
+some of them. The usual costs leave out commissions, the effect of large orders on prices and the
+fee for borrowing stocks; those were only tested for net operating assets. And an edge that worked until 2025 can still stop working.
 
 ## What I built
 
@@ -129,7 +135,7 @@ flowchart LR
 |---|---|
 | **Statistics** | Newey–West errors, Fama–MacBeth regressions, block bootstrap, shuffled-signal tests, corrections for many tests (Holm, Benjamini–Yekutieli), deflated Sharpe ratio |
 | **Finance** | long–short portfolios on NYSE breakpoints, factor models, delisted companies, trading costs by year and size |
-| **Data** | DuckDB and pandas on daily prices and quarterly accounts, with dates of publication respected |
+| **Data** | DuckDB and pandas on daily prices and quarterly accounts, with dates of publication respected; signals built from satellite images, patents, weather and annual reports |
 | **Software** | a test suite on simulated data that runs on every push, settings kept apart from code, one command for a whole batch |
 
 ## Explore the project
@@ -139,7 +145,7 @@ flowchart LR
 | all the numbers and charts | [results](results/README.md) |
 | one edge in detail | [`hypotheses/`](hypotheses/README.md), one file per edge |
 | the rules | [testing protocol](docs/TESTING_PROTOCOL.md) |
-| the plan and what comes next | [research plan](docs/RESEARCH_PLAN.md), [next batch](docs/THIRD_BATCH.md) |
+| the plan | [research plan](docs/RESEARCH_PLAN.md) |
 | the code | [`src/edgetest/`](src/edgetest/README.md), with its [settings](configs/) and [tests](tests/) |
 
 ## Run it yourself
