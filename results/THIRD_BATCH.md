@@ -5,6 +5,8 @@
 US common stocks. Run on 25 December 2026 with commit `63022c5`. The ideas and the rules were
 [committed before the run](../docs/THIRD_BATCH_PLAN.md).
 
+For the story of each idea, with pictures, see [signals built from scratch](BUILT_FROM_SCRATCH.md).
+
 **No new idea passed, and the best edge so far lost its place.** Net operating assets had passed every check. Under a
 harder attack, much of its recent profit turned out to come from picking industries.
 

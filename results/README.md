@@ -18,6 +18,8 @@ held there.
 | [Second](SECOND_BATCH.md) | 20 ideas: company accounts, prices, calendar rules and follow-ups | one passed, and was broken later |
 | [Third](THIRD_BATCH.md) | 14 ideas from unusual data, such as satellite images, patents and price charts, and an attack on the edge that had passed | none passed |
 
+**[Signals built from scratch](BUILT_FROM_SCRATCH.md)** tells the story of the ideas that needed their own data, from the heat of factories to a map of patents, with pictures.
+
 ## The numbers behind the pages
 
 | File | What it holds |
@@ -26,6 +28,7 @@ held there.
 | [`net_operating_assets.csv`](net_operating_assets.csv), [`net_operating_assets_stress.csv`](net_operating_assets_stress.csv) | the best edge, period by period and under attack |
 | [`locked_years.csv`](locked_years.csv) | the five ideas opened on 2017–2025 |
 | [`factor_check.csv`](factor_check.csv), [`factor_check_2017_onwards.csv`](factor_check_2017_onwards.csv) | my factors against the published ones |
+| [`steel_mills.csv`](steel_mills.csv), [`heat_check.csv`](heat_check.csv), [`oil_tanks.csv`](oil_tanks.csv) | the charts about factory heat and oil tanks |
 
-`python scripts/make_figures.py` redraws every chart and table from these files. Every test ever run, including
+`python scripts/make_figures.py` and `python scripts/make_pictures.py` redraw every chart and table from these files. Every test ever run, including
 secondary versions, is in the [registry](../hypotheses/REGISTRY.md).
