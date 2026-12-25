@@ -1,0 +1,404 @@
+mill,date,degrees_c
+Granite City,2015-01-20,9.02
+Granite City,2015-02-05,8.03
+Granite City,2015-03-25,4.45
+Granite City,2015-04-10,6.59
+Granite City,2015-04-26,7.14
+Granite City,2015-05-12,7.70
+Granite City,2015-07-15,9.20
+Granite City,2015-07-31,8.82
+Granite City,2015-09-01,5.38
+Granite City,2015-09-17,6.33
+Granite City,2015-10-19,6.17
+Granite City,2016-01-23,6.69
+Granite City,2016-04-12,5.84
+Granite City,2016-04-28,6.29
+Granite City,2016-04-28,6.29
+Granite City,2016-06-15,5.21
+Granite City,2016-07-01,6.25
+Granite City,2016-08-18,6.99
+Granite City,2016-09-19,7.39
+Granite City,2016-10-05,5.56
+Granite City,2016-10-21,5.84
+Granite City,2016-11-06,6.44
+Granite City,2016-12-08,4.75
+Granite City,2017-02-10,4.17
+Granite City,2017-06-02,6.73
+Granite City,2017-07-20,5.50
+Granite City,2017-08-21,5.98
+Granite City,2017-09-22,5.11
+Granite City,2017-10-08,4.98
+Granite City,2017-11-09,5.37
+Granite City,2017-11-25,5.40
+Granite City,2017-12-11,3.90
+Granite City,2017-12-27,6.04
+Granite City,2018-01-28,5.29
+Granite City,2018-04-18,3.45
+Granite City,2018-06-05,9.04
+Granite City,2018-07-07,10.84
+Granite City,2018-07-23,8.26
+Granite City,2018-10-11,8.20
+Granite City,2019-02-16,9.94
+Granite City,2019-03-04,10.06
+Granite City,2019-04-21,8.17
+Granite City,2019-07-10,6.75
+Granite City,2019-09-12,6.39
+Granite City,2019-10-14,8.45
+Granite City,2019-11-15,9.95
+Granite City,2019-12-17,9.55
+Granite City,2019-12-17,9.55
+Granite City,2020-02-19,9.84
+Granite City,2020-03-06,8.05
+Granite City,2020-05-09,9.14
+Granite City,2020-05-25,5.15
+Granite City,2020-06-26,7.04
+Granite City,2020-07-12,8.76
+Granite City,2020-07-28,9.25
+Granite City,2020-09-14,8.11
+Granite City,2020-09-30,6.11
+Granite City,2020-10-16,7.98
+Granite City,2020-12-19,6.96
+Granite City,2021-01-20,7.91
+Granite City,2021-02-05,8.24
+Granite City,2021-03-09,5.91
+Granite City,2021-05-12,8.16
+Granite City,2021-06-13,8.20
+Granite City,2021-11-04,8.50
+Granite City,2021-11-20,6.99
+Granite City,2021-12-06,7.77
+Granite City,2021-12-22,8.63
+Ashland,2015-03-15,8.04
+Ashland,2015-03-31,5.76
+Ashland,2015-03-31,5.76
+Ashland,2015-04-23,6.64
+Ashland,2015-06-10,5.75
+Ashland,2015-08-13,9.72
+Ashland,2015-08-29,5.77
+Ashland,2015-09-14,8.00
+Ashland,2015-09-23,8.39
+Ashland,2015-10-16,8.32
+Ashland,2015-11-26,7.91
+Ashland,2015-12-19,5.32
+Ashland,2016-02-05,5.70
+Ashland,2016-03-08,1.51
+Ashland,2016-04-18,5.47
+Ashland,2016-05-27,4.32
+Ashland,2016-06-12,3.88
+Ashland,2016-06-28,3.34
+Ashland,2016-07-14,2.25
+Ashland,2016-08-31,5.19
+Ashland,2016-09-16,4.39
+Ashland,2016-09-16,4.39
+Ashland,2016-11-12,5.21
+Ashland,2016-11-12,5.21
+Ashland,2017-02-16,5.93
+Ashland,2017-03-11,6.48
+Ashland,2017-04-12,4.20
+Ashland,2017-04-28,5.71
+Ashland,2017-05-14,3.57
+Ashland,2017-05-30,5.77
+Ashland,2017-09-03,3.13
+Ashland,2017-10-14,3.42
+Ashland,2017-10-30,3.52
+Ashland,2018-01-02,5.66
+Ashland,2018-01-18,4.09
+Ashland,2018-01-25,5.71
+Ashland,2018-03-23,3.35
+Ashland,2018-04-08,5.19
+Ashland,2018-05-01,4.29
+Ashland,2018-06-18,3.20
+Ashland,2018-08-05,3.74
+Ashland,2018-09-06,4.36
+Ashland,2018-10-08,3.42
+Ashland,2018-10-17,4.16
+Ashland,2018-10-24,5.79
+Ashland,2018-11-25,3.03
+Ashland,2018-12-11,4.30
+Ashland,2019-03-26,4.85
+Ashland,2019-06-14,4.57
+Ashland,2019-09-09,5.42
+Ashland,2019-09-25,5.48
+Ashland,2019-10-04,6.01
+Ashland,2019-10-11,1.03
+Ashland,2020-04-04,3.98
+Ashland,2020-04-20,4.87
+Ashland,2020-06-07,5.96
+Ashland,2020-08-10,4.82
+Ashland,2020-08-26,1.63
+Ashland,2020-09-20,6.27
+Ashland,2020-10-06,4.58
+Ashland,2020-10-13,4.89
+Ashland,2020-12-09,2.78
+Ashland,2020-12-09,2.78
+Ashland,2021-03-06,4.75
+Ashland,2021-03-22,3.58
+Ashland,2021-05-02,4.17
+Ashland,2021-05-25,5.55
+Ashland,2021-06-26,3.25
+Ashland,2021-07-28,5.36
+Ashland,2021-09-14,3.17
+Ashland,2021-09-30,6.51
+Ashland,2021-10-09,3.22
+Ashland,2021-11-01,4.96
+Ashland,2021-12-03,3.07
+Ashland,2021-12-12,3.69
+Great Lakes,2015-02-25,7.41
+Great Lakes,2015-03-29,3.39
+Great Lakes,2015-09-21,2.81
+Great Lakes,2015-10-07,4.73
+Great Lakes,2015-11-08,2.90
+Great Lakes,2016-04-16,5.12
+Great Lakes,2016-05-18,5.28
+Great Lakes,2016-06-19,5.01
+Great Lakes,2016-10-09,4.10
+Great Lakes,2016-11-10,3.63
+Great Lakes,2016-12-28,4.34
+Great Lakes,2017-02-14,4.03
+Great Lakes,2017-09-26,3.85
+Great Lakes,2017-11-29,5.68
+Great Lakes,2018-03-05,5.77
+Great Lakes,2018-04-22,3.35
+Great Lakes,2018-05-01,4.08
+Great Lakes,2018-05-08,3.88
+Great Lakes,2018-05-17,4.50
+Great Lakes,2018-05-24,5.45
+Great Lakes,2018-07-11,5.15
+Great Lakes,2018-08-12,5.10
+Great Lakes,2018-09-29,4.63
+Great Lakes,2018-12-02,3.03
+Great Lakes,2018-12-18,5.29
+Great Lakes,2019-03-08,6.81
+Great Lakes,2019-04-09,3.21
+Great Lakes,2019-05-27,5.87
+Great Lakes,2019-07-14,5.03
+Great Lakes,2019-10-18,5.03
+Great Lakes,2020-01-06,3.79
+Great Lakes,2020-02-23,3.70
+Great Lakes,2020-04-11,2.86
+Great Lakes,2020-04-20,1.33
+Great Lakes,2020-04-27,1.11
+Great Lakes,2020-05-06,2.26
+Great Lakes,2020-06-14,2.23
+Great Lakes,2020-06-30,2.34
+Great Lakes,2021-02-25,2.74
+Great Lakes,2021-03-13,3.44
+Great Lakes,2021-03-29,1.83
+Great Lakes,2021-06-17,2.89
+Great Lakes,2021-07-19,2.32
+Great Lakes,2021-08-20,3.07
+Great Lakes,2021-11-08,1.47
+Great Lakes,2021-12-26,2.76
+Fairfield,2015-01-08,6.29
+Fairfield,2015-04-30,5.40
+Fairfield,2015-08-04,5.82
+Fairfield,2015-09-05,4.61
+Fairfield,2015-10-23,4.64
+Fairfield,2016-01-11,4.53
+Fairfield,2016-02-12,4.54
+Fairfield,2016-02-28,4.68
+Fairfield,2016-03-15,4.12
+Fairfield,2016-06-19,2.53
+Fairfield,2016-09-07,4.78
+Fairfield,2016-09-23,4.99
+Fairfield,2016-10-09,3.83
+Fairfield,2016-10-25,5.08
+Fairfield,2016-11-10,5.72
+Fairfield,2016-11-26,5.38
+Fairfield,2017-03-02,4.35
+Fairfield,2017-08-25,5.98
+Fairfield,2017-09-10,4.48
+Fairfield,2017-09-26,5.71
+Fairfield,2017-10-12,5.51
+Fairfield,2017-11-29,4.84
+Fairfield,2018-05-08,6.25
+Fairfield,2018-07-27,3.45
+Fairfield,2018-08-12,4.53
+Fairfield,2018-12-02,3.28
+Fairfield,2018-12-18,5.05
+Fairfield,2019-03-24,4.93
+Fairfield,2019-06-28,3.32
+Fairfield,2019-08-15,4.59
+Fairfield,2019-08-31,5.45
+Fairfield,2019-09-16,5.36
+Fairfield,2019-11-03,5.20
+Fairfield,2019-11-19,3.94
+Fairfield,2019-12-05,4.45
+Fairfield,2020-01-06,3.93
+Fairfield,2020-03-26,4.55
+Fairfield,2020-04-11,6.81
+Fairfield,2020-04-27,6.82
+Fairfield,2020-05-29,4.30
+Fairfield,2020-06-14,5.18
+Fairfield,2020-07-16,3.67
+Fairfield,2020-10-04,4.01
+Fairfield,2020-10-20,5.10
+Fairfield,2020-11-21,4.99
+Fairfield,2020-11-21,4.99
+Fairfield,2020-12-07,3.69
+Fairfield,2020-12-07,3.69
+Fairfield,2021-01-24,3.46
+Fairfield,2021-02-25,4.62
+Fairfield,2021-03-29,4.96
+Fairfield,2021-05-16,5.09
+Fairfield,2021-06-01,3.97
+Fairfield,2021-06-17,5.48
+Fairfield,2021-07-03,3.57
+Fairfield,2021-10-23,5.95
+Fairfield,2021-11-08,6.34
+Fairfield,2021-11-24,4.10
+Gary,2015-01-13,10.41
+Gary,2015-02-23,6.52
+Gary,2015-03-11,7.15
+Gary,2015-03-11,7.15
+Gary,2015-03-18,5.52
+Gary,2015-04-28,4.90
+Gary,2015-05-21,7.08
+Gary,2015-06-06,7.06
+Gary,2015-08-02,6.79
+Gary,2015-09-26,7.75
+Gary,2015-11-13,4.82
+Gary,2015-11-22,6.49
+Gary,2015-12-24,7.38
+Gary,2016-03-04,10.04
+Gary,2016-03-29,5.80
+Gary,2016-04-05,5.40
+Gary,2016-04-14,5.19
+Gary,2016-05-23,9.10
+Gary,2016-06-08,8.87
+Gary,2016-06-17,7.96
+Gary,2016-06-24,7.04
+Gary,2016-07-19,8.70
+Gary,2016-08-04,8.03
+Gary,2016-09-12,8.19
+Gary,2016-09-21,9.62
+Gary,2016-10-14,7.73
+Gary,2016-10-23,6.29
+Gary,2016-11-15,5.80
+Gary,2017-02-03,7.54
+Gary,2017-02-03,7.54
+Gary,2017-02-12,6.24
+Gary,2017-02-19,6.12
+Gary,2017-03-07,6.96
+Gary,2017-03-16,8.54
+Gary,2017-04-01,6.19
+Gary,2017-04-08,6.48
+Gary,2017-04-24,6.61
+Gary,2017-05-10,4.81
+Gary,2017-06-27,11.92
+Gary,2017-07-06,7.37
+Gary,2017-07-29,9.70
+Gary,2017-08-23,8.56
+Gary,2017-08-30,7.73
+Gary,2017-09-15,6.55
+Gary,2017-09-24,7.52
+Gary,2017-10-17,5.73
+Gary,2018-01-05,8.93
+Gary,2018-01-30,7.94
+Gary,2018-03-03,7.73
+Gary,2018-03-10,8.19
+Gary,2018-03-19,4.67
+Gary,2018-04-11,5.64
+Gary,2018-04-20,6.15
+Gary,2018-04-27,5.95
+Gary,2018-07-25,9.09
+Gary,2018-09-11,9.79
+Gary,2018-10-13,5.28
+Gary,2018-12-07,8.42
+Gary,2018-12-16,8.99
+Gary,2019-02-09,5.32
+Gary,2019-03-06,8.49
+Gary,2019-03-22,6.49
+Gary,2019-06-01,6.15
+Gary,2019-06-10,8.37
+Gary,2019-07-12,8.01
+Gary,2019-07-28,5.87
+Gary,2019-08-04,6.59
+Gary,2019-09-14,6.65
+Gary,2019-09-14,6.65
+Gary,2019-09-30,4.42
+Gary,2019-10-07,6.95
+Gary,2019-11-01,3.75
+Gary,2019-11-08,3.50
+Gary,2019-11-24,5.97
+Gary,2020-02-21,8.33
+Gary,2020-02-28,9.04
+Gary,2020-03-15,7.25
+Gary,2020-04-09,4.36
+Gary,2020-04-16,5.97
+Gary,2020-05-02,3.39
+Gary,2020-06-12,7.19
+Gary,2020-06-19,2.42
+Gary,2020-07-05,7.00
+Gary,2020-07-14,7.81
+Gary,2020-08-15,8.34
+Gary,2020-08-22,8.52
+Gary,2020-08-31,7.44
+Gary,2020-09-16,6.92
+Gary,2020-10-09,5.86
+Gary,2021-01-22,6.12
+Gary,2021-01-29,9.02
+Gary,2021-02-23,12.30
+Gary,2021-03-02,8.64
+Gary,2021-03-11,6.72
+Gary,2021-03-27,7.01
+Gary,2021-04-03,4.76
+Gary,2021-05-05,6.69
+Gary,2021-05-14,7.54
+Gary,2021-05-30,8.99
+Gary,2021-06-15,7.19
+Gary,2021-07-24,6.39
+Gary,2021-08-09,3.51
+Gary,2021-08-25,4.30
+Gary,2021-09-19,6.38
+Gary,2021-09-26,6.75
+Gary,2021-11-06,5.95
+Gary,2021-11-22,7.23
+Burns Harbor,2015-03-11,15.07
+Burns Harbor,2015-03-11,15.07
+Burns Harbor,2015-04-12,9.52
+Burns Harbor,2015-04-28,11.70
+Burns Harbor,2015-08-02,11.70
+Burns Harbor,2015-11-22,15.26
+Burns Harbor,2016-03-29,11.60
+Burns Harbor,2016-04-14,9.71
+Burns Harbor,2016-06-17,13.21
+Burns Harbor,2016-08-04,13.86
+Burns Harbor,2016-10-23,12.79
+Burns Harbor,2017-02-12,11.08
+Burns Harbor,2017-04-01,11.32
+Burns Harbor,2017-04-17,11.39
+Burns Harbor,2017-07-06,11.37
+Burns Harbor,2017-08-23,13.68
+Burns Harbor,2017-09-24,11.79
+Burns Harbor,2018-01-30,14.64
+Burns Harbor,2018-03-03,13.62
+Burns Harbor,2018-03-19,6.73
+Burns Harbor,2018-04-20,7.83
+Burns Harbor,2018-07-09,12.65
+Burns Harbor,2018-07-25,13.79
+Burns Harbor,2018-08-10,7.47
+Burns Harbor,2018-10-13,10.03
+Burns Harbor,2018-12-16,11.68
+Burns Harbor,2019-03-06,14.42
+Burns Harbor,2019-06-10,11.76
+Burns Harbor,2019-07-12,16.02
+Burns Harbor,2019-07-28,12.24
+Burns Harbor,2019-09-14,12.86
+Burns Harbor,2019-09-14,12.86
+Burns Harbor,2019-09-30,6.59
+Burns Harbor,2019-11-01,9.68
+Burns Harbor,2020-02-21,14.88
+Burns Harbor,2020-04-09,4.83
+Burns Harbor,2020-06-12,12.05
+Burns Harbor,2020-08-31,15.42
+Burns Harbor,2020-09-16,11.31
+Burns Harbor,2021-02-23,18.76
+Burns Harbor,2021-03-11,10.81
+Burns Harbor,2021-03-27,8.67
+Burns Harbor,2021-04-12,11.64
+Burns Harbor,2021-05-14,11.55
+Burns Harbor,2021-05-30,13.39
+Burns Harbor,2021-06-15,13.66
+Burns Harbor,2021-09-19,10.25
+Burns Harbor,2021-11-06,7.45
+Burns Harbor,2021-11-22,10.91

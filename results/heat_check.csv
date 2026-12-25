@@ -1,0 +1,11 @@
+group,label,t
+industry,Steel,3.1
+industry,Cement,2.9
+industry,Lime,2.7
+industry,Glass,2.3
+industry,Refineries,1.6
+all,All 469 factories,5.5
+placebo,Output two years earlier,0.6
+placebo,Output one year earlier,-0.2
+placebo,Output one year later,-2.0
+placebo,Output two years later,-0.6

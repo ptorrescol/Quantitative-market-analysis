@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 472" role="img" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="13"><title>The heat follows real output, and only in the right year</title>
+<rect width="820" height="472" rx="8" fill="#0d1117"/>
+<text x="20.0" y="32.0" font-size="17" font-weight="600" text-anchor="start" fill="#efefef">The heat follows real output, and only in the right year</text>
+<text x="20.0" y="54.0" font-size="13" font-weight="400" text-anchor="start" fill="#9c9c9c">t-statistic of the link between a factory&#x27;s heat and the output it reports, 1992–2016. Factories not seen before.</text>
+<line x1="236.0" y1="92.0" x2="236.0" y2="422.0" stroke="#2b3138" stroke-width="1"/>
+<text x="236.0" y="442.0" font-size="13" font-weight="400" text-anchor="middle" fill="#9c9c9c">−3</text>
+<line x1="296.4" y1="92.0" x2="296.4" y2="422.0" stroke="#2b3138" stroke-width="1"/>
+<text x="296.4" y="442.0" font-size="13" font-weight="400" text-anchor="middle" fill="#9c9c9c">−2</text>
+<line x1="356.9" y1="92.0" x2="356.9" y2="422.0" stroke="#2b3138" stroke-width="1"/>
+<text x="356.9" y="442.0" font-size="13" font-weight="400" text-anchor="middle" fill="#9c9c9c">−1</text>
+<line x1="417.3" y1="92.0" x2="417.3" y2="422.0" stroke="#9c9c9c" stroke-width="1"/>
+<text x="417.3" y="442.0" font-size="13" font-weight="400" text-anchor="middle" fill="#9c9c9c">0</text>
+<line x1="477.8" y1="92.0" x2="477.8" y2="422.0" stroke="#2b3138" stroke-width="1"/>
+<text x="477.8" y="442.0" font-size="13" font-weight="400" text-anchor="middle" fill="#9c9c9c">1</text>
+<line x1="538.2" y1="92.0" x2="538.2" y2="422.0" stroke="#2b3138" stroke-width="1"/>
+<text x="538.2" y="442.0" font-size="13" font-weight="400" text-anchor="middle" fill="#9c9c9c">2</text>
+<line x1="598.7" y1="92.0" x2="598.7" y2="422.0" stroke="#2b3138" stroke-width="1"/>
+<text x="598.7" y="442.0" font-size="13" font-weight="400" text-anchor="middle" fill="#9c9c9c">3</text>
+<line x1="659.1" y1="92.0" x2="659.1" y2="422.0" stroke="#2b3138" stroke-width="1"/>
+<text x="659.1" y="442.0" font-size="13" font-weight="400" text-anchor="middle" fill="#9c9c9c">4</text>
+<line x1="719.6" y1="92.0" x2="719.6" y2="422.0" stroke="#2b3138" stroke-width="1"/>
+<text x="719.6" y="442.0" font-size="13" font-weight="400" text-anchor="middle" fill="#9c9c9c">5</text>
+<line x1="780.0" y1="92.0" x2="780.0" y2="422.0" stroke="#2b3138" stroke-width="1"/>
+<text x="780.0" y="442.0" font-size="13" font-weight="400" text-anchor="middle" fill="#9c9c9c">6</text>
+<text x="222.0" y="111.0" font-size="13" font-weight="600" text-anchor="end" fill="#efefef">All 469 factories</text>
+<path fill="#338ced" d="M417.3 99.0H745.8Q749.8 99.0 749.8 103.0V111.0Q749.8 115.0 745.8 115.0H417.3Z"/>
+<text x="756.8" y="111.0" font-size="13" font-weight="400" text-anchor="start" fill="#efefef">5.5</text>
+<text x="222.0" y="141.0" font-size="13" font-weight="400" text-anchor="end" fill="#efefef">Steel</text>
+<path fill="#338ced" d="M417.3 129.0H600.7Q604.7 129.0 604.7 133.0V141.0Q604.7 145.0 600.7 145.0H417.3Z"/>
+<text x="611.7" y="141.0" font-size="13" font-weight="400" text-anchor="start" fill="#efefef">3.1</text>
+<text x="222.0" y="171.0" font-size="13" font-weight="400" text-anchor="end" fill="#efefef">Cement</text>
+<path fill="#338ced" d="M417.3 159.0H588.6Q592.6 159.0 592.6 163.0V171.0Q592.6 175.0 588.6 175.0H417.3Z"/>
+<text x="599.6" y="171.0" font-size="13" font-weight="400" text-anchor="start" fill="#efefef">2.9</text>
+<text x="222.0" y="201.0" font-size="13" font-weight="400" text-anchor="end" fill="#efefef">Lime</text>
+<path fill="#338ced" d="M417.3 189.0H576.5Q580.5 189.0 580.5 193.0V201.0Q580.5 205.0 576.5 205.0H417.3Z"/>
+<text x="587.5" y="201.0" font-size="13" font-weight="400" text-anchor="start" fill="#efefef">2.7</text>
+<text x="222.0" y="231.0" font-size="13" font-weight="400" text-anchor="end" fill="#efefef">Glass</text>
+<path fill="#338ced" d="M417.3 219.0H552.4Q556.4 219.0 556.4 223.0V231.0Q556.4 235.0 552.4 235.0H417.3Z"/>
+<text x="563.4" y="231.0" font-size="13" font-weight="400" text-anchor="start" fill="#efefef">2.3</text>
+<text x="222.0" y="261.0" font-size="13" font-weight="400" text-anchor="end" fill="#efefef">Refineries</text>
+<path fill="#338ced" d="M417.3 249.0H510.0Q514.0 249.0 514.0 253.0V261.0Q514.0 265.0 510.0 265.0H417.3Z"/>
+<text x="521.0" y="261.0" font-size="13" font-weight="400" text-anchor="start" fill="#efefef">1.6</text>
+<text x="425.3" y="291.0" font-size="13" font-weight="400" text-anchor="start" fill="#9c9c9c">Wrong year on purpose: there should be nothing here</text>
+<text x="222.0" y="321.0" font-size="13" font-weight="400" text-anchor="end" fill="#efefef">Output two years earlier</text>
+<path fill="#e76624" d="M417.3 309.0H449.6Q453.6 309.0 453.6 313.0V321.0Q453.6 325.0 449.6 325.0H417.3Z"/>
+<text x="460.6" y="321.0" font-size="13" font-weight="400" text-anchor="start" fill="#efefef">0.6</text>
+<text x="222.0" y="351.0" font-size="13" font-weight="400" text-anchor="end" fill="#efefef">Output one year earlier</text>
+<path fill="#e76624" d="M417.3 339.0H409.2Q405.2 339.0 405.2 343.0V351.0Q405.2 355.0 409.2 355.0H417.3Z"/>
+<text x="398.2" y="351.0" font-size="13" font-weight="400" text-anchor="end" fill="#efefef">−0.2</text>
+<text x="222.0" y="381.0" font-size="13" font-weight="400" text-anchor="end" fill="#efefef">Output one year later</text>
+<path fill="#e76624" d="M417.3 369.0H300.4Q296.4 369.0 296.4 373.0V381.0Q296.4 385.0 300.4 385.0H417.3Z"/>
+<text x="289.4" y="381.0" font-size="13" font-weight="400" text-anchor="end" fill="#efefef">−2.0</text>
+<text x="222.0" y="411.0" font-size="13" font-weight="400" text-anchor="end" fill="#efefef">Output two years later</text>
+<path fill="#e76624" d="M417.3 399.0H385.1Q381.1 399.0 381.1 403.0V411.0Q381.1 415.0 385.1 415.0H417.3Z"/>
+<text x="374.1" y="411.0" font-size="13" font-weight="400" text-anchor="end" fill="#efefef">−0.6</text>
+</svg>
