@@ -121,7 +121,8 @@ The exact rules are in the [testing protocol](docs/TESTING_PROTOCOL.md).
 **What it cannot tell you:** the locked years were locked in my code, but other researchers had already published on
 some of them. One private output also showed later averages of a few famous signals by mistake, which is
 [on record](docs/TESTING_PROTOCOL.md#changelog) and decided nothing. The usual costs leave out commissions, the effect of large orders on prices and the
-fee for borrowing stocks; those were only tested for net operating assets. And an edge that worked until 2025 can still stop working.
+fee for borrowing stocks; those were only tested for net operating assets. And "none stands" does not mean
+that all of them are zero: a real but weak edge can miss a strict bar.
 
 ## What I built
 
