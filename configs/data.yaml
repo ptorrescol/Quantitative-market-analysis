@@ -61,6 +61,11 @@ sources:
     root: ${EDGETEST_EXTRA_ROOT}
     path: factory_heat.parquet
     columns: {fid: fid, date: date, known: known, dh: dh, company: company, cik: cik, sic: sic, share: share}
+  company_values:                  # made by scripts/factories/, see src/edgetest/company_values.py
+    optional: true
+    root: ${EDGETEST_EXTRA_ROOT}
+    path: company_values.parquet
+    columns: {cik: cik, company: company, sic: sic, known: known, signal: signal, value: value, valid_days: valid_days}
   company_ids:                     # the SEC number (CIK) of each company, to link reports to stocks
     optional: true
     path: processed/fundamentals.parquet

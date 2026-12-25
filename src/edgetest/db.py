@@ -63,7 +63,7 @@ class Database:
         self._register("fundamentals", f"datadate >= {lo} AND {hi.format('datadate')}")
         for name, date in (("distributions", "date"), ("sp500", "start"), ("patents", "known"),
                            ("report_changes", "filed"), ("company_ids", "datadate"), ("security_names", "start"),
-                           ("weather", "known"), ("factory_heat", "known")):
+                           ("weather", "known"), ("factory_heat", "known"), ("company_values", "known")):
             try:
                 self._register(name, hi.format(date))
             except Exception as exc:                # an edge that needs it will fail alone, the rest go on

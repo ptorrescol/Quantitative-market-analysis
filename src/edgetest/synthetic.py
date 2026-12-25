@@ -180,6 +180,7 @@ def write_market(root, seed: int = 1, n_stocks: int = 160, start="1984-01-02", e
     write_outside(root, permno, seed, days, poison)
     reports = write_reports(root, permno, seed, days, poison)
     write_factory_heat(root, permno, seed, days, poison)
+    write_company_values(root, permno, seed, days, poison)
 
     q, i = (x.ravel() for x in np.meshgrid(np.arange(Q), np.arange(N), indexing="ij"))
     at = .05 * shares * np.exp(rng.normal(-.5, .6, N)) * np.exp(np.cumsum(rng.normal(.01, .03, (Q, N)), axis=0))
@@ -297,3 +298,18 @@ def write_factory_heat(root: Path, permno: np.ndarray, seed: int, days: pd.Datet
     if poison:
         f.loc[f["known"] >= "2017-01-01", "dh"] = 1e9
     f.to_parquet(root / "extra" / "factory_heat.parquet", index=False)
+
+
+def write_company_values(root: Path, permno: np.ndarray, seed: int, days: pd.DatetimeIndex, poison: bool) -> None:
+    """New construction, once a year, for two of every three companies, as made by scripts/factories/."""
+    rng, owners = np.random.default_rng(seed + 5000), np.flatnonzero(np.arange(len(permno)) % 3 != 1)
+    parts = []
+    for name, when, valid in ((n, pd.date_range("1988-10-31", days[-1], freq="YE-OCT"), 400)
+                              for n in ("construction", "construction_3y", "construction_documented")):
+        k, i = (x.ravel() for x in np.meshgrid(np.arange(len(when)), owners, indexing="ij"))
+        parts.append(pd.DataFrame({"cik": permno[i] + 1_000_000, "company": np.array(company_names(len(permno))[1])[i], "sic": "2000",
+                                   "known": when[k], "signal": name, "value": rng.normal(size=len(k)), "valid_days": valid})[rng.random(len(k)) < .9])
+    f = pd.concat(parts, ignore_index=True)
+    if poison:
+        f.loc[f["known"] >= "2017-01-01", "value"] = 1e9
+    f.to_parquet(root / "extra" / "company_values.parquet", index=False)
