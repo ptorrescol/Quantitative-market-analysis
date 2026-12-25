@@ -1,0 +1,7 @@
+label,return_pct,t,part_of_rule
+As tested,0.9859,4.23,yes
+Both debt figures reported,0.8857,3.59,yes
+All four figures reported,0.8705,3.44,yes
+Inside two-digit industries,0.6266,2.68,no
+Without technology companies,0.3357,1.34,yes
+Inside 12 broad industries,0.156,0.57,yes

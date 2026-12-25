@@ -1,76 +1,78 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 652" role="img" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="13"><title>One new idea passed every check</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 652" role="img" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="13"><title>One new idea passed, until a later test broke it</title>
 <rect width="820" height="652" rx="8" fill="#ffffff"/>
-<text x="20.0" y="32.0" font-size="17" font-weight="600" text-anchor="start" fill="#191919">One new idea passed every check</text>
+<text x="20.0" y="32.0" font-size="17" font-weight="600" text-anchor="start" fill="#191919">One new idea passed, until a later test broke it</text>
 <text x="20.0" y="54.0" font-size="13" font-weight="400" text-anchor="start" fill="#666666">t-statistic on 1990–2016 of the 17 ideas tested on those years. Clearing 3 is only the first check.</text>
 <line x1="236.0" y1="92.0" x2="236.0" y2="602.0" stroke="#e4e4e4" stroke-width="1"/>
 <text x="236.0" y="622.0" font-size="13" font-weight="400" text-anchor="middle" fill="#666666">−2</text>
-<line x1="304.0" y1="92.0" x2="304.0" y2="602.0" stroke="#e4e4e4" stroke-width="1"/>
-<text x="304.0" y="622.0" font-size="13" font-weight="400" text-anchor="middle" fill="#666666">−1</text>
-<line x1="372.0" y1="92.0" x2="372.0" y2="602.0" stroke="#666666" stroke-width="1"/>
-<text x="372.0" y="622.0" font-size="13" font-weight="400" text-anchor="middle" fill="#666666">0</text>
-<line x1="440.0" y1="92.0" x2="440.0" y2="602.0" stroke="#e4e4e4" stroke-width="1"/>
-<text x="440.0" y="622.0" font-size="13" font-weight="400" text-anchor="middle" fill="#666666">1</text>
-<line x1="508.0" y1="92.0" x2="508.0" y2="602.0" stroke="#e4e4e4" stroke-width="1"/>
-<text x="508.0" y="622.0" font-size="13" font-weight="400" text-anchor="middle" fill="#666666">2</text>
-<line x1="576.0" y1="92.0" x2="576.0" y2="602.0" stroke="#e4e4e4" stroke-width="1"/>
-<text x="576.0" y="622.0" font-size="13" font-weight="400" text-anchor="middle" fill="#666666">3</text>
-<line x1="644.0" y1="92.0" x2="644.0" y2="602.0" stroke="#e4e4e4" stroke-width="1"/>
-<text x="644.0" y="622.0" font-size="13" font-weight="400" text-anchor="middle" fill="#666666">4</text>
-<line x1="712.0" y1="92.0" x2="712.0" y2="602.0" stroke="#e4e4e4" stroke-width="1"/>
-<text x="712.0" y="622.0" font-size="13" font-weight="400" text-anchor="middle" fill="#666666">5</text>
+<line x1="296.4" y1="92.0" x2="296.4" y2="602.0" stroke="#e4e4e4" stroke-width="1"/>
+<text x="296.4" y="622.0" font-size="13" font-weight="400" text-anchor="middle" fill="#666666">−1</text>
+<line x1="356.9" y1="92.0" x2="356.9" y2="602.0" stroke="#666666" stroke-width="1"/>
+<text x="356.9" y="622.0" font-size="13" font-weight="400" text-anchor="middle" fill="#666666">0</text>
+<line x1="417.3" y1="92.0" x2="417.3" y2="602.0" stroke="#e4e4e4" stroke-width="1"/>
+<text x="417.3" y="622.0" font-size="13" font-weight="400" text-anchor="middle" fill="#666666">1</text>
+<line x1="477.8" y1="92.0" x2="477.8" y2="602.0" stroke="#e4e4e4" stroke-width="1"/>
+<text x="477.8" y="622.0" font-size="13" font-weight="400" text-anchor="middle" fill="#666666">2</text>
+<line x1="538.2" y1="92.0" x2="538.2" y2="602.0" stroke="#e4e4e4" stroke-width="1"/>
+<text x="538.2" y="622.0" font-size="13" font-weight="400" text-anchor="middle" fill="#666666">3</text>
+<line x1="598.7" y1="92.0" x2="598.7" y2="602.0" stroke="#e4e4e4" stroke-width="1"/>
+<text x="598.7" y="622.0" font-size="13" font-weight="400" text-anchor="middle" fill="#666666">4</text>
+<line x1="659.1" y1="92.0" x2="659.1" y2="602.0" stroke="#e4e4e4" stroke-width="1"/>
+<text x="659.1" y="622.0" font-size="13" font-weight="400" text-anchor="middle" fill="#666666">5</text>
+<line x1="719.6" y1="92.0" x2="719.6" y2="602.0" stroke="#e4e4e4" stroke-width="1"/>
+<text x="719.6" y="622.0" font-size="13" font-weight="400" text-anchor="middle" fill="#666666">6</text>
 <line x1="780.0" y1="92.0" x2="780.0" y2="602.0" stroke="#e4e4e4" stroke-width="1"/>
-<text x="780.0" y="622.0" font-size="13" font-weight="400" text-anchor="middle" fill="#666666">6</text>
+<text x="780.0" y="622.0" font-size="13" font-weight="400" text-anchor="middle" fill="#666666">7</text>
 <text x="222.0" y="111.0" font-size="13" font-weight="400" text-anchor="end" fill="#191919">Industry leaders</text>
-<path fill="#257de0" d="M372.0 99.0H708.0Q712.0 99.0 712.0 103.0V111.0Q712.0 115.0 708.0 115.0H372.0Z"/>
-<text x="719.0" y="111.0" font-size="13" font-weight="400" text-anchor="start" fill="#191919">5.00</text>
+<path fill="#257de0" d="M356.9 99.0H655.1Q659.1 99.0 659.1 103.0V111.0Q659.1 115.0 655.1 115.0H356.9Z"/>
+<text x="666.1" y="111.0" font-size="13" font-weight="400" text-anchor="start" fill="#191919">5.00</text>
 <text x="222.0" y="141.0" font-size="13" font-weight="400" text-anchor="end" fill="#191919">Dividend month</text>
-<path fill="#257de0" d="M372.0 129.0H700.1Q704.1 129.0 704.1 133.0V141.0Q704.1 145.0 700.1 145.0H372.0Z"/>
-<text x="711.1" y="141.0" font-size="13" font-weight="400" text-anchor="start" fill="#191919">4.88</text>
+<path fill="#257de0" d="M356.9 129.0H648.1Q652.1 129.0 652.1 133.0V141.0Q652.1 145.0 648.1 145.0H356.9Z"/>
+<text x="659.1" y="141.0" font-size="13" font-weight="400" text-anchor="start" fill="#191919">4.88</text>
 <text x="222.0" y="171.0" font-size="13" font-weight="600" text-anchor="end" fill="#191919">Net operating assets</text>
-<path fill="#f47230" d="M372.0 159.0H641.7Q645.7 159.0 645.7 163.0V171.0Q645.7 175.0 641.7 175.0H372.0Z"/>
-<text x="652.7" y="171.0" font-size="13" font-weight="600" text-anchor="start" fill="#191919">4.02  passed all</text>
+<path fill="#f47230" d="M356.9 159.0H596.1Q600.1 159.0 600.1 163.0V171.0Q600.1 175.0 596.1 175.0H356.9Z"/>
+<text x="607.1" y="171.0" font-size="13" font-weight="600" text-anchor="start" fill="#191919">4.02  passed, broken later</text>
 <text x="222.0" y="201.0" font-size="13" font-weight="400" text-anchor="end" fill="#191919">Unusual trading volume</text>
-<path fill="#257de0" d="M372.0 189.0H593.7Q597.7 189.0 597.7 193.0V201.0Q597.7 205.0 593.7 205.0H372.0Z"/>
-<text x="604.7" y="201.0" font-size="13" font-weight="400" text-anchor="start" fill="#191919">3.32</text>
+<path fill="#257de0" d="M356.9 189.0H553.5Q557.5 189.0 557.5 193.0V201.0Q557.5 205.0 553.5 205.0H356.9Z"/>
+<text x="564.5" y="201.0" font-size="13" font-weight="400" text-anchor="start" fill="#191919">3.32</text>
 <text x="222.0" y="231.0" font-size="13" font-weight="400" text-anchor="end" fill="#191919">Cash profitability</text>
-<path fill="#257de0" d="M372.0 219.0H573.3Q577.3 219.0 577.3 223.0V231.0Q577.3 235.0 573.3 235.0H372.0Z"/>
-<text x="584.3" y="231.0" font-size="13" font-weight="400" text-anchor="start" fill="#191919">3.02</text>
+<path fill="#257de0" d="M356.9 219.0H535.4Q539.4 219.0 539.4 223.0V231.0Q539.4 235.0 535.4 235.0H356.9Z"/>
+<text x="546.4" y="231.0" font-size="13" font-weight="400" text-anchor="start" fill="#191919">3.02</text>
 <text x="222.0" y="261.0" font-size="13" font-weight="400" text-anchor="end" fill="#191919">Research spending</text>
-<path fill="#257de0" d="M372.0 249.0H526.9Q530.9 249.0 530.9 253.0V261.0Q530.9 265.0 526.9 265.0H372.0Z"/>
-<text x="537.9" y="261.0" font-size="13" font-weight="400" text-anchor="start" fill="#191919">2.34</text>
+<path fill="#257de0" d="M356.9 249.0H494.2Q498.2 249.0 498.2 253.0V261.0Q498.2 265.0 494.2 265.0H356.9Z"/>
+<text x="505.2" y="261.0" font-size="13" font-weight="400" text-anchor="start" fill="#191919">2.34</text>
 <text x="222.0" y="291.0" font-size="13" font-weight="400" text-anchor="end" fill="#191919">Turn of the month</text>
-<path fill="#257de0" d="M372.0 279.0H507.1Q511.1 279.0 511.1 283.0V291.0Q511.1 295.0 507.1 295.0H372.0Z"/>
-<text x="518.1" y="291.0" font-size="13" font-weight="400" text-anchor="start" fill="#191919">2.05</text>
+<path fill="#257de0" d="M356.9 279.0H476.5Q480.5 279.0 480.5 283.0V291.0Q480.5 295.0 476.5 295.0H356.9Z"/>
+<text x="487.5" y="291.0" font-size="13" font-weight="400" text-anchor="start" fill="#191919">2.05</text>
 <text x="222.0" y="321.0" font-size="13" font-weight="400" text-anchor="end" fill="#191919">S&amp;P 500 changes</text>
-<path fill="#257de0" d="M372.0 309.0H491.6Q495.6 309.0 495.6 313.0V321.0Q495.6 325.0 491.6 325.0H372.0Z"/>
-<text x="502.6" y="321.0" font-size="13" font-weight="400" text-anchor="start" fill="#191919">1.82</text>
+<path fill="#257de0" d="M356.9 309.0H462.8Q466.8 309.0 466.8 313.0V321.0Q466.8 325.0 462.8 325.0H356.9Z"/>
+<text x="473.8" y="321.0" font-size="13" font-weight="400" text-anchor="start" fill="#191919">1.82</text>
 <text x="222.0" y="351.0" font-size="13" font-weight="400" text-anchor="end" fill="#191919">Nasdaq: hold it only at night</text>
-<path fill="#257de0" d="M372.0 339.0H484.1Q488.1 339.0 488.1 343.0V351.0Q488.1 355.0 484.1 355.0H372.0Z"/>
-<text x="495.1" y="351.0" font-size="13" font-weight="400" text-anchor="start" fill="#191919">1.71</text>
+<path fill="#257de0" d="M356.9 339.0H456.1Q460.1 339.0 460.1 343.0V351.0Q460.1 355.0 456.1 355.0H356.9Z"/>
+<text x="467.1" y="351.0" font-size="13" font-weight="400" text-anchor="start" fill="#191919">1.71</text>
 <text x="222.0" y="381.0" font-size="13" font-weight="400" text-anchor="end" fill="#191919">Risk of failure</text>
-<path fill="#257de0" d="M372.0 369.0H472.2Q476.2 369.0 476.2 373.0V381.0Q476.2 385.0 472.2 385.0H372.0Z"/>
-<text x="483.2" y="381.0" font-size="13" font-weight="400" text-anchor="start" fill="#191919">1.53</text>
+<path fill="#257de0" d="M356.9 369.0H445.5Q449.5 369.0 449.5 373.0V381.0Q449.5 385.0 445.5 385.0H356.9Z"/>
+<text x="456.5" y="381.0" font-size="13" font-weight="400" text-anchor="start" fill="#191919">1.53</text>
 <text x="222.0" y="411.0" font-size="13" font-weight="400" text-anchor="end" fill="#191919">Improving companies (F-score)</text>
-<path fill="#257de0" d="M372.0 399.0H449.6Q453.6 399.0 453.6 403.0V411.0Q453.6 415.0 449.6 415.0H372.0Z"/>
-<text x="460.6" y="411.0" font-size="13" font-weight="400" text-anchor="start" fill="#191919">1.20</text>
+<path fill="#257de0" d="M356.9 399.0H425.5Q429.5 399.0 429.5 403.0V411.0Q429.5 415.0 425.5 415.0H356.9Z"/>
+<text x="436.5" y="411.0" font-size="13" font-weight="400" text-anchor="start" fill="#191919">1.20</text>
 <text x="222.0" y="441.0" font-size="13" font-weight="400" text-anchor="end" fill="#191919">Hard-to-trade stocks</text>
-<path fill="#257de0" d="M372.0 429.0H449.0Q453.0 429.0 453.0 433.0V441.0Q453.0 445.0 449.0 445.0H372.0Z"/>
-<text x="460.0" y="441.0" font-size="13" font-weight="400" text-anchor="start" fill="#191919">1.19</text>
+<path fill="#257de0" d="M356.9 429.0H424.9Q428.9 429.0 428.9 433.0V441.0Q428.9 445.0 424.9 445.0H356.9Z"/>
+<text x="435.9" y="441.0" font-size="13" font-weight="400" text-anchor="start" fill="#191919">1.19</text>
 <text x="222.0" y="471.0" font-size="13" font-weight="400" text-anchor="end" fill="#191919">Long-term reversal</text>
-<path fill="#257de0" d="M372.0 459.0H448.7Q452.7 459.0 452.7 463.0V471.0Q452.7 475.0 448.7 475.0H372.0Z"/>
-<text x="459.7" y="471.0" font-size="13" font-weight="400" text-anchor="start" fill="#191919">1.19</text>
+<path fill="#257de0" d="M356.9 459.0H424.6Q428.6 459.0 428.6 463.0V471.0Q428.6 475.0 424.6 475.0H356.9Z"/>
+<text x="435.6" y="471.0" font-size="13" font-weight="400" text-anchor="start" fill="#191919">1.19</text>
 <text x="222.0" y="501.0" font-size="13" font-weight="400" text-anchor="end" fill="#191919">Stock splits</text>
-<path fill="#257de0" d="M372.0 489.0H404.7Q408.7 489.0 408.7 493.0V501.0Q408.7 505.0 404.7 505.0H372.0Z"/>
-<text x="415.7" y="501.0" font-size="13" font-weight="400" text-anchor="start" fill="#191919">0.54</text>
+<path fill="#257de0" d="M356.9 489.0H385.5Q389.5 489.0 389.5 493.0V501.0Q389.5 505.0 385.5 505.0H356.9Z"/>
+<text x="396.5" y="501.0" font-size="13" font-weight="400" text-anchor="start" fill="#191919">0.54</text>
 <text x="222.0" y="531.0" font-size="13" font-weight="400" text-anchor="end" fill="#191919">New listings</text>
-<path fill="#257de0" d="M372.0 519.0H386.0Q390.0 519.0 390.0 523.0V531.0Q390.0 535.0 386.0 535.0H372.0Z"/>
-<text x="397.0" y="531.0" font-size="13" font-weight="400" text-anchor="start" fill="#191919">0.26</text>
+<path fill="#257de0" d="M356.9 519.0H368.9Q372.9 519.0 372.9 523.0V531.0Q372.9 535.0 368.9 535.0H356.9Z"/>
+<text x="379.9" y="531.0" font-size="13" font-weight="400" text-anchor="start" fill="#191919">0.26</text>
 <text x="222.0" y="561.0" font-size="13" font-weight="400" text-anchor="end" fill="#191919">Nasdaq: Monday to Friday</text>
-<path fill="#257de0" d="M372.0 549.0H338.4Q334.4 549.0 334.4 553.0V561.0Q334.4 565.0 338.4 565.0H372.0Z"/>
-<text x="327.4" y="561.0" font-size="13" font-weight="400" text-anchor="end" fill="#191919">−0.55</text>
+<path fill="#257de0" d="M356.9 549.0H327.5Q323.5 549.0 323.5 553.0V561.0Q323.5 565.0 327.5 565.0H356.9Z"/>
+<text x="316.5" y="561.0" font-size="13" font-weight="400" text-anchor="end" fill="#191919">−0.55</text>
 <text x="222.0" y="591.0" font-size="13" font-weight="400" text-anchor="end" fill="#191919">Nasdaq: Monday to Monday</text>
-<path fill="#257de0" d="M372.0 579.0H282.6Q278.6 579.0 278.6 583.0V591.0Q278.6 595.0 282.6 595.0H372.0Z"/>
-<text x="271.6" y="591.0" font-size="13" font-weight="400" text-anchor="end" fill="#191919">−1.37</text>
-<line x1="576.0" y1="84.0" x2="576.0" y2="602.0" stroke="#666666" stroke-width="1.5" stroke-dasharray="6 4"/>
-<text x="576.0" y="78.0" font-size="13" font-weight="400" text-anchor="middle" fill="#666666">Needed: t = 3</text>
+<path fill="#257de0" d="M356.9 579.0H277.9Q273.9 579.0 273.9 583.0V591.0Q273.9 595.0 277.9 595.0H356.9Z"/>
+<text x="266.9" y="591.0" font-size="13" font-weight="400" text-anchor="end" fill="#191919">−1.37</text>
+<line x1="538.2" y1="84.0" x2="538.2" y2="602.0" stroke="#666666" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="538.2" y="78.0" font-size="13" font-weight="400" text-anchor="middle" fill="#666666">Needed: t = 3</text>
 </svg>

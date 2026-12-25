@@ -33,7 +33,7 @@ quarterly accounting data.
 | 1. Rules | Write the testing protocol and explore the data to fix its open choices (the exploration is not published) | done |
 | 2. Engine | Build the code and test it on simulated markets with known answers | done |
 | 3. Factor check | Rebuild seven standard factors and compare them with the published ones | done |
-| 4. Testing | One registration per edge, then the test and a verdict | 36 ideas in two batches done, two of them waiting for their final exam; more to come |
+| 4. Testing | One registration per edge, then the test and a verdict | 50 ideas in three batches done |
 | 5. Report | Study how edges fade after publication and write it all up | to do |
 
 The results so far are in [results/](../results/README.md).
@@ -46,7 +46,7 @@ This is the list the project started from, from the best known to the most dispu
 - **17 and 19** were partly covered in the [second batch](../results/SECOND_BATCH.md), which added other ideas
   ([its plan](SECOND_BATCH_PLAN.md)). The January effect has not been tested.
 - **18** has not been tested.
-- What comes next is in the [third batch](THIRD_BATCH.md).
+- The [third batch](../results/THIRD_BATCH.md) left this list and tested ideas built from unusual data ([its plan](THIRD_BATCH_PLAN.md)).
 
 **Well-known edges, tested first**
 1. Market beta (the flat security market line / betting-against-beta)

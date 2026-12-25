@@ -1,6 +1,7 @@
 # Trying to break net operating assets
 
-> **Written on 24 December 2026, before the run.** The questions, the assumed costs and the pass rules are
+> **Run on 25 December 2026: [it broke on the first question](../results/THIRD_BATCH.md#the-attack-on-net-operating-assets) and
+> survived the other tests. Verdict: Fragile.** This page was written on 24 December, before the run. The questions, the assumed costs and the pass rules are
 > fixed here and in [`configs/protocol.yaml`](../configs/protocol.yaml) (`stress`).
 
 [Net operating assets](../hypotheses/H023-net-operating-assets.md) passed every check, and its 2017–2025 exam
