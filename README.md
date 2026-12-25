@@ -27,8 +27,33 @@ finds. One failed on years I had kept locked, and the other broke when I attacke
 
 <sub>The other three ideas came from my own earlier results, so only the years from 2017 can judge them.</sub>
 
-[What I found](#what-i-found) · [How it works](#how-it-works) · [Why trust it](#why-trust-it) ·
+[Built from scratch](#signals-i-built-from-scratch) · [What I found](#what-i-found) · [How it works](#how-it-works) · [Why trust it](#why-trust-it) ·
 [What I built](#what-i-built) · [Explore](#explore-the-project) · [Run it](#run-it-yourself)
+
+## Signals I built from scratch
+
+The part I am proudest of: instead of using data everybody has, I made my own. **[See how each one works](results/BUILT_FROM_SCRATCH.md)**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="results/figures/heat-from-space-dark.svg">
+  <img alt="Four satellite pictures. The steel mill of Burns Harbor in natural colour and in heat, where the furnaces glow yellow. The mill of Granite City at work and with its blast furnaces idle, when two hot spots disappear." src="results/figures/heat-from-space-light.svg">
+</picture>
+
+**Factory heat** asks whether satellites can tell how hard a factory works before its owner reports sales. I followed 1,016 steel mills, refineries, cement, lime and
+glass plants in Landsat images since 1990 and rebuilt who owned each one at the time. The heat does follow real output (t = 5.5, on 469 factories I had not looked at before). It does
+not predict the owners' stock returns.
+
+| Signal | Built from | What came out |
+|---|---|---|
+| [**Factory heat**](results/BUILT_FROM_SCRATCH.md#factory-heat) | heat images of 1,016 factories from Landsat | follows real output, but earns nothing |
+| [**Factory construction**](results/BUILT_FROM_SCRATCH.md#factory-construction) | images of 42,000 factories, forest turned into buildings | output grows after building (t = 17.7), but it earns nothing |
+| [**Invention map**](results/BUILT_FROM_SCRATCH.md#the-invention-map) | patents that link companies working on the same things | 1.47% a month until 2009, nothing after |
+| [**Chart reader**](results/BUILT_FROM_SCRATCH.md#the-chart-reader) | a model that learns shapes in price charts | 1.30% a month until 2009, nothing after |
+| [**Ratio machine**](results/BUILT_FROM_SCRATCH.md#the-ratio-machine) | 1,872 accounting ratios made by rule | passed every check to 2016, then failed its final exam |
+| [**Rewritten reports**](results/BUILT_FROM_SCRATCH.md#rewritten-annual-reports) | 31 years of annual reports, compared word by word | too weak, a trace among small companies |
+| [**Follow the scientists**](results/BUILT_FROM_SCRATCH.md#follow-the-scientists) | places of work on scientific papers | nothing |
+| [**Weather in the accounts**](results/BUILT_FROM_SCRATCH.md#weather-in-the-accounts) | daily weather of every US county | does not even predict profits |
+| [**Oil tanks**](results/BUILT_FROM_SCRATCH.md#oil-tanks-a-side-study) (side study, not one of the 50) | shadows inside 241 tanks | follows the oil level (correlation 0.85), but not week by week |
 
 ## What I found
 
@@ -39,7 +64,7 @@ finds. One failed on years I had kept locked, and the other broke when I attacke
 3. **Trading costs decide a lot.** Following industry leaders had the strongest evidence of all before costs, but
    it replaces about 80% of its stocks every month, and costs turn its gain into a loss.
 4. **Unusual data is no shortcut.** I measured the heat of factories in satellite images, followed scientists changing jobs
-   and compared annual reports word by word. [None of it shows an edge](results/THIRD_BATCH.md#what-stands-out).
+   and compared annual reports word by word. [None of it shows an edge](results/BUILT_FROM_SCRATCH.md).
 5. **Calendar rules did not work on the Nasdaq.** Owning it only from Monday to Friday, only on Mondays or only
    at night did not pass, and trading costs make all three worse.
 6. **Two edges reached the locked years, and neither stands today.** They are below.
@@ -151,6 +176,7 @@ flowchart LR
 
 | If you want | Go to |
 |---|---|
+| the signals I built from satellites, patents and text | [built from scratch](results/BUILT_FROM_SCRATCH.md) |
 | all the numbers and charts | [results](results/README.md) |
 | one edge in detail | [`hypotheses/`](hypotheses/README.md), one file per edge |
 | the rules | [testing protocol](docs/TESTING_PROTOCOL.md) |
