@@ -171,11 +171,11 @@ def test_an_edge_that_changed_stays_sealed(world):
 
 
 def test_edges_from_outside_data_go_through_the_whole_job(world):
-    def spoil(b):                                                             # as if three of them had passed 1990-2016
-        assert b.card["id"].tolist() == ["H045", "H046", "H047", "H048", "H064"]
-        b.card.loc[b.card["id"].isin(["H046", "H048", "H064"]), "suggested_verdict"] = "Open: passed so far, holdout still sealed"
-    out, _, _, table, _ = run_all(world, "outside", ["H045", "H046", "H047", "H048", "H064"], spoil)
-    assert all(table[h].startswith("opened: ") for h in ("H046", "H048", "H064"))
+    def spoil(b):                                                             # as if four of them had passed 1990-2016
+        assert b.card["id"].tolist() == ["H042", "H045", "H046", "H047", "H048", "H064"]
+        b.card.loc[b.card["id"].isin(["H042", "H046", "H048", "H064"]), "suggested_verdict"] = "Open: passed so far, holdout still sealed"
+    out, _, _, table, _ = run_all(world, "outside", ["H042", "H045", "H046", "H047", "H048", "H064"], spoil)
+    assert all(table[h].startswith("opened: ") for h in ("H042", "H046", "H048", "H064"))
     assert table["H045"].startswith("sealed") and table["H047"].startswith("sealed")
     checks = pd.read_csv(out / "final" / "data_checks.csv")
     assert checks["same_1990_2016"].all() and (checks["months"] >= 100).all()

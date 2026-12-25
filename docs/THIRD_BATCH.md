@@ -13,6 +13,7 @@ We built the data behind most of these ourselves, from public sources.
 | Idea | What we expect |
 |---|---|
 | [Factory heat from space](../hypotheses/H040-factory-heat.md) | companies whose furnaces run hotter than usual do better |
+| [Factory construction from space](../hypotheses/H042-factory-construction.md) | companies that build more around their factories do worse |
 | [Factory heat and sales](../hypotheses/H041-factory-heat-and-sales.md) | a check without returns: does that heat follow reported sales? |
 | [Technology peers](../hypotheses/H045-technology-peers.md) | companies follow the companies they share technologies with |
 | [Technology peers on a fine map](../hypotheses/H046-technology-peers-fine-map.md) | the same, on a finer map where rare technologies count more |
