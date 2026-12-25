@@ -91,6 +91,18 @@ in development, 60 in validation or 10 stocks on a side: Not testable, which is 
   locked for this edge unless later reports are added in the same format before the run.
 
 ## Amendments
-- (none)
+- 2026-12-24, before any result: the links between filers and stocks were corrected, see the [protocol changelog](../docs/TESTING_PROTOCOL.md#changelog). Signal, test and bar are unchanged.
+- 2026-12-24, before any return was seen for this edge. Reports filed from mid 2021 to mid 2024 were added from a second source,
+  PleIAs/SEC (https://huggingface.co/datasets/PleIAs/SEC, CC0), which holds the whole text of each report. They are cut into the same sections by
+  `scripts/reports/later.py`. On 250 reports whose sections are known, 98% to 100% of the sections that the archive itself had not broken off came out right. This source gives no filing
+  date, so `scripts/reports/dates.py` works it out from the SEC's film numbers and the signature dates. In a test on 2020 reports, whose
+  dates are known, the day was right for 92% and the month for 98%. A report sent in the evening counts from that evening; the SEC dates
+  it the next day. Amended reports (10-K/A) are left out. The signal, the comparison and all rules stay as they were. Rows for reports filed
+  before 19 February 2021 are unchanged. In later 2021 rows only the part that counts as own words moves, by at most 0.03, because more
+  reports are known by then. The period from 2017 on can now have the 72 months the final exam asks for.
+- Known gaps of that source: 16% of the 5,289 companies that reported in both 2019 and 2020 are not in it at all, for no visible reason (Nvidia and
+  Home Depot, for example), and there is no report between 16 December 2022 and 8 January 2023. If too few stocks are left, the final exam ends earlier or stays closed, as protocol 5.8 says.
+- A blank-check company that has merged with a real business counts as a rewritten report. That follows the rule as registered. Such
+  pairs are about 2% of the 2022 comparisons but most of its lowest 1%. This was seen before any return, and nothing was changed for it.
 
 ## Results (filled in after testing)

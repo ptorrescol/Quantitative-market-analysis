@@ -13,6 +13,7 @@ We built the data behind most of these ourselves, from public sources.
 | Idea | What we expect |
 |---|---|
 | [Factory heat from space](../hypotheses/H040-factory-heat.md) | companies whose furnaces run hotter than usual do better |
+| [Factory construction from space](../hypotheses/H042-factory-construction.md) | companies that build more around their factories do worse |
 | [Factory heat and sales](../hypotheses/H041-factory-heat-and-sales.md) | a check without returns: does that heat follow reported sales? |
 | [Technology peers](../hypotheses/H045-technology-peers.md) | companies follow the companies they share technologies with |
 | [Technology peers on a fine map](../hypotheses/H046-technology-peers-fine-map.md) | the same, on a finer map where rare technologies count more |
@@ -25,7 +26,7 @@ We built the data behind most of these ourselves, from public sources.
 | [Quiet rewriting](../hypotheses/H058-quiet-rewriting.md) | the same as rewriting, only the part the numbers do not explain |
 | [Chart reader](../hypotheses/H060-chart-reader.md) | a model that learned from past charts picks better stocks |
 | [Weather in the accounts](../hypotheses/H061-weather-in-the-accounts.md) | companies that the season's weather helped do better |
-| [Earnings echo](../hypotheses/H063-earnings-echo.md) | stocks slowly follow the reports of the companies they usually move with |
+| [Ratio machine](../hypotheses/H064-ratio-machine.md) | 1,900 accounting ratios made by rule, weighed only by their past, pick better stocks |
 
 ## 2. Try to break net operating assets
 It [passed every check](../results/SECOND_BATCH.md#the-one-that-passed), so now we look for reasons to

@@ -4,6 +4,7 @@ import pandas as pd
 import pytest
 
 from edgetest import fundamentals as fnd
+from edgetest.panel import build_panel
 from edgetest.portfolios import SortSpec, daily_long_short, run_sort
 from edgetest.seal import Seal, SealError, closed
 from edgetest.stats import mean_test
@@ -131,3 +132,12 @@ def test_costs_follow_year_and_size(market, protocol):
     assert p["half_spread"].notna().all() and p.groupby([p["month"].dt.year, "size_q"])["half_spread"].nunique().max() == 1
     quoted = p["spread"].median()
     assert .001 < quoted < .021
+
+
+def test_monthly_returns_are_the_same_to_the_last_digit_every_time(make_market, protocol):
+    """Sums in any order differ in the last digit, which would reshuffle stocks that are tied on a signal."""
+    db = make_market().db
+    cols = ["ret", "retx", "fwd_ret", "fwd_ret_skip"]
+    first = build_panel(db, protocol)[0][cols]
+    for _ in range(3):
+        pd.testing.assert_frame_equal(build_panel(db, protocol)[0][cols], first, check_exact=True)

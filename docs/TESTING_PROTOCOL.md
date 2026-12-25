@@ -12,6 +12,32 @@ way of fooling ourselves.
 **In short:** predict first, need t ≥ 3, check that it lasts, try to break it, and use the
 years from 2017 only once. The [front page](../README.md) has a plain summary.
 
+## All checks on one page
+
+A summary of the rules below, for an edge judged the normal way. Ideas taken from my own results have
+[their own table](#58-the-final-exam-in-the-same-job-and-ideas-taken-from-our-own-results).
+
+| Check | Passes if | Verdict if it fails | Section |
+|---|---|---|---|
+| Enough data | 120 months to 2009, 60 months in 2010–2016, 10 stocks on each side | Not testable | 7 |
+| Main test, 1990–2009 | t ≥ 3 | False | 2, 4.4 |
+| Shuffled signals | in the top 1% | False | 5.5c |
+| Known factors | alpha at least half the raw return, t ≥ 2 | Subsumed | 4.2, 5.5e |
+| Fama–MacBeth with controls | t ≥ 2 | Subsumed | 4.3 |
+| Does it last, 2010–2016 | at least half the 1990–2009 return | Decayed | 2 |
+| Main test, all years | t ≥ 3 | Fragile | 2, 4.4 |
+| Deflated Sharpe ratio | at least 0.95 | Fragile | 4.4 |
+| Bootstrap interval | the 95% interval is above zero | Fragile | 5.5c |
+| Few lucky months | keeps half its return without its 10 best months | Fragile | 5.5a |
+| One lucky year | t ≥ 2 without any single year | Fragile | 5.5a |
+| Few companies, one industry | t ≥ 2 in every case | Fragile | 5.5b |
+| One month of delay | keeps half its return | Fragile | 5.2 |
+| Harsher delisting returns | t ≥ 2 in every case | Fragile | 3 |
+| Final exam, 2017 onwards | at least half the 1990–2009 return, one-sided p < 0.05 | Decayed | 2 |
+| Costs, in stocks large enough to trade | above zero with t ≥ 2 | Real, not tradable | 5.4 |
+
+Everything else in Sections 4 and 5 is reported but does not decide.
+
 **Contents**
 - [1. The lifecycle of one edge](#1-the-lifecycle-of-one-edge)
 - [2. Sample splits](#2-sample-splits)
@@ -21,30 +47,34 @@ years from 2017 only once. The [front page](../README.md) has a plain summary.
 - [6. The registry (counting every trial)](#6-the-registry-counting-every-trial)
 - [7. Verdict scale](#7-verdict-scale)
 - [8. Software quality rules](#8-software-quality-rules)
+- [9. Where the code differs from this text](#9-where-the-code-differs-from-this-text)
 - [Changelog](#changelog)
 
 ---
 
 ## 1. The lifecycle of one edge
 
-```
- idea ──► pre-registration ──► development sample ──► validation sample
-                (frozen, committed)    (allowed to look)     (one look per variant)
-                                                                   │
-           verdict ◄── robustness + costs ◄── sealed holdout ◄─────┘
-                                              (opened exactly once)
+```mermaid
+flowchart LR
+    A["Registration<br>saved first"] --> B["1990–2009"]
+    B --> C["2010–2016"]
+    C --> D["Stress tests<br>and costs"]
+    D --> E["2017 onwards<br>opened once"]
+    E --> F["Verdict"]
 ```
 
 1. **Pre-registration.** Copy `hypotheses/TEMPLATE.md` to
    `hypotheses/H###-short-name.md`, fill it in, and commit it *before* running
-   anything on real data. The git timestamp is the proof of what we predicted.
+   anything on real data. The record is the commit, together with the
+   time GitHub received it, because a commit date alone can be set by its author.
 2. **Development sample.** Build the signal and look at results. Iteration is
    allowed here, but every variant run is logged (Section 6).
 3. **Validation sample.** The pre-registered primary specification plus at most
    the variants declared in the registration are run once.
-4. **Holdout.** Opened once, for the final specification only, and logged.
-5. **Robustness, costs, verdict.** Fixed battery (Sections 4 and 5), then a
-   verdict from the fixed scale in Section 7.
+4. **Robustness and costs.** The fixed battery (Sections 4 and 5), still on 1990–2016.
+5. **Holdout.** Opened once, for the final specification only, and logged. Only an edge that has passed
+   everything so far gets here (5.8).
+6. **Verdict.** From the fixed scale in Section 7.
 
 ## 2. Sample splits
 
@@ -341,7 +371,7 @@ all edges in the batch count as trials for every edge in it.
 **One job, two parts.** A batch first runs on 1990–2016 with the later years sealed. The same job then
 gives the final exam on 2017 onwards, but only after these steps, in this order and all written to disk:
 
-1. Who sits the exam is decided from 1990–2016 results alone: edges that passed every check so far, and
+1. Who sits the exam is decided from 1990–2016 results alone: edges that passed every check that could be run, and
    the ideas described below. Nobody can step in between, so the rule is fixed here.
 2. The market and size factors pass 5.1, and the recorded t-statistics of the first batch come out again
    within 0.25 (except H001 and H014, whose engine rules were changed on 2026-12-22). Otherwise nothing opens.
@@ -396,6 +426,7 @@ honest: the number of trials is known, not guessed.
 | **Fragile** | Depends on specific parameter choices, subperiods, weighting, a few days, a few stocks, or one industry (Section 5.5). |
 | **False** | Fails the primary test, or is indistinguishable from the placebo null. |
 | **Supported** | Only for ideas taken from our own results (5.8): held up on 2017 onwards. Weaker than "Real". |
+| **Real / Supported, costs could not be tested** | As above, but too few months had enough stocks large enough to trade. |
 | **Not supported by new years** | Only for those ideas: did not hold up on 2017 onwards. |
 | **Not testable** | Fewer than 120 months in development, 60 in validation or 10 stocks on a side. No evidence either way. |
 
@@ -410,6 +441,22 @@ honest: the number of trials is known, not guessed.
 - Real-data runs happen only on the cluster, in batch jobs, after passing on a
   small sample.
 
+## 9. Where the code differs from this text
+
+Found on 24 December 2026 by comparing this page with the code. Nothing here changed a recorded number.
+
+- **Correction for many tests (4.4).** The p-values of the correction across all edges use the normal distribution,
+  not the t distribution of 5.6. The normal one is less strict. Net operating assets passes with either.
+- **Deflated Sharpe ratio (4.4).** It uses the true number of trials, but assumes how much their results vary
+  instead of measuring it.
+- **Data cuts (5.5d).** Sizes are split into micro, small and large, not into thirds. For industries there is only
+  leave-one-out (5.5b) and a version without financials and utilities. There is no split by sector.
+- **Shuffled order (5.5c).** Only drawdowns are checked, not streaks.
+- **Mechanism (5.5f).** The code does not check the predictions. They are compared with the tables by hand, and the word
+  "unexplained" was missing from the verdict of [net operating assets](../results/SECOND_BATCH.md#the-one-that-passed), where one of
+  two predictions failed. The results page now says so.
+- **Property-based tests (8).** There is one, for portfolio weights. The other rules listed there have ordinary tests.
+
 ## Changelog
 - 2026-12-20: first version.
 - 2026-12-20 (before any test): sample window moved to start in 1990 for all signals; splits 1990–2009 / 2010–2016 / 2017–latest; added rule for judging the shorter validation and holdout samples.
@@ -423,3 +470,5 @@ honest: the number of trials is known, not guessed.
 - 2026-12-24 (before any test of the edges concerned; for H045 onwards): the coverage rule of the final exam (5.8, step 3) may be measured only among stocks that could have the signal, if the registration names that group (`coverage_among`). Reason: many companies that listed in 2020-2021 are too young for signals that need years of history, and shell companies never get one. They make the share fall although no data is missing. This is also the probable, not confirmed, reason why H018 stayed sealed. H018 and H019 are not changed by this entry.
 - 2026-12-24 (before the later years of H018 and H019 were opened): (1) Their coverage rule (5.8, step 3) counts only stocks listed long enough to have the signal: 36 months for the earnings surprise, and for the other parts of the mix the months in `final_exam.waiting`. The rule is there to notice missing data, but a wave of young companies trips it too. **This change was made after seeing both ideas stay sealed**, and after seeing the share of stocks with the signal by month, which contains no returns. That young companies are the cause is likely, not confirmed. If the share still falls too low, they stay sealed. The 75% limit, the 72 months and their bar (0.05 / 3) do not change. (2) An edge whose exam is spent may be put through further attempts to break it, on all years, with questions and pass rules written down before ([H023](STRESS_TESTS.md)). They can lower its verdict, never raise it.
 - 2026-12-24 (before any test of the third batch): declared variants are compared with each other over the months they share. A variant with results in fewer than half of the months of the main version is now shown on its own and left out of that comparison, because it would shorten it for all the others.
+- 2026-12-24 (before any test of the third batch; found by trying to break the code): (1) A check that cannot be computed is now "not run" instead of failed or passed: the regression with all controls when fewer than half of the months have enough stocks for it, the costs in investable stocks under the same condition, and the check for a few firms or one industry when a case keeps fewer than half of the months. This matters for edges with few stocks, such as factory heat. Checks not run are listed in the scorecard, in the list of who sits the exam and in its outcome, and costs that could not be tested are named in the verdict. (2) A variant with fewer than 24 months gets no t-statistic. It still counts as a trial, with p = 1. (3) Daily returns are added up in date order. Before, the last digit could change from run to run and reshuffle stocks that are tied on a signal, which could wrongly keep an exam sealed. (4) Links between companies and stocks: an old operating company no longer wipes out the reports of its new parent, two names in one are both tried, names, accounts and company numbers first seen from 2017 on are not used for the years before, and another filer found by name only replaces the first one after 430 days of silence instead of 300, because annual reports are about a year apart. This applies to H040, H041 and H055 to H058.
+- 2026-12-24 (a breach of 5.8, found today): in the run of 2026-12-22 the regression tables of H017 and H023 also listed the control signals (size, value, momentum, reversal, profitability, investment) on years from 2017 on. So average slopes of signals whose own exams are sealed were written to the private results. No decision or result page here cites them, but they existed before the coverage rule of H018 and H019 was changed. The table of sorts of H017 also showed the value-weighted version of its signal on these years, which is H009, sealed and part of the mix H019. H009 can therefore not take a clean exam on 2017–2025 any more. From now on only the tested signal is listed once later years are open, and only with its own weighting when just those years are judged.

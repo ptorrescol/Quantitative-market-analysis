@@ -14,9 +14,9 @@ THEMES = {
     "dark": dict(surface="#0d1117", ink="#efefef", soft="#9c9c9c", grid="#2b3138", a="#338ced", b="#e76624"),
 }
 # Ideas taken from the 1990-2016 results: judged only on the years from 2017.
-LATER_ONLY = [("H017", "Net share issuance, every stock counted equally", "1.62 (2017–2025)", "Not supported by new years"),
-              ("H018", "Post-earnings drift, every stock counted equally", "–", "Not judged"),
-              ("H019", "One edge made of all 16", "–", "Not judged")]
+LATER_ONLY = [("H017", "Net share issuance, every stock counted equally", "1.62 (2017–2025)", "Did not hold on new years"),
+              ("H018", "Post-earnings drift, every stock counted equally", "–", "Waiting for its exam"),
+              ("H019", "One edge made of all 16", "–", "Waiting for its exam")]
 WIDTH, LEFT, RIGHT, ROW = 820, 236, 40, 30
 
 
@@ -26,7 +26,7 @@ def read(name):
 
 
 class Chart:
-    def __init__(self, theme, lo, hi, step, rows, title, subtitle, unit="", left=LEFT):
+    def __init__(self, theme, lo, hi, step, rows, title, subtitle, unit="", left=LEFT, axis=True):
         self.c, self.lo, self.hi, self.left = THEMES[theme], lo, hi, left
         self.top, self.bottom = 92, 92 + rows * ROW
         self.height = self.bottom + 50
@@ -36,7 +36,7 @@ class Chart:
                     f'<rect width="{WIDTH}" height="{self.height}" rx="8" fill="{self.c["surface"]}"/>']
         self.text(20, 32, title, size=17, weight=600)
         self.text(20, 54, subtitle, soft=True)
-        n = round((hi - lo) / step)
+        n = round((hi - lo) / step) if axis else -1
         for i in range(n + 1):
             v = lo + i * step
             self.line(self.x(v), self.top, self.x(v), self.bottom, self.c["soft"] if abs(v) < 1e-9 else self.c["grid"])
@@ -115,7 +115,7 @@ def periods_chart(rows, theme):
 
 def overview_chart(rows, theme):
     """Every edge as one dot on the t-statistic, for the front page."""
-    c = Chart(theme, -2, 7, 1, 8, "Only one of 33 edges passed every check",
+    c = Chart(theme, -2, 7, 1, 8, f"Only one of {len(rows)} edges passed every check",
               "Each dot is one edge. The further right, the harder its 1990–2016 return is to explain by luck.", left=40)
     base, stacks = c.bottom - 14, {}
     for x, kind, label in ((20, "soft", "below the bar"), (140, "a", "strong, then failed a later check"), (376, "b", "passed every check")):
@@ -138,8 +138,8 @@ def overview_chart(rows, theme):
 
 def periods_figure(theme):
     """How the years are split, for the front page."""
-    c = Chart(theme, 1990, 2026, 100, 1, "Three sets of years, used in order", "The most recent years stay locked in the code until the final exam.", left=20)
-    c.out = [line for line in c.out if "1990" not in line and "<line" not in line]
+    c = Chart(theme, 1990, 2026, 100, 1, "Three sets of years, used in order",
+              "The most recent years stay locked in the code until the final exam.", left=20, axis=False)
     for start, end, color, title, note in ((1990, 2010, "a", "1990–2009", "Is it strong?"), (2010, 2017, "a", "2010–2016", "Does it last?"),
                                            (2017, 2026, "b", "2017–2025, locked", "One final exam")):
         x, w = c.x(start), c.x(end) - c.x(start) - 4
@@ -168,10 +168,10 @@ def funnel_chart(first, second, theme):
 def outcomes(rows, files):
     """One line per verdict, for the front page."""
     rows = [(r["verdict"], r["id"], r["edge"]) for r in rows] + [(v, i, name) for i, name, _, v in LATER_ONLY]
-    kinds = [("Real and tradable", "**Passed everything**"), ("Fragile", "**Real on paper, lost to costs**"),
-             ("Decayed", "**Worked once, then faded**"), ("False", "**Evidence too weak**"),
-             ("Not supported by new years", "**Did not hold on new years**"),
-             ("Not testable", "**Too little data to say**"), ("Not judged", "**Waiting for the final exam**")]
+    kinds = [("Real and tradable", "**Passed every check**"), ("Fragile", "**Lost to costs**"),
+             ("Decayed", "**Faded**"), ("False", "**Too weak**"),
+             ("Did not hold on new years", "**Did not hold on new years**"),
+             ("Not testable", "**Too little data**"), ("Waiting for its exam", "**Waiting for its exam**")]
     table = ["| Outcome | Edges | Which ones |", "|---|---:|---|"]
     for verdict, name in kinds:
         hits = sorted((i, e) for v, i, e in rows if v == verdict)
@@ -214,19 +214,28 @@ def fill(path, name, table):
 
 
 def main():
-    rows = sorted(read("scorecard.csv"), key=lambda r: -float(r["t"]))
+    first = sorted(read("scorecard.csv"), key=lambda r: -float(r["t"]))
     second = sorted(read("scorecard_second_batch.csv"), key=lambda r: -float(r["t"]))
+    draw_charts(first, second)
+    write_tables(first, second)
+
+
+def draw_charts(first, second):
+    periods = read("net_operating_assets.csv")
     for theme in THEMES:
-        hurdle_chart(rows, theme)
-        decay_chart(rows, theme)
+        hurdle_chart(first, theme)
+        decay_chart(first, theme)
         second_hurdle_chart(second, theme)
-        overview_chart(rows + second, theme)
-        funnel_chart(rows, second, theme)
+        overview_chart(first + second, theme)
+        funnel_chart(first, second, theme)
         periods_figure(theme)
-        periods_chart(read("net_operating_assets.csv"), theme)
+        periods_chart(periods, theme)
+
+
+def write_tables(rows, second):
     files = {p.name[:4]: p.name for p in (ROOT / "hypotheses").glob("H[0-9]*.md")}
-    label = {"False": "Not shown", "Decayed": "Decayed", "Fragile": "Lost to costs", "Not testable": "Too little data",
-             "Real and tradable": "**Real and tradable**"}
+    label = {"False": "Too weak", "Decayed": "Faded", "Fragile": "Lost to costs", "Not testable": "Too little data",
+             "Real and tradable": "**Passed every check**"}
 
     def link(r, base):
         return f"[{r['edge']}]({base}{files[r['id']]})"

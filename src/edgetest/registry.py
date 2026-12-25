@@ -32,7 +32,7 @@ def add(rows: list[dict], repo: Path = REPO) -> None:
 
 def adjusted(d: pd.DataFrame) -> pd.DataFrame:
     """Holm and Benjamini-Hochberg-Yekutieli p-values across every trial ever run."""
-    d = d.dropna(subset=["t"]).copy()
-    d["p"] = 2 * sps.norm.sf(d["t"].abs())
+    d = d.copy()
+    d["p"] = 2 * sps.norm.sf(d["t"].abs().fillna(0))            # a trial without enough data for a t-statistic still counts
     d["p_holm"], d["p_bhy"] = holm(d["p"]), bhy(d["p"])
     return d

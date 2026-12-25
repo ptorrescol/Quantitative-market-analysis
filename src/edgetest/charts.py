@@ -60,7 +60,7 @@ def draw(prc, retx, high, low, vol) -> tuple[np.ndarray, np.ndarray]:
         factor = close / prc
         top = np.where((high >= prc * .9999) & (high <= 5 * prc), np.maximum(high, prc) * factor, close)
         bottom = np.where((low <= prc * 1.0001) & (low >= prc / 5), np.minimum(low, prc) * factor, close)
-        volume = np.where(ok & (vol > 0), vol / factor, 0.0)                    # a split changes the number of shares too
+        volume = np.where(ok & (vol > 0) & np.isfinite(vol), vol / factor, 0.0)                    # a split changes the number of shares too
     # A day without a price is drawn as a flat line at the last price, or at the first one before the stock had any.
     row = np.arange(len(prc))[:, None]
     seen = np.maximum.accumulate(np.where(ok, row, -1), axis=0)

@@ -66,7 +66,7 @@ Many stocks with exactly zero change; stock-paid mergers; overlap with asset gro
 - None.
 
 ## Amendments
-- (none)
+- 2026-12-24: its 2017–2025 result was written to the private results by mistake, see the [protocol changelog](../docs/TESTING_PROTOCOL.md#changelog). The verdict rests on 1990–2016 and does not change.
 
 ## Results (filled in after testing)
 Run of 2026-12-22, commit 289264c, 1990-2016, holdout sealed.

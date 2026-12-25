@@ -24,8 +24,8 @@ from edgetest.synthetic import write_market
 MONTHS = pd.date_range("1990-01-31", "2016-12-31", freq="ME")
 
 
-def first_part(core=True, again=True, verdict="Open: passed so far, holdout still sealed"):
-    return Batch(pd.DataFrame({"id": ["H023"], "suggested_verdict": [verdict]}),
+def first_part(core=True, again=True, verdict="Open: passed so far, holdout still sealed", skipped=""):
+    return Batch(pd.DataFrame({"id": ["H023"], "suggested_verdict": [verdict], "not_run": [skipped]}),
                  pd.DataFrame({"factor": ["MKT", "SMB"], "pass": [core, True]}),
                  pd.DataFrame({"id": ["H001", "H002"], "pass": ["rule changed", again]}), pd.DataFrame(),
                  {h: pd.Series(.01, MONTHS) for h in ("H017", "H023")}, 59)
@@ -39,6 +39,8 @@ def test_who_sits_the_exam():
     assert sits(first_part()) == [True, True, False]                          # H018 has no first result
     assert sits(first_part(verdict="Fragile")) == [True, False, False]
     assert not any(sits(first_part(core=False))) and not any(sits(first_part(again=False)))
+    why = final.decide(first_part(skipped="Fama-MacBeth with controls"), HYP).set_index("id")["why"]["H023"]
+    assert why.startswith("yes") and "not run: Fama-MacBeth with controls" in why
 
 
 def test_same_before(protocol):
@@ -169,11 +171,11 @@ def test_an_edge_that_changed_stays_sealed(world):
 
 
 def test_edges_from_outside_data_go_through_the_whole_job(world):
-    def spoil(b):                                                             # as if two of them had passed 1990-2016
-        assert b.card["id"].tolist() == ["H045", "H046", "H047", "H048"]
-        b.card.loc[b.card["id"].isin(["H046", "H048"]), "suggested_verdict"] = "Open: passed so far, holdout still sealed"
-    out, _, _, table, _ = run_all(world, "outside", ["H045", "H046", "H047", "H048"], spoil)
-    assert table["H046"].startswith("opened: ") and table["H048"].startswith("opened: ")
+    def spoil(b):                                                             # as if four of them had passed 1990-2016
+        assert b.card["id"].tolist() == ["H042", "H045", "H046", "H047", "H048", "H064"]
+        b.card.loc[b.card["id"].isin(["H042", "H046", "H048", "H064"]), "suggested_verdict"] = "Open: passed so far, holdout still sealed"
+    out, _, _, table, _ = run_all(world, "outside", ["H042", "H045", "H046", "H047", "H048", "H064"], spoil)
+    assert all(table[h].startswith("opened: ") for h in ("H042", "H046", "H048", "H064"))
     assert table["H045"].startswith("sealed") and table["H047"].startswith("sealed")
     checks = pd.read_csv(out / "final" / "data_checks.csv")
     assert checks["same_1990_2016"].all() and (checks["months"] >= 100).all()
