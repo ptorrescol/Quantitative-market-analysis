@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from edgetest.company_links import alike, by_name, link, one_filer, tokens
+from edgetest.company_links import alike, by_accounts, by_name, link, one_filer, tokens
 from edgetest.report_changes import MAX_AGE, SIGNALS, add
 
 
@@ -190,3 +190,54 @@ def test_text_comparison_against_plain_python():
     cut = no.copy()
     cut[0] = True
     assert c.compare(new, old, seen, cut, no) is None                        # broken off in one year: less than half is left
+
+
+def test_two_names_in_one_are_both_tried():
+    n = names([(1, "SUNOCO INC", "1998-11-01", "2012-10-05", 2911), (2, "OTHER THING INC", "1990-01-01", "2016-12-31", 2911)])
+    assert by_name(filing("Sun Co Inc / Sunoco Inc", "2005-03-01", "2911"), n)["permco"].tolist() == [1]
+    assert by_name(filing("Sunoco Inc / Other Thing Inc", "2005-03-01", "2911"), n).empty                      # two companies: neither
+    assert by_name(filing("Sunoco Inc / DE", "2005-03-01", "2911"), n)["permco"].tolist() == [1]
+
+
+def test_a_number_first_seen_in_later_accounts_does_not_change_the_years_before():
+    day = pd.Timestamp
+    f = pd.DataFrame({"row": [0, 1], "cik": [7, 7], "filed": [day("2015-03-01"), day("2018-03-01")], "period": [day("2014-12-31"), day("2017-12-31")]})
+    a = pd.DataFrame({"gvkey": ["a", "a"], "cik": [None, "0000000007"], "datadate": [day("2014-12-31"), day("2017-12-31")], "permno": [1, 1]})
+    permco = pd.Series({1: 50})
+    assert by_accounts(f, a, permco)["row"].tolist() == [0, 1]
+    assert by_accounts(f, a, permco, day("2017-01-01"))["row"].tolist() == [1]
+
+
+def test_an_old_filer_does_not_wipe_out_its_new_parent(market):
+    """After a reorganisation the holding company reports for the stock, but the old operating company keeps filing.
+    The accounts hold only the number of the new one, so the old one cannot be found any more."""
+    f = market.db.df("SELECT * FROM report_changes")
+    linked = link(market.db, f)[0]
+    cik = linked.loc[linked["route"] == "name"].groupby("cik")["filed"].nunique().idxmax()
+    own = f[f["cik"] == cik].sort_values("filed")
+    change = own["filed"].iloc[len(own) // 2]
+    parent = own.assign(cik=np.where(own["filed"] >= change, 99_000_000, cik))
+    subsidiary = own[own["filed"] >= change].assign(company="UNRELATED WORDS LLC", filed=lambda x: x["filed"] + pd.Timedelta(days=5), jaccard=np.nan)
+    got = link(market.db, pd.concat([f[f["cik"] != cik], parent, subsidiary], ignore_index=True))[0]
+    company = linked.loc[linked["cik"] == cik, "permco"].iloc[0]
+    got = got[(got["permco"] == company) & (got["filed"] > change + pd.Timedelta(days=5))]
+    assert len(got) and (got["cik"] == 99_000_000).all() and got["linked"].all()
+
+
+def test_later_listings_and_accounts_do_not_change_the_years_before():
+    day = pd.Timestamp
+    n = names([(1, "GOLDEN APPLE INC", "1990-01-01", "2020-12-31", 1000), (2, "GOLDEN APPLE INC", "2017-02-01", "2020-12-31", 1000)])
+    assert by_name(filing("Golden Apple Inc", "2016-11-01"), n).empty
+    assert by_name(filing("Golden Apple Inc", "2016-11-01"), n, day("2017-01-01"))["permco"].tolist() == [1]
+    f = pd.DataFrame({"row": [0], "cik": [7], "filed": [day("2016-12-31")], "period": [day("2016-12-31")]})
+    a = pd.DataFrame({"gvkey": "a", "cik": "7", "datadate": [day("2016-10-31"), day("2017-01-31")], "permno": [1, 2]})
+    permco = pd.Series({1: 50, 2: 60})
+    assert by_accounts(f, a, permco)["permco"].tolist() == [60] and by_accounts(f, a, permco, day("2017-01-01"))["permco"].tolist() == [50]
+
+
+def test_a_yearly_filer_keeps_its_company():
+    """Found by name only. Another filer with the same words comes a few days earlier every year."""
+    day = pd.to_datetime
+    f = pd.DataFrame([(1, 10, day("2010-03-01"), False, 1), (1, 11, day("2011-02-20"), False, 1), (1, 10, day("2011-03-01"), False, 1)],
+                     columns=["permco", "cik", "filed", "accounts", "same"])
+    assert one_filer(f).tolist() == [True, False, True]

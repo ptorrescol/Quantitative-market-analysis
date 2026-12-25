@@ -143,7 +143,7 @@ def clustered(d: pd.DataFrame, y: str, xs: list[str]) -> dict:
 
 def sales_check(db, statements: pd.DataFrame, protocol) -> dict[str, pd.DataFrame]:
     s = sales_sample(db, statements)
-    s = s[s["day"] < protocol.date("holdout_start")]
+    s = s[(s["day"] < protocol.date("holdout_start")) & (s["avail"] < protocol.date("holdout_start"))]
     s["heat"], s["heat_within"] = s["factory_heat"].clip(-5, 5), s["factory_heat_within"].clip(-5, 5)
     main, early = ["heat", "growth_before"], s["day"] < protocol.date("validation_start")
     rows = [("primary", s, "growth", main), ("1990-2009", s[early], "growth", main), ("2010-2016", s[~early], "growth", main),

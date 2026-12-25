@@ -24,6 +24,14 @@ checks of one edge, not new ideas, and are not counted as trials.
 Short selling: the verdict stays, with the limit written next to it. If the registered version does not give its
 recorded t-statistic again (within 0.25), no answer counts.
 
+**What can already be worked out.** Two of these answers are not open. The version ranked inside industries and the one
+without technology were part of the earlier test, for 1990–2016 and for 1990–2025. Together they imply 0.15% and 0.34% a month
+for 2017–2025, and rule A asks for 0.49%. So the first question will most likely come out as broken, and the verdict as
+"Fragile". The rules were written before anybody did this calculation, and they stay as they are.
+
+**Too little data is no answer.** A version with less than 80% of the months of the registered one, over all years or in
+2017–latest, gets "cannot be judged" instead of a pass or a failure. In the versions ranked again or with companies left out, months with fewer than 10 stocks on a side do not count.
+
 ## The assumed costs
 
 Our data has no commissions and no borrowing fees, so these are assumptions, taken on the careful side.

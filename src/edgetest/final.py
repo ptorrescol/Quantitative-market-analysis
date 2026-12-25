@@ -19,8 +19,8 @@ import pandas as pd
 
 from . import calibrate, mix, published, registry, stress, timing
 from . import fundamentals as fnd
-from .batch import (Batch, alpha_factors, coverage_by_year, gate, index_data, is_later, kind, make_specs, members_of, pick_indexes,
-                    prepare, read_spec, registry_rows, run_edges, signals_used, summary)
+from .batch import (Batch, alpha_factors, gate, index_data, is_later, kind, make_specs, members_of, pick_indexes, prepare, read_spec,
+                    registry_rows, run_edges, signals_used, summary, write_coverage)
 from .battery import write_battery
 from .config import REPO, Protocol, provenance
 from .extra import add_extra
@@ -56,7 +56,8 @@ def decide(b: Batch, hypotheses: dict[str, dict]) -> pd.DataFrame:
         elif is_later(raw):
             why = "yes: judged on these years from the start"
         elif str(verdict.get(h, "")).startswith("Open: passed so far"):
-            why = "yes: passed every check on 1990-2016"
+            skipped = b.card.set_index("id")["not_run"].get(h, "")
+            why = "yes: passed every check on 1990-2016" + (f", except those not run: {skipped}" if skipped else "")
         else:
             why = f"sealed: {verdict.get(h, 'no verdict')} on 1990-2016"
         rows.append({"id": h, "edge": raw["edge"], "sits": why.startswith("yes"), "why": why})
@@ -143,7 +144,7 @@ def run(open_db, protocol: Protocol, out: Path, data_cfg: dict, hypotheses: dict
             (final / f"{h}_stress_error.txt").write_text(traceback.format_exc())
     used = signals_used({h: hypotheses[h] for h in sits}, repo)
     panel = prepare(prep, protocol, signals_used(hypotheses, repo) | {"age"})
-    coverage_by_year(panel, sorted(s for s in used if s in panel), protocol).to_csv(final / "coverage_by_year.csv", index=False)
+    write_coverage(panel, sorted(s for s in used if s in panel), protocol, final / "coverage_by_year.csv")
     del prep, statements
     before = panel[(panel["ret_month"] >= protocol.date("start")) & (panel["ret_month"] < protocol.date("holdout_start"))]
     window, rows, ends = protocol["final_exam"]["min_months"], [], {}
@@ -234,7 +235,8 @@ def run(open_db, protocol: Protocol, out: Path, data_cfg: dict, hypotheses: dict
         (final / f"{h}_error.txt").write_text(why)
         note[h] = "OPENED, but the tests stopped with an ERROR"
     for r in results:
-        note[r["hyp"]] = "opened: " + r["row"]["suggested_verdict"]
+        skipped = r["row"]["not_run"]
+        note[r["hyp"]] = "opened: " + r["row"]["suggested_verdict"] + (f" (not run: {skipped})" if skipped else "")
     new = registry_rows([r for r in results if r["hyp"] in later], hypotheses, "2017-latest", protocol)
     everything = pd.concat([registry.read(repo), pd.DataFrame([*b.rows, *new], columns=registry.COLUMNS)], ignore_index=True)
     everything["t"] = pd.to_numeric(everything["t"], errors="coerce")

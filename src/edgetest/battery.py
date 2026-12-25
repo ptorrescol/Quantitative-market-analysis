@@ -23,6 +23,7 @@ from .report import md_table
 from .signals import CONTROLS
 
 RECESSIONS = [("1990-08", "1991-03"), ("2001-04", "2001-11"), ("2008-01", "2009-06"), ("2020-03", "2020-04")]
+MIN_MONTHS = 24                 # a t-statistic from fewer months means nothing
 MODELS = {"CAPM": ["MKT"], "Q4": ["MKT", "Q_ME", "Q_IA", "Q_ROE"], "FF3": ["MKT", "SMB", "HML"], "FF5+MOM": ["MKT", "SMB", "HML", "RMW", "CMA", "MOM"]}
 
 
@@ -47,6 +48,10 @@ class Battery:
         if self.confirm and name not in CONFIRMING and not name.startswith(COSTS):
             result, detail = "not judged", f"{detail} ({result})"
         self.checks.append({"section": section, "check": name, "result": result, "detail": detail})
+
+    def not_run(self) -> str:
+        """Checks without enough data. The sealed holdout is not one of them."""
+        return ", ".join(c["check"] for c in self.checks if c["result"] == "not run" and c["check"] != "holdout")
 
     def failed(self, *names: str) -> bool:
         return any(c["check"] in names and c["result"] == "FAIL" for c in self.checks)
@@ -305,7 +310,8 @@ def run_battery(panel: pd.DataFrame, spec: SortSpec, protocol: Protocol, *, fact
     # 4.1 sorts: every universe and weighting, every split
     rows = []
     for uni in ("all", "investable"):
-        for wt in ("vw", "ew"):
+        # The other weighting on later years can be a registered edge of its own, with its exam still sealed.
+        for wt in ("vw", "ew") if not confirm else (spec.weighting,):
             for nb in ((10, 5) if spec.cut is None else (2,)):
                 r = run_sort(panel, spec.with_(universe=uni, weighting=wt, n_bins=nb))
                 for name, win in splits.items():
@@ -337,8 +343,13 @@ def run_battery(panel: pd.DataFrame, spec: SortSpec, protocol: Protocol, *, fact
     if controls:
         fm.append(fama_macbeth(panel, spec.ret, [spec.signal, *controls], lags).assign(model="with controls"))
         s = fm[1].iloc[0]
-        B.check("4.3", "Fama-MacBeth with controls", spec.direction * s["t"] >= 2, f"t = {s['t']:.2f}")
-    B.tables["fama_macbeth"] = pd.concat(fm)
+        # An edge with few stocks often has too few of them for a regression with all controls. That is no evidence against it.
+        enough = s["months"] >= max(MIN_MONTHS, len(ls) / 2)
+        B.check("4.3", "Fama-MacBeth with controls", spec.direction * s["t"] >= 2 if enough else None,
+                f"t = {s['t']:.2f}, {s['months']} of {len(ls)} months have enough stocks")
+    B.tables["fama_macbeth"] = fm = pd.concat(fm)
+    if hold["n"]:           # the slopes of the controls on later years belong to edges that are still sealed
+        B.tables["fama_macbeth"] = fm[fm["variable"] == spec.signal]
     trials = max(n_trials, 1 + len(variants))
     B.numbers |= {"trials": trials, "deflated_sharpe": stats.deflated_sharpe(ls, trials)}
     B.check("4.4", "deflated Sharpe ratio", B.numbers["deflated_sharpe"] >= 0.95,
@@ -350,8 +361,9 @@ def run_battery(panel: pd.DataFrame, spec: SortSpec, protocol: Protocol, *, fact
         thin = [n for n in names if ls.index.intersection(other[n].dropna().index).size < max(24, len(ls) / 2)]
         X = pd.concat({"primary": ls, **{n: other[n] for n in names if n not in thin}}, axis=1, join="inner").dropna()
         rw = dict(zip(X, stats.romano_wolf(X, T["bootstrap"], T["bootstrap_block"], rng)))
-        B.tables["variants"] = pd.DataFrame([{**_row(X[n] if n in X else other[n], lags, variant=n), "romano_wolf_p": rw.get(n, np.nan)}
-                                             for n in ["primary", *names]])
+        v = pd.DataFrame([{**_row(X[n] if n in X else other[n], lags, variant=n), "romano_wolf_p": rw.get(n, np.nan)}
+                          for n in ["primary", *names]])
+        B.tables["variants"] = v.assign(t=v["t"].where(v["months"] >= MIN_MONTHS))
         B.numbers |= {"spa_p": stats.spa_test(X, T["bootstrap"], T["bootstrap_block"], rng),
                       "backtest_overfitting": stats.backtest_overfitting(X) if X.shape[1] > 1 else None}
 
@@ -380,8 +392,8 @@ def run_battery(panel: pd.DataFrame, spec: SortSpec, protocol: Protocol, *, fact
     B.numbers |= {"break_even_cost_bps": 1e4 * gross_months / traded if traded > 0 else None,
                   "average_cost_bps": 1e4 * float(res.cost.sum() / res.turnover.sum()) if traded > 0 else None,
                   "investable_net": net}
-    B.check("5.4", "pays after costs in investable stocks", net["mean"] > 0 and net["t"] >= 2,
-            f"{100 * net['mean']:.2f}% a month, t = {net['t']:.2f}")
+    B.check("5.4", "pays after costs in investable stocks", net["mean"] > 0 and net["t"] >= 2 if net["n"] >= max(MIN_MONTHS, len(ls) / 2) else None,
+            f"{100 * net['mean']:.2f}% a month, t = {net['t']:.2f}, {net['n']} of {len(ls)} months have enough stocks")
 
     # 5.5 try to break it
     if db is not None:
@@ -401,8 +413,11 @@ def run_battery(panel: pd.DataFrame, spec: SortSpec, protocol: Protocol, *, fact
     B.check("5.5a", "not one lucky year", worst["t"] >= T["break_t"], f"lowest t = {worst['t']:.2f}, without {worst['without']:.0f}")
     B.tables["concentration"] = c = concentration(panel, res, lags)
     judged = c[~c["case"].str.startswith(HINDSIGHT)]
-    worst = judged.loc[judged["t"].idxmin()]
-    B.check("5.5b", "not a few firms or one industry", worst["t"] >= T["break_t"], f"lowest t = {worst['t']:.2f}, {worst['case']}")
+    thin = judged["months"] < max(MIN_MONTHS, len(ls) / 2)
+    worst = judged.loc[judged["t"].where(~thin).fillna(np.inf).idxmin()]
+    ok = worst["t"] >= T["break_t"]
+    B.check("5.5b", "not a few firms or one industry", None if ok and thin.any() else ok, f"lowest t = {worst['t']:.2f}, {worst['case']}"
+            + ("; too few stocks left: " + ", ".join(judged.loc[thin, "case"]) if thin.any() else ""))
     B.numbers["share_of_reorderings_with_deeper_drawdown"] = stats.drawdown_vs_shuffled(ls, 1000, rng)
     B.tables["cuts"] = data_cuts(panel, res, factors["MKT"] if factors is not None else None, lags)
     roll = ls.rolling(60)
@@ -442,6 +457,7 @@ def suggest_verdict(B: Battery, holdout_open: bool, prior_exposure: str | None) 
     """Mechanical reading of Section 7. The multiple-testing adjustment across all edges comes on top."""
     results = {c["check"]: c["result"] for c in B.checks}
     unpaid = any(r == "FAIL" for c, r in results.items() if c.startswith(COSTS))
+    unknown = ", costs could not be tested" if any(r == "not run" for c, r in results.items() if c.startswith(COSTS)) else ""
     if B.confirm:
         if B.failed("holds on new years", "at least half the earlier average", "beats shuffled signals"):
             return "Not supported by new years"
@@ -449,7 +465,7 @@ def suggest_verdict(B: Battery, holdout_open: bool, prior_exposure: str | None) 
             return "Subsumed"
         if B.failed("not a few lucky months", "survives harsher delisting returns"):
             return "Fragile"
-        return "Supported, not tradable" if unpaid else "Supported"
+        return "Supported, not tradable" if unpaid else "Supported" + unknown
     if B.failed("enough data"):
         return "Not testable: too little data"
     if B.failed("primary hurdle, development", "beats shuffled signals"):
@@ -466,7 +482,7 @@ def suggest_verdict(B: Battery, holdout_open: bool, prior_exposure: str | None) 
         return "Open: passed so far, holdout still sealed"
     if prior_exposure and results.get("new data after prior exposure") != "pass":
         return "Open: holdout years were partly seen before, needs new data"
-    return "Real, not tradable" if unpaid else "Real and tradable"
+    return "Real, not tradable" if unpaid else "Real" + unknown if unknown else "Real and tradable"
 
 
 def write_battery(B: Battery, out: Path, meta: dict, title: str) -> None:

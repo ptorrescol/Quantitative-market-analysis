@@ -24,8 +24,8 @@ from edgetest.synthetic import write_market
 MONTHS = pd.date_range("1990-01-31", "2016-12-31", freq="ME")
 
 
-def first_part(core=True, again=True, verdict="Open: passed so far, holdout still sealed"):
-    return Batch(pd.DataFrame({"id": ["H023"], "suggested_verdict": [verdict]}),
+def first_part(core=True, again=True, verdict="Open: passed so far, holdout still sealed", skipped=""):
+    return Batch(pd.DataFrame({"id": ["H023"], "suggested_verdict": [verdict], "not_run": [skipped]}),
                  pd.DataFrame({"factor": ["MKT", "SMB"], "pass": [core, True]}),
                  pd.DataFrame({"id": ["H001", "H002"], "pass": ["rule changed", again]}), pd.DataFrame(),
                  {h: pd.Series(.01, MONTHS) for h in ("H017", "H023")}, 59)
@@ -39,6 +39,8 @@ def test_who_sits_the_exam():
     assert sits(first_part()) == [True, True, False]                          # H018 has no first result
     assert sits(first_part(verdict="Fragile")) == [True, False, False]
     assert not any(sits(first_part(core=False))) and not any(sits(first_part(again=False)))
+    why = final.decide(first_part(skipped="Fama-MacBeth with controls"), HYP).set_index("id")["why"]["H023"]
+    assert why.startswith("yes") and "not run: Fama-MacBeth with controls" in why
 
 
 def test_same_before(protocol):

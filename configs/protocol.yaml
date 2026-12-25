@@ -73,6 +73,7 @@ final_exam:                      # what must hold before 2017+ is opened (protoc
 stress:                          # attempts to break H023, see docs/STRESS_TESTS.md
   sizes_musd: [10, 100, 300, 1000, 3000, 10000]   # million dollars on each side
   judged_size_musd: 100
+  min_share_of_months: 0.8       # with fewer months than this share of the registered version there is no verdict
   size_month: 2016-12-31         # the sizes are in dollars of this month, the same share of the market in others
   impact: 1.0                    # times daily volatility x sqrt(order / daily volume)
   commission_cents: {1990: 6.0, 2000: 4.0, 2010: 2.0}      # per share, from that year on

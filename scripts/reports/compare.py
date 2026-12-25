@@ -184,7 +184,7 @@ def reports(m: pd.DataFrame) -> pd.DataFrame:
     """One row per company and period: the report filed first."""
     m = m.assign(filed=pd.to_datetime(m["filing_date"], errors="coerce"), period=pd.to_datetime(m["period_of_report"], errors="coerce"))
     m = m.dropna(subset=["filed", "period", "cik"]).astype({"cik": "int64"})
-    m = m[m["filed"] > m["period"]]
+    m = m[(m["filed"] > m["period"]) & ~m["filing_type"].fillna("").str.endswith("/A")]
     return m.sort_values(["filed", "filename"]).drop_duplicates(["cik", "period"])
 
 
@@ -204,10 +204,12 @@ def main(year: int) -> None:
     seen, counted = Seen(), set()
 
     def remember(r) -> None:
+        x = sections(r, sizes, words)
         number = r.filename.split("_")[-1]              # one filing can cover several companies: count its text once
+        if len(number) < 20:                            # the later source does not name the filing, but the text is the same
+            number = zlib.crc32(np.concatenate(list(x.values())).tobytes())
         if number not in counted:
             counted.add(number)
-            x = sections(r, sizes, words)
             seen.add(np.unique(np.concatenate([grams(x[i], BOILER) for i in USE])))
 
     for r in m[m["filed"].dt.year == year - 1].itertuples():
